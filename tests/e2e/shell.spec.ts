@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 async function openApp(page: Page) {
@@ -180,4 +181,11 @@ test.describe('share', () => {
     await expect(page.getByRole('img', { name: 'QR code for the FA Tools link' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Send link' })).toBeVisible()
   })
+})
+
+test('About shows the version from the VERSION file', async ({ page }) => {
+  const version = readFileSync('VERSION', 'utf8').trim()
+  await page.goto('./#/about')
+  const row = page.getByRole('listitem').filter({ hasText: 'Version' })
+  await expect(row).toContainText(version)
 })

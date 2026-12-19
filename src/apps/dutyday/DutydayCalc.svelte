@@ -1,0 +1,834 @@
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { LAST_ANSWER_KEY, readJSON, writeJSON, type LastAnswer } from '../../lib/storage'
+  import { formatClock, parseClock, parseDuration } from '../../lib/time'
+  import Glyph from '../../shell/Glyph.svelte'
+  import { calculate } from './calc'
+  import { findTripRule, tripRules, type LastLeg, type TripType } from './rules'
+  import TimeField from './TimeField.svelte'
+
+  type Step = 'type' | 'time' | 'block' | 'lastLeg' | 'result'
+
+  /** Answers are kept on the phone, so the next use starts from the last trip. */
+  interface Saved {
+    type: TripType | null
+    signIn: string
+    departure: string
+    block: string
+    lastLeg: LastLeg | null
+    away: boolean
+    hbtHours: number
+  }
+  const SAVED_KEY = 'dutyday-input'
+  const saved = readJSON<Saved>(SAVED_KEY, {
+    type: null,
+    signIn: '',
+    departure: '',
+    block: '',
+    lastLeg: null,
+    away: false,
+    hbtHours: 0,
+  })
+
+  let type = $state<TripType | null>(saved.type)
+  let signIn = $state(saved.signIn)
+  let departure = $state(saved.departure)
+  let block = $state(saved.block)
+  let lastLeg = $state<LastLeg | null>(saved.lastLeg)
+  let away = $state(saved.away)
+  let hbtHours = $state(saved.hbtHours)
+  let fuelLanding = $state(false)
+  let showCalc = $state(false)
+  let step = $state<Step>('type')
+  let tried = $state(false)
+
+  const rule = $derived(type ? findTripRule(type) : null)
+  const isXL = $derived(type === 'intl-xl')
+  const isDomestic = $derived(type === 'domestic')
+  const questions = $derived<Step[]>(
+    isXL
+      ? ['type', 'time']
+      : rule?.askLastLeg
+        ? ['type', 'time', 'block', 'lastLeg']
+        : ['type', 'time', 'block'],
+  )
+  const position = $derived(questions.indexOf(step) + 1)
+
+  const timeText = $derived(isXL ? departure : signIn)
+  const timeValue = $derived(parseClock(timeText))
+  const blockValue = $derived(parseDuration(block))
+
+  const result = $derived.by(() => {
+    if (!type || timeValue === null) return null
+    if (!isXL && blockValue === null) return null
+    return calculate({
+      tripType: type,
+      signIn: isXL ? 0 : timeValue,
+      hbtOffset: isDomestic && away ? hbtHours * 60 : 0,
+      lastLeg: rule?.askLastLeg ? (lastLeg ?? 'international') : 'domestic',
+      lastLegBlock: blockValue ?? 0,
+      departure: isXL ? timeValue : 0,
+      fuelLanding: type === 'intl-mr' && fuelLanding,
+    })
+  })
+
+  function persist() {
+    writeJSON(SAVED_KEY, { type, signIn, departure, block, lastLeg, away, hbtHours })
+  }
+
+  function next() {
+    const i = questions.indexOf(step)
+    if (step === 'time' && timeValue === null) return void (tried = true)
+    if (step === 'block' && blockValue === null) return void (tried = true)
+    tried = false
+    step = i + 1 < questions.length ? questions[i + 1] : 'result'
+    if (step === 'result') finish()
+  }
+
+  function back() {
+    tried = false
+    const i = questions.indexOf(step)
+    step = step === 'result' ? questions[questions.length - 1] : questions[Math.max(0, i - 1)]
+  }
+
+  function chooseType(t: TripType) {
+    type = t
+    step = 'time'
+  }
+
+  function chooseLastLeg(leg: LastLeg) {
+    lastLeg = leg
+    step = 'result'
+    finish()
+  }
+
+  function finish() {
+    persist()
+    if (!result?.ok || !rule) return
+    const answer: LastAnswer = {
+      appId: 'dutyday',
+      label: 'Door closed by',
+      value: result.clock,
+      note: [
+        rule.short,
+        isXL ? `departs ${formatClock(timeValue ?? 0)}` : `sign-in ${formatClock(timeValue ?? 0)}`,
+        result.dayOffset > 0 ? 'next day' : 'same day',
+      ].join(' · '),
+      state: 'info',
+      at: new Date().toISOString(),
+    }
+    writeJSON(LAST_ANSWER_KEY, answer)
+  }
+
+  // A change on the result screen (fuel landing) updates the saved last answer too.
+  $effect(() => {
+    void fuelLanding
+    if (step === 'result') finish()
+  })
+
+  function edit(to: Step) {
+    showCalc = false
+    step = to
+  }
+
+  const titles: Record<Exclude<Step, 'result'>, string> = {
+    type: 'What kind of flying is in this duty period?',
+    time: '',
+    block: 'What is the block time of the last leg?',
+    lastLeg: 'Is the last leg domestic or international?',
+  }
+
+  const awayText = $derived(
+    hbtHours === 0
+      ? 'Same time as home base'
+      : `Station is ${Math.abs(hbtHours)} h ${hbtHours > 0 ? 'ahead of' : 'behind'} home base`,
+  )
+
+  // Opened again after an answer (for example from the last-answer card): show that answer.
+  // Read once at start on purpose; later changes must not jump the user to the result.
+  if (
+    readJSON<LastAnswer | null>(LAST_ANSWER_KEY, null)?.appId === 'dutyday' &&
+    untrack(() => result?.ok)
+  ) {
+    step = 'result'
+  }
+</script>
+
+<div class="calc">
+  {#if step !== 'result'}
+    <div class="progress">
+      {#if position > 1}
+        <button type="button" class="back" onclick={back}>
+          <Glyph name="chevronLeft" size={20} /> Back
+        </button>
+      {/if}
+      <span class="count">
+        Question {position}{step === 'type' ? '' : ` of ${questions.length}`}
+      </span>
+    </div>
+  {/if}
+
+  {#if step === 'type'}
+    <h2 id="q-type">{titles.type}</h2>
+    <p class="help">The flying in this duty period sets the type, not the sequence header.</p>
+    <div class="group choices" role="radiogroup" aria-labelledby="q-type">
+      {#each tripRules as r (r.type)}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={type === r.type}
+          class="choice"
+          onclick={() => chooseType(r.type)}
+        >
+          <span class="choice-text">
+            <span class="choice-label">{r.label}</span>
+            <span class="choice-desc">{r.description}</span>
+          </span>
+          <span class="check" aria-hidden="true">
+            {#if type === r.type}<svg viewBox="0 0 24 24" width="20" height="20">
+                <path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>{/if}
+          </span>
+        </button>
+      {/each}
+    </div>
+  {:else if step === 'time'}
+    <form
+      onsubmit={(e) => {
+        e.preventDefault()
+        next()
+      }}
+    >
+      <label for="q-time">
+        <h2>
+          {isXL ? 'When is the scheduled departure?' : 'What time do you sign in?'}
+        </h2>
+      </label>
+      {#if isXL}
+        <TimeField
+          id="q-time"
+          bind:value={departure}
+          placeholder="22:15"
+          describedby="h-time"
+          invalid={tried && timeValue === null}
+        />
+        <p class="help" id="h-time">
+          24-hour time at the departure station. For XL the limit is the scheduled duty plus 3:00.
+        </p>
+      {:else}
+        <TimeField
+          id="q-time"
+          bind:value={signIn}
+          placeholder="06:00"
+          describedby="h-time"
+          invalid={tried && timeValue === null}
+        />
+        <p class="help" id="h-time">
+          24-hour time at the sign-in station. Type 4 digits, like 0600.
+          {#if isDomestic}Standby Reserve: use your standby report time (CBA 11.G).{/if}
+        </p>
+      {/if}
+      {#if tried && timeValue === null}
+        <p class="error" role="alert">Type a time from 00:00 to 23:59, like 0600.</p>
+      {/if}
+
+      {#if isDomestic}
+        <div class="group away">
+          <label class="row switch-row">
+            <span>Signing in away from home base</span>
+            <input type="checkbox" role="switch" class="switch" bind:checked={away} />
+          </label>
+          {#if away}
+            <div class="row stepper-row">
+              <span class="away-text" aria-live="polite">{awayText}</span>
+              <span class="stepper">
+                <button
+                  type="button"
+                  aria-label="Station one hour more behind home base"
+                  onclick={() => (hbtHours = Math.max(-12, hbtHours - 1))}
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  aria-label="Station one hour more ahead of home base"
+                  onclick={() => (hbtHours = Math.min(12, hbtHours + 1))}
+                >
+                  +
+                </button>
+              </span>
+            </div>
+          {/if}
+        </div>
+        <p class="note">
+          The domestic limit uses your sign-in time in home base time (CBA 11.F.2).
+        </p>
+      {/if}
+
+      <button type="submit" class="primary">{isXL ? 'Show answer' : 'Next'}</button>
+    </form>
+  {:else if step === 'block'}
+    <form
+      onsubmit={(e) => {
+        e.preventDefault()
+        next()
+      }}
+    >
+      <label for="q-block"><h2>{titles.block}</h2></label>
+      <TimeField
+        id="q-block"
+        bind:value={block}
+        placeholder="3:10"
+        describedby="h-block"
+        invalid={tried && blockValue === null}
+      />
+      <p class="help" id="h-block">Scheduled flying time, like 310 for 3 hours 10 minutes.</p>
+      {#if tried && blockValue === null}
+        <p class="error" role="alert">Type a block time like 310 or 1230.</p>
+      {/if}
+      <button type="submit" class="primary">{rule?.askLastLeg ? 'Next' : 'Show answer'}</button>
+    </form>
+  {:else if step === 'lastLeg'}
+    <h2 id="q-leg">{titles.lastLeg}</h2>
+    <p class="help">This sets the release time after block-in (CBA 11.N.4, 14.E).</p>
+    <div class="group choices" role="radiogroup" aria-labelledby="q-leg">
+      {#each [{ v: 'domestic', l: 'Domestic', d: 'Release 0:15 after block-in.' }, { v: 'international', l: 'International (IPD or NIPD)', d: 'Release 0:30 after block-in.' }] as o (o.v)}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={lastLeg === o.v}
+          class="choice"
+          onclick={() => chooseLastLeg(o.v as LastLeg)}
+        >
+          <span class="choice-text">
+            <span class="choice-label">{o.l}</span>
+            <span class="choice-desc">{o.d}</span>
+          </span>
+          <span class="check" aria-hidden="true">
+            {#if lastLeg === o.v}<svg viewBox="0 0 24 24" width="20" height="20">
+                <path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>{/if}
+          </span>
+        </button>
+      {/each}
+    </div>
+  {:else if result && rule}
+    {#if result.ok}
+      <section class="answer" aria-labelledby="answer-label">
+        <p class="answer-label" id="answer-label">Door closed by</p>
+        <p class="answer-time">
+          <span class="clock">{result.clock}</span>
+          {#if result.dayOffset > 0}<span class="day">+{result.dayOffset} day</span>{/if}
+        </p>
+        <p class="answer-note">
+          {isXL ? 'Departure' : 'Sign-in'} station time · {rule.short}
+        </p>
+      </section>
+
+      {#if type === 'intl-mr'}
+        <div class="group">
+          <label class="row switch-row">
+            <span>Operational fuel landing</span>
+            <input type="checkbox" role="switch" class="switch" bind:checked={fuelLanding} />
+          </label>
+        </div>
+      {/if}
+
+      <h3 class="group-title">Your answers</h3>
+      <div class="group">
+        <button type="button" class="row link-row" onclick={() => edit('type')}>
+          <span>Trip type</span><span class="value">{rule.short}</span>
+          <Glyph name="chevronRight" size={16} />
+        </button>
+        <button type="button" class="row link-row" onclick={() => edit('time')}>
+          <span>{isXL ? 'Departure' : 'Sign-in'}</span>
+          <span class="value">
+            {formatClock(timeValue ?? 0)}{isDomestic && away && hbtHours !== 0
+              ? ` (${hbtHours > 0 ? '+' : ''}${hbtHours} h)`
+              : ''}
+          </span>
+          <Glyph name="chevronRight" size={16} />
+        </button>
+        {#if !isXL}
+          <button type="button" class="row link-row" onclick={() => edit('block')}>
+            <span>Last leg block</span><span class="value">{block}</span>
+            <Glyph name="chevronRight" size={16} />
+          </button>
+        {/if}
+        {#if rule.askLastLeg}
+          <button type="button" class="row link-row" onclick={() => edit('lastLeg')}>
+            <span>Last leg</span>
+            <span class="value">{lastLeg === 'domestic' ? 'Domestic' : 'International'}</span>
+            <Glyph name="chevronRight" size={16} />
+          </button>
+        {/if}
+      </div>
+
+      <div class="group calc-group">
+        <button
+          type="button"
+          class="row toggle"
+          aria-expanded={showCalc}
+          aria-controls="calc-steps"
+          onclick={() => (showCalc = !showCalc)}
+        >
+          <span>Show calculation</span>
+          <span class={['chev', { open: showCalc }]}><Glyph name="chevronRight" size={16} /></span>
+        </button>
+        {#if showCalc}
+          <ol class="steps" id="calc-steps">
+            {#each result.steps as s, i (i)}
+              <li class={['step', { total: s.op === '=' }]}>
+                <span class="op" aria-hidden="true">{s.op}</span>
+                <span class="step-text">
+                  <span class="visually-hidden">
+                    {s.op === '+' ? 'plus' : s.op === '−' ? 'minus' : s.op === '=' ? 'equals' : ''}
+                  </span>
+                  {s.label}
+                  {#if s.ref}<span class="ref">{s.ref}</span>{/if}
+                </span>
+                <span class="step-value">
+                  {s.value}{#if s.dayOffset > 0}<span class="plus-day"> +{s.dayOffset}</span>{/if}
+                </span>
+              </li>
+            {/each}
+          </ol>
+        {/if}
+      </div>
+
+      {#if result.notes.length > 0}
+        <ul class="notes">
+          {#each result.notes as n (n)}<li>{n}</li>{/each}
+        </ul>
+      {/if}
+
+      <p class="fine">Check important answers with the contract, the Union, or Crew Scheduling.</p>
+      <button type="button" class="secondary" onclick={() => edit('type')}>Start over</button>
+    {:else}
+      <section class="problem" role="alert">
+        <p class="problem-title">Check the block time</p>
+        <p>{result.message}</p>
+      </section>
+      <button type="button" class="primary" onclick={() => edit('block')}>Change block time</button>
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .calc {
+    display: grid;
+    gap: var(--space-4);
+    padding-bottom: var(--space-6);
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-top: calc(var(--space-2) * -1);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    margin-left: -6px;
+    border: 0;
+    background: none;
+    color: var(--tint);
+    font-size: var(--fs-body);
+  }
+
+  .count {
+    margin-left: auto;
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  h2 {
+    font-size: var(--fs-title);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  label h2 {
+    margin-bottom: var(--space-1);
+  }
+
+  .help,
+  .note {
+    margin-top: calc(var(--space-2) * -1);
+    font-size: var(--fs-subhead);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .note {
+    font-size: var(--fs-footnote);
+    margin-inline: var(--space-4);
+  }
+
+  .error {
+    margin-top: calc(var(--space-2) * -1);
+    font-size: var(--fs-subhead);
+    font-weight: 600;
+    color: var(--illegal);
+  }
+
+  /* Settings-style inset group */
+  .group {
+    border-radius: var(--radius-group);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 48px;
+    padding: 11px var(--space-4);
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-body);
+    text-align: left;
+  }
+
+  .row + .row,
+  .choice + .choice {
+    box-shadow: 0 -0.5px 0 var(--separator);
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 60px;
+    padding: 12px var(--space-4);
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+  }
+
+  .choice:active,
+  .link-row:active,
+  .toggle:active {
+    background: var(--field);
+  }
+
+  .choice-text {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+  }
+
+  .choice-label {
+    font-size: var(--fs-body);
+    font-weight: 600;
+  }
+
+  .choice-desc {
+    font-size: var(--fs-subhead);
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .check {
+    flex: none;
+    width: 20px;
+    color: var(--tint);
+  }
+
+  .primary,
+  .secondary {
+    width: 100%;
+    min-height: 54px;
+    border: 0;
+    border-radius: var(--radius-field);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+
+  .primary {
+    margin-top: var(--space-2);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%), var(--button-fill);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 2px 6px rgb(0 0 0 / 0.18);
+    color: #fff;
+  }
+
+  .secondary {
+    background: var(--field);
+    color: var(--tint);
+  }
+
+  .primary:active,
+  .secondary:active {
+    transform: scale(0.97);
+  }
+
+  /* iOS-style switch */
+  .switch-row {
+    cursor: pointer;
+  }
+
+  .switch {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 51px;
+    height: 31px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--field);
+    transition: background-color var(--dur-state) var(--ease-out);
+  }
+
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 3px 8px rgb(0 0 0 / 0.15),
+      0 1px 1px rgb(0 0 0 / 0.16);
+    transition: transform var(--dur-state) var(--ease-out);
+  }
+
+  .switch:checked {
+    background: var(--legal);
+  }
+
+  .switch:checked::after {
+    transform: translateX(20px);
+  }
+
+  .stepper-row {
+    font-size: var(--fs-subhead);
+  }
+
+  .away-text {
+    color: var(--ink-2);
+  }
+
+  .stepper {
+    flex: none;
+    display: inline-flex;
+    border-radius: 9px;
+    background: var(--field);
+  }
+
+  .stepper button {
+    width: 47px;
+    height: 36px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+
+  .stepper button + button {
+    box-shadow: -0.5px 0 0 var(--separator);
+  }
+
+  /* The answer: the one number the user came for, as large as Clock shows a time. */
+  .answer {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+  }
+
+  .answer-label {
+    font-size: var(--fs-body);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .answer-time {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .clock {
+    font-size: var(--fs-hero);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--field);
+    font-size: var(--fs-subhead);
+    font-weight: 600;
+  }
+
+  .answer-note {
+    font-size: var(--fs-subhead);
+    color: var(--ink-2);
+  }
+
+  .group-title {
+    margin: var(--space-2) var(--space-4) calc(var(--space-2) * -1);
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .link-row {
+    color: var(--ink);
+  }
+
+  .link-row > :global(svg),
+  .chev {
+    flex: none;
+    color: var(--ink-2);
+  }
+
+  .link-row .value {
+    margin-left: auto;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chev {
+    display: grid;
+    transition: transform var(--dur-state) var(--ease-out);
+  }
+
+  .chev.open {
+    transform: rotate(90deg);
+  }
+
+  .toggle {
+    color: var(--tint);
+    font-weight: 600;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 10px var(--space-4);
+    box-shadow: 0 -0.5px 0 var(--separator);
+    font-size: var(--fs-body);
+  }
+
+  .step.total {
+    font-weight: 600;
+  }
+
+  .op {
+    color: var(--ink-2);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .step-text {
+    display: grid;
+    gap: 1px;
+  }
+
+  .ref {
+    font-size: var(--fs-footnote);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  .step-value {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .plus-day {
+    font-size: var(--fs-footnote);
+    color: var(--ink-2);
+  }
+
+  .notes {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-footnote);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .fine {
+    margin: 0 var(--space-4);
+    font-size: var(--fs-footnote);
+    color: var(--ink-2);
+  }
+
+  .problem {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--illegal-bg);
+    color: var(--ink);
+  }
+
+  .problem-title {
+    font-weight: 700;
+    color: var(--illegal);
+  }
+</style>

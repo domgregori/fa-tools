@@ -24,32 +24,17 @@
 
   <h2 class="group-title">This app</h2>
   <ul class="group">
+    <li class="row"><span>Version</span><span class="value">{__APP_VERSION__}</span></li>
     <li class="row"><span>Tools</span><span class="value">{apps.length}</span></li>
     <li class="row"><span>Updated</span><span class="value">{__BUILD_DATE__}</span></li>
   </ul>
-  <p class="group-note">
-    The app checks for an update only when you have a connection, and asks before it reloads.
-  </p>
-
-  <h2 class="group-title">Sources</h2>
-  <ul class="group">
-    <li class="row source">
-      <span>2024 AA–APFA Collective Bargaining Agreement</span>
-      <span class="sub">Section 11, Hours of Service, and Section 14, International Flying</span>
-    </li>
-    <li class="row source">
-      <span>APFA “When Do I Go Illegal?” method</span>
-      <span class="sub">apfa.org legalities page</span>
-    </li>
-  </ul>
-  <p class="group-note">Each answer cites the contract section it comes from.</p>
 
   <h2 class="group-title">Important</h2>
   <ul class="group">
     <li class="row">
       <span>
-        FA Tools is not an official American Airlines or APFA tool. Check important answers with
-        Crew Scheduling.
+        FA Tools is not an official American Airlines or APFA tool. Check important answers with the
+        contract, the Union, or Crew Scheduling.
       </span>
     </li>
   </ul>
@@ -100,17 +85,5 @@
     color: var(--tint);
     font-weight: 600;
     text-decoration: none;
-  }
-
-  /* beat SectionPage's shared .row rule (align-items: center) */
-  :global(.page) .row.source {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-
-  .sub {
-    font-size: var(--fs-subhead);
-    color: var(--ink-2);
   }
 </style>

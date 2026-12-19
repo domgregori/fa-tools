@@ -23,12 +23,18 @@
   } from './lib/install'
   import { isUpdatePending, updateSW } from './lib/pwa'
   import AboutPage from './shell/AboutPage.svelte'
+  import type { Component } from 'svelte'
   import AppFrame from './shell/AppFrame.svelte'
   import Home from './shell/Home.svelte'
   import type { Section } from './shell/sections'
   import SettingsPage from './shell/SettingsPage.svelte'
   import TabBar from './shell/TabBar.svelte'
   import UpdateBanner from './shell/UpdateBanner.svelte'
+
+  /** Each tool's screen, loaded when it opens (all files are still in the offline cache). */
+  const toolViews: Record<string, () => Promise<{ default: Component }>> = {
+    dutyday: () => import('./apps/dutyday/DutydayCalc.svelte'),
+  }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */
   function currentRoute(): string {
@@ -112,8 +118,11 @@
     favorite={favorites.includes(openApp.id)}
     onToggleFavorite={() => toggleFavorite(openApp.id)}
   >
-    <p class="soon">{openApp.description}</p>
-    <p class="soon muted">This tool is being built.</p>
+    {#await toolViews[openApp.id]?.() then view}
+      {#if view}
+        <view.default />
+      {/if}
+    {/await}
   </AppFrame>
 {:else}
   {#if section === 'settings'}
@@ -132,17 +141,3 @@
   {/if}
   <TabBar current={section} />
 {/if}
-
-<style>
-  .soon {
-    font-size: var(--fs-body);
-    text-align: center;
-    margin-top: var(--space-6);
-  }
-
-  .muted {
-    margin-top: var(--space-2);
-    color: var(--ink-2);
-    font-size: var(--fs-subhead);
-  }
-</style>

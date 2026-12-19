@@ -17,6 +17,7 @@ export default tseslint.config(
         ...globals.browser,
         ...globals.node,
         __BUILD_DATE__: 'readonly',
+        __APP_VERSION__: 'readonly',
       },
     },
   },
