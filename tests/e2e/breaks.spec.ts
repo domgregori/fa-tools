@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 async function fill(page: Page, start: string, arrival: string) {
   await page.locator('#b-start').fill(start)

@@ -31,6 +31,9 @@
   import SettingsPage from './shell/SettingsPage.svelte'
   import TabBar from './shell/TabBar.svelte'
   import UpdateBanner from './shell/UpdateBanner.svelte'
+  import WelcomePopup from './shell/WelcomePopup.svelte'
+  import WhatsNewPopup from './shell/WhatsNewPopup.svelte'
+  import { launchPopup, markSeen, newsEntries } from './lib/onboarding'
 
   /** Each tool's screen, loaded when it opens (all files are still in the offline cache). */
   /** A tool's screen. param is the rest of the route ('#/cba/11.F.1' → '11.F.1'). */
@@ -96,6 +99,14 @@
     applyAppearance(value)
   }
 
+  // At most one popup at launch: Welcome on first launch, else a new What's New entry.
+  let popup = $state(launchPopup())
+
+  function closePopup() {
+    markSeen(newsEntries)
+    popup = null
+  }
+
   onMount(() => {
     applyAppearance(appearance)
     const onHash = () => {
@@ -121,6 +132,12 @@
     document.title = openApp ? `${openApp.name} · FA Tools` : names[section]
   })
 </script>
+
+{#if popup?.kind === 'welcome'}
+  <WelcomePopup onClose={closePopup} />
+{:else if popup?.kind === 'news'}
+  <WhatsNewPopup entry={popup.entry} onClose={closePopup} />
+{/if}
 
 {#if updateReady}
   <UpdateBanner onReload={() => void updateSW(true)} onLater={() => (updateReady = false)} />

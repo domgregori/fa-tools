@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test.describe('contract reader', () => {
   test('lists the sections, with the Letters collapsed until opened', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const Q_TYPE = 'What kind of flying is in this duty period?'
 const Q_TIME = 'What time do you sign in?'
