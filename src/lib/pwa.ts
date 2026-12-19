@@ -20,14 +20,32 @@ export const updateSW = registerSW({
     void swScriptUrl
     if (!registration) return
     swRegistration = registration
-    setInterval(
-      () => {
-        if (navigator.onLine) void registration.update()
-      },
-      60 * 60 * 1000,
-    )
+    // Check every hour while the app is open, and when it comes back to the screen:
+    // a phone keeps the app paused in the background, so a resume is not a new launch.
+    setInterval(() => checkQuietly(registration, 0), HOUR)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkQuietly(registration, RESUME_GAP)
+    })
   },
 })
+
+const HOUR = 60 * 60 * 1000
+/** A resume checks only when the last check is at least this old. */
+export const RESUME_GAP = 30 * 60 * 1000
+let lastCheck = Date.now()
+
+/** True when a background check is due: online, and the last check is at least `gap` ms old. */
+export function checkDue(now: number, last: number, gap: number, online: boolean): boolean {
+  return online && now - last >= gap
+}
+
+/** Background check with no message; errors are ignored (the next check tries again). */
+function checkQuietly(registration: ServiceWorkerRegistration, gap: number): void {
+  const now = Date.now()
+  if (updatePending || !checkDue(now, lastCheck, gap, navigator.onLine)) return
+  lastCheck = now
+  registration.update().catch(() => {})
+}
 
 export type UpdateCheck = 'available' | 'current' | 'offline' | 'unsupported' | 'error'
 
@@ -56,6 +74,7 @@ export async function checkForUpdate(): Promise<UpdateCheck> {
   }
   if (!navigator.onLine) return 'offline'
   if (!swRegistration) return 'unsupported'
+  lastCheck = Date.now()
   try {
     await swRegistration.update()
   } catch {
