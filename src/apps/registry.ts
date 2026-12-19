@@ -53,6 +53,7 @@ export const apps: ToolApp[] = [
       'service',
       'arrival',
       'long haul',
+      'ipd',
     ],
     glyph: 'bed',
     color: 'teal',

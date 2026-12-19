@@ -91,3 +91,10 @@ describe('iconStyle', () => {
     expect(iconStyle('orange')).toBe('--c1:#ffb340;--c2:#f07f00')
   })
 })
+
+describe('Breaks Calc tags', () => {
+  it('is found by "ipd", in any letter case', () => {
+    expect(searchApps('ipd').map((a) => a.id)).toContain('breaks')
+    expect(searchApps('IPD').map((a) => a.id)).toContain('breaks')
+  })
+})
