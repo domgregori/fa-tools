@@ -7,11 +7,24 @@
   import { calculate } from './calc'
   import { findTripRule, tripRules, type LastLeg, type TripType } from './rules'
   import TimeField from '../../shell/TimeField.svelte'
+  import {
+    asksLastLeg,
+    findKind,
+    kindChoices,
+    lastLegFor,
+    narrowChoice,
+    narrowQuestions,
+    restoreKind,
+    tripName,
+    typeFitsKind,
+    type FlyingKind,
+  } from './flow'
 
-  type Step = 'type' | 'time' | 'block' | 'lastLeg' | 'result'
+  type Step = 'kind' | 'narrow' | 'time' | 'block' | 'lastLeg' | 'result'
 
   /** Answers are kept on the phone, so the next use starts from the last trip. */
   interface Saved {
+    kind: FlyingKind | null
     type: TripType | null
     signIn: string
     departure: string
@@ -20,6 +33,7 @@
   }
   const SAVED_KEY = 'dutyday-input'
   const saved = readJSON<Saved>(SAVED_KEY, {
+    kind: null,
     type: null,
     signIn: '',
     departure: '',
@@ -27,17 +41,19 @@
     lastLeg: null,
   })
 
-  // A type saved by an older version may no longer exist (the domestic 2-leg type was removed).
-  let type = $state<TripType | null>(
-    tripRules.some((r) => r.type === saved.type) ? saved.type : null,
-  )
+  // A type saved by an older version may no longer exist (the domestic 2-leg type was removed),
+  // and answers from before the two-step question have no kind: ask again when it is not clear.
+  const savedType = tripRules.some((r) => r.type === saved.type) ? saved.type : null
+  const savedKind = restoreKind(saved.kind, savedType)
+  let kind = $state<FlyingKind | null>(savedKind)
+  let type = $state<TripType | null>(savedKind ? savedType : null)
   let signIn = $state(saved.signIn)
   let departure = $state(saved.departure)
   let block = $state(saved.block)
   let lastLeg = $state<LastLeg | null>(saved.lastLeg)
   let fuelLanding = $state(false)
   let showCalc = $state(false)
-  let step = $state<Step>('type')
+  let step = $state<Step>('kind')
   let tried = $state(false)
 
   const rule = $derived(type ? findTripRule(type) : null)
@@ -45,11 +61,13 @@
   const isDomestic = $derived(type === 'domestic')
   const questions = $derived<Step[]>(
     isXL
-      ? ['type', 'time']
-      : rule?.askLastLeg
-        ? ['type', 'time', 'block', 'lastLeg']
-        : ['type', 'time', 'block'],
+      ? ['kind', 'narrow', 'time']
+      : kind && asksLastLeg(kind)
+        ? ['kind', 'narrow', 'time', 'block', 'lastLeg']
+        : ['kind', 'narrow', 'time', 'block'],
   )
+  const narrow = $derived(kind ? narrowQuestions[kind] : null)
+  const tripLabel = $derived(kind && type && rule ? tripName(kind, type, rule.short) : '')
   const position = $derived(questions.indexOf(step) + 1)
 
   const timeText = $derived(isXL ? departure : signIn)
@@ -64,7 +82,7 @@
       signIn: isXL ? 0 : timeValue,
       // The FA enters station time; it also picks the domestic band (user decision 2026-12-19).
       hbtOffset: 0,
-      lastLeg: rule?.askLastLeg ? (lastLeg ?? 'international') : 'domestic',
+      lastLeg: kind ? lastLegFor(kind, lastLeg) : 'domestic',
       lastLegBlock: blockValue ?? 0,
       departure: isXL ? timeValue : 0,
       fuelLanding: type === 'intl-mr' && fuelLanding,
@@ -72,7 +90,7 @@
   })
 
   function persist() {
-    writeJSON(SAVED_KEY, { type, signIn, departure, block, lastLeg })
+    writeJSON(SAVED_KEY, { kind, type, signIn, departure, block, lastLeg })
   }
 
   function next() {
@@ -90,7 +108,14 @@
     step = step === 'result' ? questions[questions.length - 1] : questions[Math.max(0, i - 1)]
   }
 
-  function chooseType(t: TripType) {
+  function chooseKind(k: FlyingKind) {
+    // Keep the step 2 answer only when it still fits the new kind (for example NR for NIPD and Mixed).
+    if (type && !typeFitsKind(k, type)) type = null
+    kind = k
+    step = 'narrow'
+  }
+
+  function chooseNarrow(t: TripType) {
     type = t
     step = 'time'
   }
@@ -106,13 +131,13 @@
 
   function finish() {
     persist()
-    if (!result?.ok || !rule) return
+    if (!result?.ok || !rule || !kind) return
     const answer: LastAnswer = {
       appId: 'dutyday',
       label: 'Door closed by',
       value: result.clock,
       note: [
-        rule.short,
+        tripLabel,
         isXL ? `departs ${formatClock(timeValue ?? 0)}` : `sign-in ${formatClock(timeValue ?? 0)}`,
         result.dayOffset > 0 ? 'next day' : 'same day',
       ].join(' · '),
@@ -141,7 +166,8 @@
   }
 
   const titles: Record<Exclude<Step, 'result'>, string> = {
-    type: 'What kind of flying is in this duty period?',
+    kind: 'What kind of flying is in this duty period?',
+    narrow: '',
     time: '',
     block: 'What is the block time of the last leg?',
     lastLeg: 'Is the last leg domestic or international?',
@@ -154,6 +180,21 @@
   }
 </script>
 
+{#snippet check(on: boolean)}
+  <span class="check" aria-hidden="true">
+    {#if on}<svg viewBox="0 0 24 24" width="20" height="20">
+        <path
+          d="M5 12.5l4.5 4.5L19 7.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>{/if}
+  </span>
+{/snippet}
+
 <div class="calc">
   {#if step !== 'result'}
     <div class="progress">
@@ -163,39 +204,48 @@
         </button>
       {/if}
       <span class="count">
-        Question {position}{step === 'type' ? '' : ` of ${questions.length}`}
+        Question {position}{step === 'kind' ? '' : ` of ${questions.length}`}
       </span>
     </div>
   {/if}
 
-  {#if step === 'type'}
-    <h2 id="q-type">{titles.type}</h2>
+  {#if step === 'kind'}
+    <h2 id="q-kind">{titles.kind}</h2>
     <p class="help">The flying in this duty period sets the type, not the sequence header.</p>
-    <div class="group choices" role="radiogroup" aria-labelledby="q-type">
-      {#each tripRules as r (r.type)}
+    <div class="group choices" role="radiogroup" aria-labelledby="q-kind">
+      {#each kindChoices as k (k.kind)}
         <button
           type="button"
           role="radio"
-          aria-checked={type === r.type}
+          aria-checked={kind === k.kind}
           class="choice"
-          onclick={() => chooseType(r.type)}
+          onclick={() => chooseKind(k.kind)}
         >
           <span class="choice-text">
-            <span class="choice-label">{r.label}</span>
-            <span class="choice-desc">{r.description}</span>
+            <span class="choice-label">{k.label}</span>
+            <span class="choice-desc">{k.description}</span>
           </span>
-          <span class="check" aria-hidden="true">
-            {#if type === r.type}<svg viewBox="0 0 24 24" width="20" height="20">
-                <path
-                  d="M5 12.5l4.5 4.5L19 7.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>{/if}
+          {@render check(kind === k.kind)}
+        </button>
+      {/each}
+    </div>
+  {:else if step === 'narrow' && narrow}
+    <h2 id="q-narrow">{narrow.title}</h2>
+    <p class="help"><RefText text={narrow.help} /></p>
+    <div class="group choices" role="radiogroup" aria-labelledby="q-narrow">
+      {#each narrow.choices as c (c.type)}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={type === c.type}
+          class="choice"
+          onclick={() => chooseNarrow(c.type)}
+        >
+          <span class="choice-text">
+            <span class="choice-label">{c.label}</span>
+            <span class="choice-desc">{c.description}</span>
           </span>
+          {@render check(type === c.type)}
         </button>
       {/each}
     </div>
@@ -270,7 +320,9 @@
       {#if tried && blockValue === null}
         <p class="error" role="alert">Type a block time like 310 or 1230.</p>
       {/if}
-      <button type="submit" class="primary">{rule?.askLastLeg ? 'Next' : 'Show answer'}</button>
+      <button type="submit" class="primary">
+        {kind && asksLastLeg(kind) ? 'Next' : 'Show answer'}
+      </button>
     </form>
   {:else if step === 'lastLeg'}
     <h2 id="q-leg">{titles.lastLeg}</h2>
@@ -314,7 +366,7 @@
           {#if result.dayOffset > 0}<span class="day">+{result.dayOffset} day</span>{/if}
         </p>
         <p class="answer-note">
-          {isXL ? 'Departure' : 'Sign-in'} station time · {rule.short}
+          {isXL ? 'Departure' : 'Sign-in'} station time · {tripLabel}
         </p>
         {#if calculatedAt}
           <p class="answer-when">
@@ -335,10 +387,17 @@
 
       <h3 class="group-title">Your answers</h3>
       <div class="group">
-        <button type="button" class="row link-row" onclick={() => edit('type')}>
-          <span>Trip type</span><span class="value">{rule.short}</span>
-          <Glyph name="chevronRight" size={16} />
-        </button>
+        {#if kind && type}
+          <button type="button" class="row link-row" onclick={() => edit('kind')}>
+            <span>Flying</span><span class="value">{findKind(kind).short}</span>
+            <Glyph name="chevronRight" size={16} />
+          </button>
+          <button type="button" class="row link-row" onclick={() => edit('narrow')}>
+            <span>{narrowQuestions[kind].row}</span>
+            <span class="value">{narrowChoice(kind, type)?.label}</span>
+            <Glyph name="chevronRight" size={16} />
+          </button>
+        {/if}
         <button type="button" class="row link-row" onclick={() => edit('time')}>
           <span>{isXL ? 'Departure' : 'Sign-in'}</span>
           <span class="value">
@@ -352,7 +411,7 @@
             <Glyph name="chevronRight" size={16} />
           </button>
         {/if}
-        {#if rule.askLastLeg}
+        {#if kind && asksLastLeg(kind)}
           <button type="button" class="row link-row" onclick={() => edit('lastLeg')}>
             <span>Last leg</span>
             <span class="value">{lastLeg === 'domestic' ? 'Domestic' : 'International'}</span>
@@ -400,7 +459,7 @@
       {/if}
 
       <p class="fine">Check important answers with the contract, the Union, or Crew Scheduling.</p>
-      <button type="button" class="secondary" onclick={() => edit('type')}>Start over</button>
+      <button type="button" class="secondary" onclick={() => edit('kind')}>Start over</button>
     {:else}
       <section class="problem" role="alert">
         <p class="problem-title">Check the block time</p>

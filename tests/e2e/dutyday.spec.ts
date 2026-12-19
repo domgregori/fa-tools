@@ -5,19 +5,30 @@ const Q_TIME = 'What time do you sign in?'
 const Q_DEPARTURE = 'When is the scheduled departure?'
 const Q_BLOCK = 'What is the block time of the last leg?'
 const Q_LAST_LEG = 'Is the last leg domestic or international?'
+const Q_ODAN = 'Is it an on-duty all-nighter (ODAN)?'
+const Q_IPD = 'What is the block time of the longest IPD leg?'
+const Q_MIXED = 'Is it 1 domestic + 1 IPD leg, scheduled over 14:00 on duty?'
+const Q_NIPD = 'Is it a one-day turn of 2 NIPD legs, scheduled over 14:00 on duty?'
 
 const answer = (page: Page) => page.getByRole('region', { name: 'Door closed by' })
 
-async function chooseType(page: Page, name: RegExp) {
-  await page.getByRole('radiogroup', { name: Q_TYPE }).getByRole('radio', { name }).click()
+/** Step 1 (kind of flying), then step 2 (the narrowing question). */
+async function chooseType(page: Page, kind: RegExp, question: string, choice: RegExp) {
+  await page.getByRole('radiogroup', { name: Q_TYPE }).getByRole('radio', { name: kind }).click()
+  await page
+    .getByRole('radiogroup', { name: question })
+    .getByRole('radio', { name: choice })
+    .click()
 }
+
+const domestic = (page: Page) => chooseType(page, /^Domestic/, Q_ODAN, /^No/)
 
 async function chooseLastLeg(page: Page, name: RegExp) {
   await page.getByRole('radiogroup', { name: Q_LAST_LEG }).getByRole('radio', { name }).click()
 }
 
 async function domesticToResult(page: Page, signIn: string, block: string) {
-  await chooseType(page, /^Domestic or Canada/)
+  await domestic(page)
   await page.getByLabel(Q_TIME, { exact: true }).fill(signIn)
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await page.getByLabel(Q_BLOCK, { exact: true }).fill(block)
@@ -64,7 +75,7 @@ test.describe('Dutyday Calc', () => {
   test('domestic band comes from the station sign-in time, with no home base switch', async ({
     page,
   }) => {
-    await chooseType(page, /^Domestic or Canada/)
+    await domestic(page)
     await page.getByLabel(Q_TIME, { exact: true }).fill('1730')
     await expect(page.getByRole('switch')).toHaveCount(0)
     await page.getByRole('button', { name: 'Next', exact: true }).click()
@@ -74,18 +85,54 @@ test.describe('Dutyday Calc', () => {
     await expectAnswer(page, '04:15', true)
   })
 
-  test('ODAN with an international last leg', async ({ page }) => {
-    await chooseType(page, /^ODAN/)
+  test('ODAN is under Domestic, with a domestic release and no last-leg question', async ({
+    page,
+  }) => {
+    await chooseType(page, /^Domestic/, Q_ODAN, /^Yes, ODAN/)
     await page.getByLabel(Q_TIME, { exact: true }).fill('2200')
     await page.getByRole('button', { name: 'Next', exact: true }).click()
     await page.getByLabel(Q_BLOCK, { exact: true }).fill('215')
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    // 22:00 + 15:00 = 13:00 (+1) − 0:15 release − 2:15 block = 10:30 (+1).
+    await expectAnswer(page, '10:30', true)
+    await expect(answer(page).getByText(/· ODAN$/)).toBeVisible()
+  })
+
+  test('one IPD leg of 9:00 is NR, with no last-leg question', async ({ page }) => {
+    await chooseType(page, /^IPD/, Q_IPD, /^Up to 12:00/)
+    await page.getByLabel(Q_TIME, { exact: true }).fill('0800')
     await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await chooseLastLeg(page, /^International \(IPD or NIPD\)/)
-    await expectAnswer(page, '10:15', true)
+    await page.getByLabel(Q_BLOCK, { exact: true }).fill('900')
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    // NR 16:00: 08:00 + 16:00 = 24:00 − 0:30 release − 9:00 block = 14:30.
+    await expectAnswer(page, '14:30', false)
+    await expect(answer(page).getByText(/IPD · NR$/)).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Longest IPD leg\s+Up to 12:00/ })).toBeVisible()
+  })
+
+  test('IPD over 12:00 is LR, and NIPD without the 14:00 turn is NR', async ({ page }) => {
+    await chooseType(page, /^IPD/, Q_IPD, /^Over 12:00, up to 14:15/)
+    await page.getByLabel(Q_TIME, { exact: true }).fill('0800')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByLabel(Q_BLOCK, { exact: true }).fill('1300')
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    // LR 18:00: 08:00 + 18:00 = 02:00 (+1) − 0:30 − 13:00 = 12:30.
+    await expectAnswer(page, '12:30', false)
+    await expect(answer(page).getByText(/IPD · LR$/)).toBeVisible()
+
+    // Change the kind: LR does not fit NIPD, so step 2 asks again.
+    await page.getByRole('button', { name: /^Flying/ }).click()
+    await chooseType(page, /^NIPD only/, Q_NIPD, /^No/)
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByLabel(Q_BLOCK, { exact: true }).fill('300')
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    // NR 16:00: 08:00 + 16:00 = 24:00 − 0:30 − 3:00 = 20:30.
+    await expectAnswer(page, '20:30', false)
+    await expect(answer(page).getByText(/NIPD · NR$/)).toBeVisible()
   })
 
   test('MR fuel landing extends the answer', async ({ page }) => {
-    await chooseType(page, /^International Mid-Range \(MR\)/)
+    await chooseType(page, /^Mixed/, Q_MIXED, /^Yes/)
     await page.getByLabel(Q_TIME, { exact: true }).fill('0700')
     await page.getByRole('button', { name: 'Next', exact: true }).click()
     await page.getByLabel(Q_BLOCK, { exact: true }).fill('1000')
@@ -101,7 +148,7 @@ test.describe('Dutyday Calc', () => {
   })
 
   test('XL uses scheduled departure and skips the block question', async ({ page }) => {
-    await chooseType(page, /^International Extended Long Range \(XL\)/)
+    await chooseType(page, /^IPD/, Q_IPD, /^Over 14:15/)
     const departure = page.getByLabel(Q_DEPARTURE, { exact: true })
     await departure.fill('2215')
     await expect(departure).toHaveValue('22:15')
@@ -113,7 +160,7 @@ test.describe('Dutyday Calc', () => {
   })
 
   test('rejects a bad block time and a block that is too long', async ({ page }) => {
-    await chooseType(page, /^Domestic or Canada/)
+    await domestic(page)
     await page.getByLabel(Q_TIME, { exact: true }).fill('0600')
     await page.getByRole('button', { name: 'Next', exact: true }).click()
 
@@ -154,13 +201,13 @@ test.describe('Dutyday Calc', () => {
   })
 
   test('the time field formats digits', async ({ page }) => {
-    await chooseType(page, /^Domestic or Canada/)
+    await domestic(page)
     const field = page.getByLabel(Q_TIME, { exact: true })
     await field.fill('0600')
     await expect(field).toHaveValue('06:00')
   })
 
-  test('lists 6 trip types, and a removed type saved before opens the type question', async ({
+  test('lists 4 kinds of flying, and a removed type saved before opens the first question', async ({
     page,
   }) => {
     await page.goto('./#/dutyday')
@@ -177,9 +224,10 @@ test.describe('Dutyday Calc', () => {
       ),
     )
     await page.reload()
-    const types = page.getByRole('radiogroup', { name: Q_TYPE }).getByRole('radio')
-    await expect(types).toHaveCount(6)
-    await expect(types.filter({ hasText: /2-leg/ })).toHaveCount(0)
+    const kinds = page.getByRole('radiogroup', { name: Q_TYPE }).getByRole('radio')
+    await expect(kinds).toHaveText([/^Domestic/, /^NIPD only/, /^IPD/, /^Mixed/])
+    await expect(kinds.filter({ hasText: /2-leg/ })).toHaveCount(0)
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
   })
 
   test('shows when the answer was made, and reopening keeps that time and a hidden card hidden', async ({
