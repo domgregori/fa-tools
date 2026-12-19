@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { dayOffset, formatClock, formatDuration, parseClock, parseDuration } from './time'
+import {
+  dayOffset,
+  digitsToHM,
+  formatClock,
+  formatDuration,
+  formatHM,
+  parseClock,
+  parseDuration,
+  parseHM,
+} from './time'
 
 describe('parseClock', () => {
   it.each([
@@ -99,5 +108,45 @@ describe('dayOffset', () => {
     expect(dayOffset(1515)).toBe(1)
     expect(dayOffset(2880)).toBe(2)
     expect(dayOffset(-15)).toBe(-1)
+  })
+})
+
+describe('hours and minutes with units', () => {
+  it('formats minutes', () => {
+    expect(formatHM(80)).toBe('1h 20m')
+    expect(formatHM(45)).toBe('45m')
+    expect(formatHM(120)).toBe('2h 00m')
+    expect(formatHM(0)).toBe('0m')
+  })
+
+  it('shows typed digits with units', () => {
+    expect(digitsToHM('')).toBe('')
+    expect(digitsToHM('1')).toBe('1m')
+    expect(digitsToHM('12')).toBe('12m')
+    expect(digitsToHM('120')).toBe('1h 20m')
+    expect(digitsToHM('1030')).toBe('10h 30m')
+  })
+
+  it('parses every form', () => {
+    expect(parseHM('1h 20m')).toBe(80)
+    expect(parseHM('1h20m')).toBe(80)
+    expect(parseHM('2h')).toBe(120)
+    expect(parseHM('45m')).toBe(45)
+    expect(parseHM('80m')).toBe(80)
+    expect(parseHM('1:20')).toBe(80)
+    expect(parseHM('120')).toBe(80)
+  })
+
+  it('refuses bad values', () => {
+    expect(parseHM('1h 90m')).toBeNull()
+    expect(parseHM('')).toBeNull()
+    expect(parseHM('h')).toBeNull()
+    expect(parseHM('abc')).toBeNull()
+  })
+
+  it('round-trips the digits as typed', () => {
+    for (const d of ['5', '45', '120', '205', '1030']) {
+      expect(parseHM(digitsToHM(d))).toBe(parseHM(d.length <= 2 ? `${d}m` : d))
+    }
   })
 })

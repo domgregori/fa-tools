@@ -20,7 +20,7 @@ test.describe('Breaks Calc', () => {
       'true',
     )
     await expect(page.locator('#b-gap')).toHaveValue('5')
-    await expect(page.locator('#b-service')).toHaveValue('1:20')
+    await expect(page.locator('#b-service')).toHaveValue('1h 20m')
   })
 
   test('3 breaks over midnight, with the extra minute going to service', async ({ page }) => {
@@ -28,7 +28,7 @@ test.describe('Breaks Calc', () => {
     await fill(page, '2200', '0600')
     await page.getByRole('button', { name: 'Calculate' }).click()
 
-    await expect(page.getByText('2:08', { exact: true })).toBeVisible()
+    await expect(page.getByText('2h 08m', { exact: true })).toBeVisible()
     await expect(row(page, 'Break 1')).toContainText(/22:00\s*–\s*00:08/)
     await expect(row(page, 'Break 2')).toContainText(/00:13\s*–\s*02:21/)
     await expect(row(page, 'Break 3')).toContainText(/02:26\s*–\s*04:34/)
@@ -41,7 +41,7 @@ test.describe('Breaks Calc', () => {
     await page.getByRole('button', { name: 'Calculate' }).click()
     const recalc = page.getByRole('button', { name: 'Recalculate' })
     await expect(recalc).toBeDisabled()
-    await expect(page.getByText('3:15', { exact: true })).toBeVisible()
+    await expect(page.getByText('3h 15m', { exact: true })).toBeVisible()
 
     await page.locator('#b-arrival').fill('0901')
     await expect(recalc).toBeEnabled()
@@ -67,7 +67,7 @@ test.describe('Breaks Calc', () => {
     await page.goto('./')
     const cards = page.getByRole('region', { name: 'Last answers' })
     await expect(cards.getByText('Breaks Calc', { exact: true })).toBeVisible()
-    await expect(cards.getByText('3:15', { exact: true })).toBeVisible()
+    await expect(cards.getByText('3h 15m', { exact: true })).toBeVisible()
     // One small card per break inside the Breaks Calc card.
     await expect(cards.getByText('Break 1', { exact: true })).toBeVisible()
     await expect(cards.getByText('Break 2', { exact: true })).toBeVisible()
@@ -77,6 +77,24 @@ test.describe('Breaks Calc', () => {
 
     await page.goto('./#/breaks')
     await expect(page.locator('#b-start')).toHaveValue('01:00')
-    await expect(page.getByText('3:15', { exact: true })).toBeVisible()
+    await expect(page.getByText('3h 15m', { exact: true })).toBeVisible()
+  })
+
+  test('follow-on service shows hours and minutes as you type, and backspace takes a digit', async ({
+    page,
+  }) => {
+    await page.goto('./#/breaks')
+    const field = page.locator('#b-service')
+    await field.click()
+    await field.press('ControlOrMeta+a')
+    await field.press('Backspace')
+    await page.keyboard.type('1')
+    await expect(field).toHaveValue('1m')
+    await page.keyboard.type('20')
+    await expect(field).toHaveValue('1h 20m')
+    await page.keyboard.press('Backspace')
+    await expect(field).toHaveValue('12m')
+    await page.keyboard.type('5')
+    await expect(field).toHaveValue('1h 25m')
   })
 })

@@ -63,3 +63,33 @@ export function dayOffset(minutes: number): number {
 function mod1440(minutes: number): number {
   return ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
 }
+
+/** Minutes as hours and minutes with units: 80 → "1h 20m", 45 → "45m", 120 → "2h 00m". */
+export function formatHM(minutes: number): string {
+  const h = Math.floor(minutes / MINUTES_PER_HOUR)
+  const m = minutes % MINUTES_PER_HOUR
+  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`
+}
+
+/** Digits as typed, shown with units: "120" → "1h 20m", "45" → "45m", "" → "". */
+export function digitsToHM(digits: string): string {
+  if (digits === '') return ''
+  if (digits.length <= 2) return `${digits}m`
+  return `${digits.slice(0, -2)}h ${digits.slice(-2)}m`
+}
+
+/**
+ * A duration in "1h 20m", "1h", "45m", "1:20" or plain digits ("120" is 1:20, "45" is 0:45).
+ * Minutes past the hour must be under 60; "80m" alone is 80 minutes.
+ */
+export function parseHM(text: string): number | null {
+  const t = text.trim().toLowerCase()
+  const hm = /^(?:(\d{1,2})h)?\s*(?:(\d{1,3})m)?$/.exec(t)
+  if (hm && (hm[1] !== undefined || hm[2] !== undefined)) {
+    const h = Number(hm[1] ?? 0)
+    const m = Number(hm[2] ?? 0)
+    if (hm[1] !== undefined && m >= MINUTES_PER_HOUR) return null
+    return h * MINUTES_PER_HOUR + m
+  }
+  return parseDuration(t)
+}

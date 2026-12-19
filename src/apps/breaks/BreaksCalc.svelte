@@ -3,7 +3,7 @@
   import Glyph from '../../shell/Glyph.svelte'
   import TimeField from '../../shell/TimeField.svelte'
   import { readAnswers, readJSON, saveAnswer, writeJSON, type LastAnswer } from '../../lib/storage'
-  import { formatClock, formatDuration, parseClock, parseDuration } from '../../lib/time'
+  import { formatClock, formatHM, parseClock, parseHM } from '../../lib/time'
   import {
     BREAK_COUNTS,
     calculateBreaks,
@@ -28,14 +28,16 @@
     start: '',
     gap: String(DEFAULT_GAP),
     arrival: '',
-    service: formatDuration(DEFAULT_SERVICE),
+    service: formatHM(DEFAULT_SERVICE),
   })
 
   let breaks = $state<BreakCount>(saved.breaks)
   let start = $state(saved.start)
   let gap = $state(saved.gap)
   let arrival = $state(saved.arrival)
-  let service = $state(saved.service)
+  // Inputs saved by an older version are "1:20": show them as "1h 20m".
+  const savedService = parseHM(saved.service)
+  let service = $state(savedService === null ? saved.service : formatHM(savedService))
 
   /** The inputs of the result on screen; null before the first calculation. */
   let shownFor = $state<Saved | null>(null)
@@ -50,7 +52,7 @@
   const startMin = $derived(parseClock(start))
   const arrivalMin = $derived(parseClock(arrival))
   const gapMin = $derived(/^\d{1,3}$/.test(gap.trim()) ? Number(gap.trim()) : null)
-  const serviceMin = $derived(parseDuration(service))
+  const serviceMin = $derived(parseHM(service))
 
   // Keep the inputs, so the tool opens with the last values (5 min / 1:20 only the first time).
   $effect(() => {
@@ -73,7 +75,7 @@
       const answer: LastAnswer = {
         appId: 'breaks',
         label: 'Each break',
-        value: formatDuration(r.breakLength),
+        value: formatHM(r.breakLength),
         note: `Service ${formatClock(r.serviceStart)} · Arrival time ${formatClock(r.arrival)}`,
         state: 'info',
         at: new Date().toISOString(),
@@ -94,6 +96,11 @@
       tried = false
     }
   })
+
+  /** The rest time that is split: every break plus the minutes that go to service. */
+  function restTime(r: Extract<BreaksResult, { ok: true }>): number {
+    return r.breakLength * r.breaks.length + r.leftover
+  }
 
   function clock(minutes: number): string {
     return formatClock(minutes)
@@ -121,12 +128,13 @@
       {/each}
     </div>
 
-    <div class="group">
+    <div class="group inputs">
       <label class="row" for="b-start">
         <span>Break start time</span>
         <TimeField
           id="b-start"
           size="row"
+          pad
           bind:value={start}
           placeholder="--:--"
           invalid={tried && startMin === null}
@@ -134,10 +142,10 @@
       </label>
       <label class="row" for="b-gap">
         <span>Time between breaks</span>
-        <span class="minutes">
+        <span class={['minutes', { invalid: tried && gapMin === null }]}>
           <input
             id="b-gap"
-            class={['min-input', { invalid: tried && gapMin === null }]}
+            class="min-input"
             type="text"
             inputmode="numeric"
             autocomplete="off"
@@ -158,6 +166,7 @@
         <TimeField
           id="b-arrival"
           size="row"
+          pad
           bind:value={arrival}
           placeholder="--:--"
           invalid={tried && arrivalMin === null}
@@ -169,7 +178,8 @@
           id="b-service"
           size="row"
           bind:value={service}
-          placeholder="1:20"
+          unit="hm"
+          placeholder="1h 20m"
           enterkeyhint="done"
           invalid={tried && serviceMin === null}
         />
@@ -208,7 +218,7 @@
       <!-- Banner: the length every break gets. -->
       <div class="banner">
         <span class="banner-label">Each break</span>
-        <span class="banner-value">{formatDuration(result.breakLength)}</span>
+        <span class="banner-value">{formatHM(result.breakLength)}</span>
       </div>
 
       {#if changed}
@@ -247,11 +257,10 @@
         </li>
       </ul>
       <p class="note">
-        {formatDuration(result.available)} to arrival − {formatDuration(
-          result.serviceLength - result.leftover,
-        )} service − {result.breaks.length} × {result.gap} min between = {formatDuration(
-          result.breakLength * result.breaks.length + result.leftover,
-        )}, split {result.breaks.length} ways.
+        <span class="nowrap">{formatHM(result.available)}</span> to arrival −
+        <span class="nowrap">{formatHM(result.serviceLength - result.leftover)}</span> service −
+        {result.breaks.length} × {result.gap} min between =
+        <span class="nowrap">{formatHM(restTime(result))}</span>, split {result.breaks.length} ways.
         {#if result.leftover > 0}
           The extra {result.leftover} min goes to follow-on service, so it starts {result.leftover}
           min early.
@@ -346,15 +355,34 @@
     box-shadow: 0 -0.5px 0 var(--separator);
   }
 
+  /* Input rows: the value boxes have their own padding, so the row needs less at the right. */
+  .inputs .row {
+    padding-right: var(--space-2);
+  }
+
+  /* The minutes box matches TimeField's row box: focus shows inside it, not clipped. */
   .minutes {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 4px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+  }
+
+  .minutes:focus-within {
+    background: color-mix(in srgb, var(--tint) 14%, transparent);
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  .minutes.invalid {
+    box-shadow: inset 0 0 0 2px var(--illegal);
   }
 
   .min-input {
     width: 3ch;
-    min-height: 44px;
+    min-height: 40px;
+    padding: 0;
     border: 0;
     background: none;
     color: var(--tint);
@@ -367,15 +395,7 @@
   }
 
   .min-input:focus {
-    outline: 3px solid var(--focus);
-    outline-offset: 4px;
-    border-radius: 8px;
-  }
-
-  .min-input.invalid {
-    outline: 2px solid var(--illegal);
-    outline-offset: 4px;
-    border-radius: 8px;
+    outline: none;
   }
 
   .unit {
@@ -388,6 +408,11 @@
     font-size: var(--fs-footnote);
     line-height: 1.4;
     color: var(--ink-2);
+  }
+
+  /* A duration such as "6h 25m" stays on one line. */
+  .nowrap {
+    white-space: nowrap;
   }
 
   .error {
