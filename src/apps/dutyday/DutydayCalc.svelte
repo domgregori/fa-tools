@@ -17,8 +17,6 @@
     departure: string
     block: string
     lastLeg: LastLeg | null
-    away: boolean
-    hbtHours: number
   }
   const SAVED_KEY = 'dutyday-input'
   const saved = readJSON<Saved>(SAVED_KEY, {
@@ -27,8 +25,6 @@
     departure: '',
     block: '',
     lastLeg: null,
-    away: false,
-    hbtHours: 0,
   })
 
   let type = $state<TripType | null>(saved.type)
@@ -36,8 +32,6 @@
   let departure = $state(saved.departure)
   let block = $state(saved.block)
   let lastLeg = $state<LastLeg | null>(saved.lastLeg)
-  let away = $state(saved.away)
-  let hbtHours = $state(saved.hbtHours)
   let fuelLanding = $state(false)
   let showCalc = $state(false)
   let step = $state<Step>('type')
@@ -65,7 +59,8 @@
     return calculate({
       tripType: type,
       signIn: isXL ? 0 : timeValue,
-      hbtOffset: isDomestic && away ? hbtHours * 60 : 0,
+      // The FA enters station time; it also picks the domestic band (user decision 2026-12-19).
+      hbtOffset: 0,
       lastLeg: rule?.askLastLeg ? (lastLeg ?? 'international') : 'domestic',
       lastLegBlock: blockValue ?? 0,
       departure: isXL ? timeValue : 0,
@@ -74,7 +69,7 @@
   })
 
   function persist() {
-    writeJSON(SAVED_KEY, { type, signIn, departure, block, lastLeg, away, hbtHours })
+    writeJSON(SAVED_KEY, { type, signIn, departure, block, lastLeg })
   }
 
   function next() {
@@ -138,12 +133,6 @@
     block: 'What is the block time of the last leg?',
     lastLeg: 'Is the last leg domestic or international?',
   }
-
-  const awayText = $derived(
-    hbtHours === 0
-      ? 'Same time as home base'
-      : `Station is ${Math.abs(hbtHours)} h ${hbtHours > 0 ? 'ahead of' : 'behind'} home base`,
-  )
 
   // Opened again after an answer (for example from the last-answer card): show that answer.
   // Read once at start on purpose; later changes must not jump the user to the result.
@@ -240,36 +229,9 @@
       {/if}
 
       {#if isDomestic}
-        <div class="group away">
-          <label class="row switch-row">
-            <span>Signing in away from home base</span>
-            <input type="checkbox" role="switch" class="switch" bind:checked={away} />
-          </label>
-          {#if away}
-            <div class="row stepper-row">
-              <span class="away-text" aria-live="polite">{awayText}</span>
-              <span class="stepper">
-                <button
-                  type="button"
-                  aria-label="Station one hour more behind home base"
-                  onclick={() => (hbtHours = Math.max(-12, hbtHours - 1))}
-                >
-                  −
-                </button>
-                <button
-                  type="button"
-                  aria-label="Station one hour more ahead of home base"
-                  onclick={() => (hbtHours = Math.min(12, hbtHours + 1))}
-                >
-                  +
-                </button>
-              </span>
-            </div>
-          {/if}
-        </div>
         <p class="note">
           <RefText
-            text="The domestic limit uses your sign-in time in home base time (CBA 11.F.2)."
+            text="Enter the time at the sign-in station. CBA 11.F.2 sets the domestic limit by home base time, so away from base in another time zone the limit can differ."
           />
         </p>
       {/if}
@@ -361,9 +323,7 @@
         <button type="button" class="row link-row" onclick={() => edit('time')}>
           <span>{isXL ? 'Departure' : 'Sign-in'}</span>
           <span class="value">
-            {formatClock(timeValue ?? 0)}{isDomestic && away && hbtHours !== 0
-              ? ` (${hbtHours > 0 ? '+' : ''}${hbtHours} h)`
-              : ''}
+            {formatClock(timeValue ?? 0)}
           </span>
           <Glyph name="chevronRight" size={16} />
         </button>
@@ -643,35 +603,6 @@
 
   .switch:checked::after {
     transform: translateX(20px);
-  }
-
-  .stepper-row {
-    font-size: var(--fs-subhead);
-  }
-
-  .away-text {
-    color: var(--ink-2);
-  }
-
-  .stepper {
-    flex: none;
-    display: inline-flex;
-    border-radius: 9px;
-    background: var(--field);
-  }
-
-  .stepper button {
-    width: 47px;
-    height: 36px;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font-size: 1.375rem;
-    line-height: 1;
-  }
-
-  .stepper button + button {
-    box-shadow: -0.5px 0 0 var(--separator);
   }
 
   /* The answer: the one number the user came for, as large as Clock shows a time. */

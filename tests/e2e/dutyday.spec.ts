@@ -61,18 +61,17 @@ test.describe('Dutyday Calc', () => {
     await expect(card.getByText('17:35', { exact: true })).toBeVisible()
   })
 
-  test('domestic away from home base adds a day', async ({ page }) => {
+  test('domestic band comes from the station sign-in time, with no home base switch', async ({
+    page,
+  }) => {
     await chooseType(page, /^Domestic or Canada/)
     await page.getByLabel(Q_TIME, { exact: true }).fill('1730')
-    await page.getByRole('switch', { name: 'Signing in away from home base' }).click()
-    await page
-      .getByRole('button', { name: 'Station one hour more ahead of home base', exact: true })
-      .click()
-    await expect(page.getByText('Station is 1 h ahead of home base', { exact: true })).toBeVisible()
+    await expect(page.getByRole('switch')).toHaveCount(0)
     await page.getByRole('button', { name: 'Next', exact: true }).click()
     await page.getByLabel(Q_BLOCK, { exact: true }).fill('200')
     await page.getByRole('button', { name: 'Show answer', exact: true }).click()
-    await expectAnswer(page, '06:15', true)
+    // 1700–2259 band: 13:00. 17:30 + 13:00 = 06:30 (+1) − 0:15 release − 2:00 block = 04:15 (+1).
+    await expectAnswer(page, '04:15', true)
   })
 
   test('ODAN with an international last leg', async ({ page }) => {
