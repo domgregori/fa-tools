@@ -5,6 +5,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/fa-tools/',
+  define: {
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     svelte(),
     VitePWA({
@@ -21,9 +24,9 @@ export default defineConfig({
         scope: '/fa-tools/',
         display: 'standalone',
         orientation: 'portrait',
-        // Placeholders: the design phase sets the final theme and background colors.
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        // Light ground of the home screen (DESIGN.md); index.html sets the dark theme color.
+        theme_color: '#eef1f6',
+        background_color: '#eef1f6',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },

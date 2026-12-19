@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b404c"/><stop offset="1" stop-color="#1a1d24"/></linearGradient>
+<linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f8"/><stop offset="1" stop-color="#c9ccd3"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4d93"/><stop offset=".55" stop-color="#f0873a"/><stop offset="1" stop-color="#ffc768"/></linearGradient>
+<linearGradient id="blind" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebef"/><stop offset="1" stop-color="#cfd3da"/></linearGradient>
+<clipPath id="pane"><rect x="190" y="140" width="132" height="232" rx="66"/></clipPath>
+<filter id="sh" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<rect width="512" height="512" fill="url(#hl)"/>
+<g filter="url(#sh)"><rect x="164" y="114" width="184" height="284" rx="92" fill="url(#frame)"/></g>
+<rect x="165" y="115" width="182" height="282" rx="91" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<g clip-path="url(#pane)">
+<rect x="190" y="140" width="132" height="232" fill="url(#sky)"/>
+<circle cx="256" cy="318" r="22" fill="#fff3d6" fill-opacity=".9"/>
+<rect x="190" y="140" width="132" height="96" fill="url(#blind)"/>
+<rect x="190" y="232" width="132" height="6" fill="#9aa0ab"/>
+<rect x="190" y="238" width="132" height="10" fill="#000" fill-opacity=".18"/>
+<rect x="190" y="140" width="132" height="232" fill="url(#hl)"/>
+</g>
+<rect x="190" y="140" width="132" height="232" rx="66" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3"/>
+</svg>

@@ -29,4 +29,7 @@ playwright-report
 # Project notes and reference docs (local only)
 PLAN.md
 INFO.md
+DESIGN.md
+PRODUCT.md
 docs/
+.impeccable

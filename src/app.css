@@ -1,1 +1,202 @@
-/* Global styles: set by the design phase (DESIGN.md). */
+/*
+ * FA Tools design tokens and base styles.
+ * Modern iOS, with a hint of early iOS (soft top light, thin highlight, real shadow).
+ * Light and dark follow the device setting.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* type: the platform UI face; tabular figures for every time */
+  --font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', system-ui, sans-serif;
+  --fs-caption: 0.75rem; /* 12 */
+  --fs-footnote: 0.8125rem; /* 13 */
+  --fs-subhead: 0.9375rem; /* 15 */
+  --fs-body: 1.0625rem; /* 17 */
+  --fs-title: 1.375rem; /* 22 */
+  --fs-large-title: 2.125rem; /* 34 */
+  --fs-answer: 2.5rem; /* 40: last-answer card */
+  --fs-hero: 5.5rem; /* 88: a tool's main answer */
+
+  /* light */
+  --bg-top: #eef1f6;
+  --bg-bottom: #f8f9fb;
+  --ink: #111214;
+  --ink-2: #5f636c; /* 5.6:1 on --bg-bottom */
+  --card: #ffffff;
+  --separator: rgb(60 60 67 / 0.14);
+  --field: rgb(118 118 128 / 0.12);
+  --bar: rgb(248 249 251 / 0.92);
+  --bar-edge: rgb(255 255 255 / 0.95); /* bevel under the hairline */
+  --bar-sheen: rgb(255 255 255 / 0.7);
+  --segment-on: #fff;
+  --button-fill: #0a6fe8; /* same in light and dark: white text 4.9:1 */
+  --tint: #0a6fe8;
+  --tint-press: #0858ba;
+  --focus: #0a6fe8;
+  --legal: #1d8f42;
+  --legal-bg: rgb(48 194 90 / 0.16);
+  --illegal: #d12d22;
+  --illegal-bg: rgb(255 59 48 / 0.14);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 18px rgb(0 0 0 / 0.08);
+
+  --radius-icon: 14px;
+  --radius-card: 22px;
+  --radius-group: 14px;
+  --radius-field: 12px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 22px;
+  --space-6: 32px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-press: 120ms;
+  --dur-state: 200ms;
+
+  --tabbar-h: 61px; /* 49px tabs + 12px padding, plus the safe area */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Dark: from the device setting, unless Settings picks Light; or picked in Settings. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg-top: #0b0d12;
+    --bg-bottom: #14171e;
+    --ink: #f3f4f6;
+    --ink-2: #a1a7b1; /* 7.6:1 on --bg-bottom */
+    --card: #1c1f27;
+    --separator: rgb(255 255 255 / 0.09);
+    --field: rgb(118 118 128 / 0.26);
+    --bar: rgb(22 25 32 / 0.92);
+    --bar-edge: rgb(255 255 255 / 0.1);
+    --bar-sheen: rgb(255 255 255 / 0.05);
+    --segment-on: #5b5f69;
+    --tint: #3d9bff;
+    --tint-press: #6cb3ff;
+    --focus: #6cb3ff;
+    --legal: #4fd77a;
+    --legal-bg: rgb(48 194 90 / 0.2);
+    --illegal: #ff6b60;
+    --illegal-bg: rgb(255 69 58 / 0.2);
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 22px rgb(0 0 0 / 0.35);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-top: #0b0d12;
+  --bg-bottom: #14171e;
+  --ink: #f3f4f6;
+  --ink-2: #a1a7b1; /* 7.6:1 on --bg-bottom */
+  --card: #1c1f27;
+  --separator: rgb(255 255 255 / 0.09);
+  --field: rgb(118 118 128 / 0.26);
+  --bar: rgb(22 25 32 / 0.92);
+  --bar-edge: rgb(255 255 255 / 0.1);
+  --bar-sheen: rgb(255 255 255 / 0.05);
+  --segment-on: #5b5f69;
+  --tint: #3d9bff;
+  --tint-press: #6cb3ff;
+  --focus: #6cb3ff;
+  --legal: #4fd77a;
+  --legal-bg: rgb(48 194 90 / 0.2);
+  --illegal: #ff6b60;
+  --illegal-bg: rgb(255 69 58 / 0.2);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 22px rgb(0 0 0 / 0.35);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* iOS: let rem follow the Dynamic Type text size setting */
+@supports (font: -apple-system-body) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--tint) 28%, transparent);
+}
+
+input {
+  caret-color: var(--tint);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
+
+/* Browsers with no backdrop blur get a solid bar, so text never shows through. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --bar: var(--bg-bottom);
+  }
+}

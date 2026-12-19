@@ -1,0 +1,56 @@
+import type { GlyphName } from '../shell/glyphs'
+
+/** Icon colors: system hues, each drawn as a top-light gradient. */
+export type IconColor = 'orange' | 'indigo' | 'green' | 'blue' | 'teal' | 'red' | 'purple' | 'gray'
+
+/** Top and bottom stops of each icon gradient. */
+export const iconGradient: Record<IconColor, [string, string]> = {
+  orange: ['#ffb340', '#f07f00'],
+  indigo: ['#7b79f0', '#4f4cc9'],
+  green: ['#4fd77a', '#22a84b'],
+  blue: ['#3d9bff', '#0a6fe8'],
+  teal: ['#4fc8dc', '#1e98ae'],
+  red: ['#ff6b60', '#e5352b'],
+  purple: ['#c77ef0', '#9a48c9'],
+  gray: ['#a4a4ab', '#76767d'],
+}
+
+export function iconStyle(color: IconColor): string {
+  const [c1, c2] = iconGradient[color]
+  return `--c1:${c1};--c2:${c2}`
+}
+
+export interface ToolApp {
+  id: string
+  name: string
+  /** Short line for search results and accessibility. */
+  description: string
+  tags: string[]
+  glyph: GlyphName
+  color: IconColor
+}
+
+export const apps: ToolApp[] = [
+  {
+    id: 'dutyday',
+    name: 'Dutyday Calc',
+    description: 'When the door must close before you go illegal on duty time.',
+    tags: ['duty', 'legal', 'legality', 'illegal', 'duty day', 'on-duty', 'door', 'block', 'cba'],
+    glyph: 'stopwatch',
+    color: 'orange',
+  },
+]
+
+export function findApp(id: string): ToolApp | undefined {
+  return apps.find((a) => a.id === id)
+}
+
+/** Match by name, description or tag; every word of the query must match. */
+export function searchApps(query: string, list: ToolApp[] = apps): ToolApp[] {
+  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return list
+  return list.filter((a) => {
+    const haystack = [a.name, a.description, ...a.tags].join(' ').toLowerCase()
+    return words.every((w) => haystack.includes(w))
+  })
+}
