@@ -1,6 +1,5 @@
 /** One of the seven duty-period types the CBA treats differently. */
-export type TripType =
-  'domestic' | 'domestic-long' | 'odan' | 'intl-nr' | 'intl-mr' | 'intl-lr' | 'intl-xl'
+export type TripType = 'domestic' | 'odan' | 'intl-nr' | 'intl-mr' | 'intl-lr' | 'intl-xl'
 
 /** What the last leg of the duty period is, which sets the release time. */
 export type LastLeg = 'domestic' | 'international'
@@ -28,15 +27,6 @@ export const tripRules: TripRule[] = [
     short: 'Domestic',
     description: 'Only domestic or Canada flying in this duty period.',
     maxRef: 'CBA 11.F.1',
-    askLastLeg: false,
-  },
-  {
-    type: 'domestic-long',
-    label: 'Domestic 2-leg, over 8:59 hours blocked',
-    short: 'Domestic 2-leg',
-    description:
-      'One duty period, no more than 2 live legs, more than 8:59 hours blocked. For example ORD–SFO–ORD.',
-    maxRef: 'CBA 11.E (note)',
     askLastLeg: false,
   },
   {
@@ -100,9 +90,8 @@ export const domesticBands: DomesticBand[] = [
   { from: 1380, to: 299, max: 720, label: '2300–0459' }, // 12:00, wraps past midnight
 ]
 
-/** Fixed on-duty max in minutes (and 'domestic-long') for each trip type that has one. */
+/** Fixed on-duty max in minutes for each trip type that has one. */
 export const fixedMax: Record<Exclude<TripType, 'domestic' | 'intl-xl'>, number> = {
-  'domestic-long': 900,
   odan: 900,
   'intl-nr': 960,
   'intl-mr': 1020,

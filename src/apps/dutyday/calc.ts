@@ -21,7 +21,7 @@ export interface DutydayInput {
    * Used ONLY to pick the domestic band: hbtSignIn = mod1440(signIn - hbtOffset).
    */
   hbtOffset: number
-  /** Ignored when the trip rule has askLastLeg false (domestic, domestic-long → 'domestic'). */
+  /** Ignored when the trip rule has askLastLeg false (domestic, odan → 'domestic'). */
   lastLeg: LastLeg
   /** Minutes, scheduled flying time of the last leg (not used for intl-xl). */
   lastLegBlock: number

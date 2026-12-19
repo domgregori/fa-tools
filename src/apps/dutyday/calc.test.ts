@@ -110,22 +110,6 @@ describe('calculate', () => {
       dayOffset: 0,
     },
     {
-      row: 11,
-      tripType: 'domestic-long',
-      signIn: '06:00',
-      overrides: { lastLegBlock: 285 },
-      clock: '16:00',
-      dayOffset: 0,
-    },
-    {
-      row: 12,
-      tripType: 'domestic-long',
-      signIn: '23:00',
-      overrides: { lastLegBlock: 270 },
-      clock: '09:15',
-      dayOffset: 1,
-    },
-    {
       row: 13,
       tripType: 'odan',
       signIn: '22:00',
@@ -279,14 +263,14 @@ describe('calculate', () => {
     expect(result.notes).toEqual([])
   })
 
-  it('adds the domestic VE note but no VE note for domestic-long or odan', () => {
+  it('adds the domestic VE note but no VE note for odan', () => {
     const domestic = expectOk(
       calculate(input({ tripType: 'domestic', signIn: 360, lastLegBlock: 190 })),
     )
     expect(domestic.notes).toContain(
       'Crew Scheduling can offer a voluntary extension (VE) of up to 4:00, only electronically. You can say no. (CBA 11.O.1)',
     )
-    for (const tripType of ['domestic-long', 'odan'] as const) {
+    for (const tripType of ['odan'] as const) {
       const result = expectOk(calculate(input({ tripType, signIn: 360, lastLegBlock: 120 })))
       expect(result.notes.some((n) => n.includes('voluntary extension'))).toBe(false)
     }
@@ -355,10 +339,9 @@ describe('calculate', () => {
 })
 
 describe('trip rules', () => {
-  it('has exactly 7 trip rules in order', () => {
+  it('has exactly 6 trip rules in order', () => {
     expect(tripRules.map((r) => r.type)).toEqual([
       'domestic',
-      'domestic-long',
       'odan',
       'intl-nr',
       'intl-mr',
