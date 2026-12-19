@@ -93,3 +93,22 @@ export function parseHM(text: string): number | null {
   }
   return parseDuration(t)
 }
+
+/**
+ * When an answer was made, for a line under it: "today at 18:42", "yesterday at 07:15",
+ * or "Fri, Dec 18 at 07:15". Local (phone) time, 24-hour.
+ */
+export function formatWhen(at: Date, now: Date, locale?: string): string {
+  const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((day(now) - day(at)) / 86_400_000)
+  if (days === 0) return `today at ${time}`
+  if (days === 1) return `yesterday at ${time}`
+  const date = at.toLocaleDateString(locale, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    ...(at.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
+  })
+  return `${date} at ${time}`
+}

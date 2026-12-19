@@ -5,6 +5,7 @@ import {
   formatClock,
   formatDuration,
   formatHM,
+  formatWhen,
   parseClock,
   parseDuration,
   parseHM,
@@ -148,5 +149,24 @@ describe('hours and minutes with units', () => {
     for (const d of ['5', '45', '120', '205', '1030']) {
       expect(parseHM(digitsToHM(d))).toBe(parseHM(d.length <= 2 ? `${d}m` : d))
     }
+  })
+})
+
+describe('formatWhen', () => {
+  const now = new Date(2026, 11, 19, 18, 42)
+  it('says today and yesterday', () => {
+    expect(formatWhen(new Date(2026, 11, 19, 7, 5), now)).toBe('today at 07:05')
+    expect(formatWhen(new Date(2026, 11, 18, 23, 59), now)).toBe('yesterday at 23:59')
+  })
+  it('gives the date for older answers, and the year when it differs', () => {
+    expect(formatWhen(new Date(2026, 11, 17, 6, 0), now, 'en-US')).toBe('Thu, Dec 17 at 06:00')
+    expect(formatWhen(new Date(2025, 11, 30, 6, 0), now, 'en-US')).toBe(
+      'Tue, Dec 30, 2025 at 06:00',
+    )
+  })
+  it('counts calendar days across the month end', () => {
+    expect(formatWhen(new Date(2026, 10, 30, 22, 0), new Date(2026, 11, 1, 1, 0))).toBe(
+      'yesterday at 22:00',
+    )
   })
 })

@@ -159,4 +159,62 @@ test.describe('Dutyday Calc', () => {
     await field.fill('0600')
     await expect(field).toHaveValue('06:00')
   })
+
+  test('lists 6 trip types, and a removed type saved before opens the type question', async ({
+    page,
+  }) => {
+    await page.goto('./#/dutyday')
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'fa-tools:dutyday-input',
+        JSON.stringify({
+          type: 'domestic-long',
+          signIn: '1800',
+          departure: '',
+          block: '500',
+          lastLeg: null,
+        }),
+      ),
+    )
+    await page.reload()
+    const types = page.getByRole('radiogroup', { name: Q_TYPE }).getByRole('radio')
+    await expect(types).toHaveCount(6)
+    await expect(types.filter({ hasText: /2-leg/ })).toHaveCount(0)
+  })
+
+  test('shows when the answer was made, and reopening keeps that time and a hidden card hidden', async ({
+    page,
+  }) => {
+    await domesticToResult(page, '0600', '310')
+    await expect(answer(page).getByText(/Calculated today at \d\d:\d\d/)).toBeVisible()
+    const at = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('fa-tools:answers') ?? '{}').dutyday?.at)
+    const first = await at()
+    expect(first).toBeTruthy()
+
+    // Swipe the card away on Apps (stored as hidden), then open the tool again.
+    await page.evaluate(() => {
+      const all = JSON.parse(localStorage.getItem('fa-tools:answers') ?? '{}')
+      all.dutyday.hidden = true
+      localStorage.setItem('fa-tools:answers', JSON.stringify(all))
+    })
+    await page.goto('./#/dutyday')
+    await page.reload()
+    await expectAnswer(page, '17:35', false)
+    expect(await at()).toBe(first)
+    await page.goto('./')
+    await expect(page.getByRole('region', { name: 'Last answers' })).toHaveCount(0)
+
+    // A new answer gets a new time and shows on Apps again.
+    await page.goto('./#/dutyday')
+    await page.getByRole('button', { name: /^Last leg block/ }).click()
+    await page.getByLabel(Q_BLOCK, { exact: true }).fill('300')
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    await expectAnswer(page, '17:45', false)
+    expect(await at()).not.toBe(first)
+    await page.goto('./')
+    await expect(
+      page.getByRole('region', { name: 'Last answers' }).getByText('17:45'),
+    ).toBeVisible()
+  })
 })

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { readAnswers, readJSON, saveAnswer, writeJSON, type LastAnswer } from '../../lib/storage'
-  import { formatClock, parseClock, parseDuration } from '../../lib/time'
+  import { formatClock, parseClock, parseDuration, formatWhen } from '../../lib/time'
   import Glyph from '../../shell/Glyph.svelte'
   import RefText from '../../shell/RefText.svelte'
   import { calculate } from './calc'
@@ -27,7 +27,10 @@
     lastLeg: null,
   })
 
-  let type = $state<TripType | null>(saved.type)
+  // A type saved by an older version may no longer exist (the domestic 2-leg type was removed).
+  let type = $state<TripType | null>(
+    tripRules.some((r) => r.type === saved.type) ? saved.type : null,
+  )
   let signIn = $state(saved.signIn)
   let departure = $state(saved.departure)
   let block = $state(saved.block)
@@ -98,6 +101,9 @@
     finish()
   }
 
+  /** When the shown answer was made: kept from the saved answer when it is the same one. */
+  let calculatedAt = $state<string | null>(readAnswers().dutyday?.at ?? null)
+
   function finish() {
     persist()
     if (!result?.ok || !rule) return
@@ -113,7 +119,14 @@
       state: 'info',
       at: new Date().toISOString(),
     }
+    // Opening the tool again shows the same answer: keep its time (and a hidden Apps card hidden).
+    const old = readAnswers().dutyday
+    if (old && old.value === answer.value && old.note === answer.note) {
+      calculatedAt = old.at
+      return
+    }
     saveAnswer(answer)
+    calculatedAt = answer.at
   }
 
   // A change on the result screen (fuel landing) updates the saved last answer too.
@@ -303,6 +316,12 @@
         <p class="answer-note">
           {isXL ? 'Departure' : 'Sign-in'} station time · {rule.short}
         </p>
+        {#if calculatedAt}
+          <p class="answer-when">
+            <Glyph name="clock" size={14} />
+            Calculated {formatWhen(new Date(calculatedAt), new Date())}
+          </p>
+        {/if}
       </section>
 
       {#if type === 'intl-mr'}
@@ -643,6 +662,17 @@
     background: var(--field);
     font-size: var(--fs-subhead);
     font-weight: 600;
+  }
+
+  .answer-when {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: var(--space-2);
+    font-size: var(--fs-footnote);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
   }
 
   .answer-note {
