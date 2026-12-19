@@ -1,16 +1,32 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('contract reader', () => {
-  test('lists the sections and Letters, and search finds a paragraph', async ({ page }) => {
+  test('lists the sections, with the Letters collapsed until opened', async ({ page }) => {
     await page.goto('./#/cba')
     await expect(page.getByRole('link', { name: /^11\s*Hours of Service/ })).toBeVisible()
-    await expect(
-      page.getByRole('link', { name: /^L10\s*One-Time Ratification Bonus/ }),
-    ).toBeVisible()
+    const letter = page.getByRole('link', { name: /^L10\s*One-Time Ratification Bonus/ })
+    await expect(letter).toBeHidden()
+
+    await page.getByText('Letters of Agreement', { exact: false }).click()
+    await expect(letter).toBeVisible()
+    // The open state is remembered.
+    await page.reload()
+    await expect(letter).toBeVisible()
+  })
+
+  test('search shows Letter matches in their own group, under the contract', async ({ page }) => {
+    await page.goto('./#/cba')
+    await page.getByRole('searchbox', { name: 'Search the contract' }).fill('furlough')
+    const contract = page.getByRole('list', { name: /^Contract/ })
+    const loa = page.getByRole('list', { name: /^Letters of Agreement/ })
+    await expect(contract.getByText(/CBA \d/).first()).toBeVisible()
+    await expect(loa.getByText(/CBA L\d/).first()).toBeVisible()
+    await expect(contract.getByText(/CBA L\d/)).toHaveCount(0)
+    const [top1, top2] = await Promise.all([contract.boundingBox(), loa.boundingBox()])
+    expect(top2!.y).toBeGreaterThan(top1!.y)
 
     await page.getByRole('searchbox', { name: 'Search the contract' }).fill('on-duty all-nighter')
-    const results = page.getByRole('list', { name: 'Search results' })
-    await expect(results.getByText(/CBA 11\.L/).first()).toBeVisible()
+    await expect(contract.getByText(/CBA 11\.L/).first()).toBeVisible()
   })
 
   test('a reference link opens the paragraph and the pill shows where you are', async ({

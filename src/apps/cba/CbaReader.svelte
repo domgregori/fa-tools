@@ -3,22 +3,30 @@
   import Glyph from '../../shell/Glyph.svelte'
   import { EDITION, sections } from './data'
   import { resolveRef, searchSections } from './format'
+  import { readJSON, writeJSON } from '../../lib/storage'
 
   /** '' shows the list; a section id or paragraph address ('11', '11.F.1') opens that place. */
   let { param = '' }: { param?: string } = $props()
 
+  const main = sections.filter((s) => !s.id.startsWith('L'))
+  const letters = sections.filter((s) => s.id.startsWith('L'))
+
   let query = $state('')
   const searching = $derived(query.trim().length > 1)
-  const results = $derived(searching ? searchSections(sections, query, 60) : [])
+  // Sections and Letters are searched apart, so Letter hits always show, under the sections.
+  const LIMIT = 60
+  const results = $derived(searching ? searchSections(main, query, LIMIT) : [])
+  const letterResults = $derived(searching ? searchSections(letters, query, LIMIT) : [])
+
+  // The Letters list is collapsed at first; the app remembers when it is open.
+  const LETTERS_KEY = 'cba-letters-open'
+  let lettersOpen = $state(readJSON(LETTERS_KEY, false))
 
   const target = $derived(param ? resolveRef(sections, param) : null)
   const section = $derived(target?.section ?? null)
   const index = $derived(section ? sections.indexOf(section) : -1)
   const prev = $derived(index > 0 ? sections[index - 1] : null)
   const next = $derived(index >= 0 && index < sections.length - 1 ? sections[index + 1] : null)
-
-  const main = sections.filter((s) => !s.id.startsWith('L'))
-  const letters = sections.filter((s) => s.id.startsWith('L'))
 
   function heading(id: string, title: string): string {
     return id.startsWith('L') ? `Letter ${id.slice(1)} · ${title}` : `Section ${id} · ${title}`
@@ -126,22 +134,31 @@
     </label>
 
     {#if searching}
-      {#if results.length === 0}
+      {#if results.length === 0 && letterResults.length === 0}
         <p class="empty">No paragraph matches “{query.trim()}”.</p>
       {:else}
-        <ul class="group" aria-label="Search results">
-          {#each results as r (r.section.id + r.id + r.snippet)}
-            <li>
-              <a class="row result" href="#/cba/{r.id}">
-                <span class="where">CBA {r.id} · {r.section.title}</span>
-                <span class="snippet">{r.snippet}</span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-        {#if results.length === 60}<p class="note">
-            Showing the first 60. Add a word to narrow it.
-          </p>{/if}
+        {#each [{ title: 'Contract', id: 'r-cba', list: results }, { title: 'Letters of Agreement', id: 'r-loa', list: letterResults }] as group (group.id)}
+          {#if group.list.length > 0}
+            <h2 class="group-title" id={group.id}>
+              {group.title}<span class="count">
+                {group.list.length === LIMIT ? `${LIMIT}+` : group.list.length}
+              </span>
+            </h2>
+            <ul class="group" aria-labelledby={group.id}>
+              {#each group.list as r (r.section.id + r.id + r.snippet)}
+                <li>
+                  <a class="row result" href="#/cba/{r.id}">
+                    <span class="where">CBA {r.id} · {r.section.title}</span>
+                    <span class="snippet">{r.snippet}</span>
+                  </a>
+                </li>
+              {/each}
+            </ul>
+            {#if group.list.length === LIMIT}<p class="note">
+                Showing the first {LIMIT}. Add a word to narrow it.
+              </p>{/if}
+          {/if}
+        {/each}
       {/if}
     {:else}
       <p class="edition">
@@ -158,17 +175,29 @@
           </li>
         {/each}
       </ul>
-      <h2 class="group-title">Letters of Agreement</h2>
-      <ul class="group">
-        {#each letters as s (s.id)}
-          <li>
-            <a class="row nav" href="#/cba/{s.id}">
-              <span class="num">{s.id}</span><span class="title">{s.title}</span>
-              <Glyph name="chevronRight" size={16} />
-            </a>
-          </li>
-        {/each}
-      </ul>
+      <details
+        class="letters"
+        open={lettersOpen}
+        ontoggle={(e) => {
+          lettersOpen = e.currentTarget.open
+          writeJSON(LETTERS_KEY, lettersOpen)
+        }}
+      >
+        <summary class="group-title">
+          Letters of Agreement<span class="count">{letters.length}</span>
+          <Glyph name="chevronRight" size={14} />
+        </summary>
+        <ul class="group">
+          {#each letters as s (s.id)}
+            <li>
+              <a class="row nav" href="#/cba/{s.id}">
+                <span class="num">{s.id}</span><span class="title">{s.title}</span>
+                <Glyph name="chevronRight" size={16} />
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </details>
     {/if}
   </div>
 {:else}
@@ -304,6 +333,53 @@
     padding: var(--space-5) 0;
     font-size: var(--fs-subhead);
     text-align: center;
+  }
+
+  .count {
+    margin-left: var(--space-2);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .letters {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* The summary is the group title, with a 44px tap row and a turning chevron. */
+  .letters summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 0;
+    list-style: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .letters summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .letters summary :global(svg) {
+    margin-left: auto;
+    transition: transform var(--dur-state) var(--ease-out);
+  }
+
+  .letters[open] summary :global(svg) {
+    transform: rotate(90deg);
+  }
+
+  .letters summary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .letters summary :global(svg) {
+      transition: none;
+    }
   }
 
   .group-title {
