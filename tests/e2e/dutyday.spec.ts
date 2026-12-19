@@ -57,7 +57,7 @@ test.describe('Dutyday Calc', () => {
     await expect(page.getByText('CBA 11.F.1, sign-in 0500–1659 HBT', { exact: true })).toBeVisible()
 
     await page.goto('./')
-    const card = page.getByRole('region', { name: 'Last answer' })
+    const card = page.getByRole('region', { name: 'Last answers' })
     await expect(card.getByText('17:35', { exact: true })).toBeVisible()
   })
 

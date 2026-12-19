@@ -6,9 +6,15 @@
     title,
     favorite,
     onToggleFavorite,
+    backLabel = 'Apps',
+    onBack,
     children,
   }: {
     title: string
+    /** Where the back button goes: 'Apps' (home), or the tool a link came from. */
+    backLabel?: string
+    /** When set, the back button returns to the previous screen instead of Apps. */
+    onBack?: () => void
     favorite: boolean
     onToggleFavorite: () => void
     children: Snippet
@@ -17,9 +23,18 @@
 
 <div class="frame">
   <header class="bar">
-    <a class="back" href="#/">
+    <a
+      class="back"
+      href="#/"
+      onclick={(e) => {
+        if (onBack) {
+          e.preventDefault()
+          onBack()
+        }
+      }}
+    >
       <Glyph name="chevronLeft" size={24} />
-      <span>Apps</span>
+      <span>{backLabel}</span>
     </a>
     <h1>{title}</h1>
     <button

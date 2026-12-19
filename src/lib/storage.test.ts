@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyAppearance, readJSON, writeJSON } from './storage'
+import {
+  applyAppearance,
+  hideAnswer,
+  readAnswers,
+  readJSON,
+  saveAnswer,
+  visibleAnswers,
+  writeJSON,
+  type LastAnswer,
+} from './storage'
 
 function createStorage() {
   const map = new Map<string, string>()
@@ -101,5 +110,46 @@ describe('applyAppearance', () => {
     expect(dataset.theme).toBe('dark')
     applyAppearance('system')
     expect('theme' in dataset).toBe(false)
+  })
+})
+
+function answer(appId: string, at: string): LastAnswer {
+  return { appId, label: 'Door closed by', value: '17:35', note: '', state: 'info', at }
+}
+
+describe('answers', () => {
+  it('is empty with no data', () => {
+    expect(readAnswers()).toEqual({})
+  })
+
+  it('moves the old single answer to the per-tool store once', () => {
+    writeJSON('last-answer', answer('dutyday', '2026-01-01T00:00:00Z'))
+    expect(readAnswers()).toEqual({ dutyday: answer('dutyday', '2026-01-01T00:00:00Z') })
+    expect(JSON.parse(map.get('fa-tools:answers') ?? '{}').dutyday.appId).toBe('dutyday')
+  })
+
+  it('hides an answer until the same tool saves a new one', () => {
+    saveAnswer(answer('dutyday', '2026-01-01T00:00:00Z'))
+    hideAnswer('dutyday')
+    expect(visibleAnswers(readAnswers())).toEqual([])
+    expect(readAnswers().dutyday.hidden).toBe(true)
+
+    saveAnswer(answer('dutyday', '2026-01-02T00:00:00Z'))
+    expect(visibleAnswers(readAnswers()).map((a) => a.at)).toEqual(['2026-01-02T00:00:00Z'])
+  })
+
+  it('keeps one answer per tool, newest first; hiding one leaves the others', () => {
+    saveAnswer(answer('dutyday', '2026-01-01T00:00:00Z'))
+    saveAnswer(answer('other', '2026-01-03T00:00:00Z'))
+    saveAnswer(answer('dutyday', '2026-01-02T00:00:00Z'))
+    expect(visibleAnswers(readAnswers()).map((a) => a.appId)).toEqual(['other', 'dutyday'])
+
+    hideAnswer('other')
+    expect(visibleAnswers(readAnswers()).map((a) => a.appId)).toEqual(['dutyday'])
+  })
+
+  it('ignores hiding a tool with no answer', () => {
+    hideAnswer('nothing')
+    expect(readAnswers()).toEqual({})
   })
 })

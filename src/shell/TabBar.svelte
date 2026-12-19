@@ -64,4 +64,9 @@
   .tab:active {
     color: var(--tint-press);
   }
+
+  /* Hidden while the Apps search field has focus (the keyboard is up). */
+  :global(:root[data-search-focus]) .tabbar {
+    display: none;
+  }
 </style>

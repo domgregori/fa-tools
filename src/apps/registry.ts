@@ -39,6 +39,14 @@ export const apps: ToolApp[] = [
     glyph: 'stopwatch',
     color: 'orange',
   },
+  {
+    id: 'cba',
+    name: 'Contract',
+    description: 'The 2024 AA–APFA contract, offline and searchable.',
+    tags: ['cba', 'contract', 'apfa', 'agreement', 'section', 'letter', 'loa', 'search', 'rules'],
+    glyph: 'book',
+    color: 'indigo',
+  },
 ]
 
 export function findApp(id: string): ToolApp | undefined {

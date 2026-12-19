@@ -1,0 +1,615 @@
+<script lang="ts">
+  import { tick } from 'svelte'
+  import Glyph from '../../shell/Glyph.svelte'
+  import { EDITION, sections } from './data'
+  import { resolveRef, searchSections } from './format'
+
+  /** '' shows the list; a section id or paragraph address ('11', '11.F.1') opens that place. */
+  let { param = '' }: { param?: string } = $props()
+
+  let query = $state('')
+  const searching = $derived(query.trim().length > 1)
+  const results = $derived(searching ? searchSections(sections, query, 60) : [])
+
+  const target = $derived(param ? resolveRef(sections, param) : null)
+  const section = $derived(target?.section ?? null)
+  const index = $derived(section ? sections.indexOf(section) : -1)
+  const prev = $derived(index > 0 ? sections[index - 1] : null)
+  const next = $derived(index >= 0 && index < sections.length - 1 ? sections[index + 1] : null)
+
+  const main = sections.filter((s) => !s.id.startsWith('L'))
+  const letters = sections.filter((s) => s.id.startsWith('L'))
+
+  function heading(id: string, title: string): string {
+    return id.startsWith('L') ? `Letter ${id.slice(1)} · ${title}` : `Section ${id} · ${title}`
+  }
+
+  /** A paragraph whose address is the target, or inside it, is highlighted. */
+  function inTarget(blockOwner: string, blockId: string | undefined): boolean {
+    if (!target || target.id === section?.id) return false
+    const own = blockId ?? blockOwner
+    return own === target.id || own.startsWith(target.id + '.')
+  }
+
+  /**
+   * Page anchors. A few addresses repeat in the contract (a list that starts again, such as the
+   * two form lists in 30.A.4): the first keeps 'p-30.A.4.a', the next gets 'p-30.A.4.a-2'.
+   */
+  const anchors = $derived.by(() => {
+    const seen: Record<string, number> = {}
+    return (section?.blocks ?? []).map((b) => {
+      if (!b.id) return undefined
+      const n = (seen[b.id] ?? 0) + 1
+      seen[b.id] = n
+      return n === 1 ? `p-${b.id}` : `p-${b.id}-${n}`
+    })
+  })
+
+  /** The address a block belongs to, for the position pill. */
+  function addressOf(b: { id?: string; owner: string }): string {
+    return b.id ?? (b.owner || section?.id || '')
+  }
+
+  // Position pill: the address of the paragraph at the top of the screen, for example 11.D.1.a.
+  let body = $state<HTMLElement>()
+  let titleEl = $state<HTMLElement>()
+  let pill = $state<HTMLElement>()
+  let position = $state('')
+  let showPosition = $state(false)
+
+  $effect(() => {
+    if (!section || !body || !pill || !titleEl) return
+    const bodyEl = body
+    const pillEl = pill
+    const title = titleEl
+    let nodes: HTMLElement[] = []
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = pillEl.getBoundingClientRect().bottom + 16
+      showPosition = title.getBoundingClientRect().bottom < line
+      if (nodes.length === 0)
+        nodes = Array.from(bodyEl.querySelectorAll<HTMLElement>('[data-addr]'))
+      // Binary search: the last block whose top is above the line.
+      let lo = 0
+      let hi = nodes.length - 1
+      let found = -1
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1
+        if (nodes[mid].getBoundingClientRect().top <= line) {
+          found = mid
+          lo = mid + 1
+        } else hi = mid - 1
+      }
+      position = found >= 0 ? (nodes[found].dataset.addr ?? '') : (section?.id ?? '')
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    void tick().then(update)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  })
+
+  // Scroll the linked paragraph into view (under the sticky title bar).
+  $effect(() => {
+    const id = target?.id
+    if (!id) return
+    void tick().then(() => {
+      const el = document.getElementById(`p-${id}`)
+      if (el) el.scrollIntoView({ block: 'start' })
+      else window.scrollTo(0, 0)
+    })
+  })
+</script>
+
+{#if !section}
+  <div class="list">
+    <label class="search">
+      <span class="visually-hidden">Search the contract</span>
+      <Glyph name="search" size={20} />
+      <input
+        type="search"
+        bind:value={query}
+        placeholder="Search the contract"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        enterkeyhint="search"
+      />
+    </label>
+
+    {#if searching}
+      {#if results.length === 0}
+        <p class="empty">No paragraph matches “{query.trim()}”.</p>
+      {:else}
+        <ul class="group" aria-label="Search results">
+          {#each results as r (r.section.id + r.id + r.snippet)}
+            <li>
+              <a class="row result" href="#/cba/{r.id}">
+                <span class="where">CBA {r.id} · {r.section.title}</span>
+                <span class="snippet">{r.snippet}</span>
+              </a>
+            </li>
+          {/each}
+        </ul>
+        {#if results.length === 60}<p class="note">
+            Showing the first 60. Add a word to narrow it.
+          </p>{/if}
+      {/if}
+    {:else}
+      <p class="edition">
+        {EDITION}. A copy for reading; the official text is the one APFA publishes.
+      </p>
+      <h2 class="group-title">Sections</h2>
+      <ul class="group">
+        {#each main as s (s.id)}
+          <li>
+            <a class="row nav" href="#/cba/{s.id}">
+              <span class="num">{s.id}</span><span class="title">{s.title}</span>
+              <Glyph name="chevronRight" size={16} />
+            </a>
+          </li>
+        {/each}
+      </ul>
+      <h2 class="group-title">Letters of Agreement</h2>
+      <ul class="group">
+        {#each letters as s (s.id)}
+          <li>
+            <a class="row nav" href="#/cba/{s.id}">
+              <span class="num">{s.id}</span><span class="title">{s.title}</span>
+              <Glyph name="chevronRight" size={16} />
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
+{:else}
+  <article class="section" aria-labelledby="sec-title">
+    <!-- Where you are while you scroll. Not announced: it changes on every scroll step. -->
+    <div class="pos-track" aria-hidden="true">
+      <span class={['pos', { shown: showPosition }]} bind:this={pill}>
+        CBA {position}
+      </span>
+    </div>
+    <a class="all" href="#/cba"><Glyph name="chevronLeft" size={18} /> All sections</a>
+    <h2 id="sec-title" class="sec-title" bind:this={titleEl}>
+      {heading(section.id, section.title)}
+    </h2>
+    <p class="meta">Updated {section.updated} · {section.source}</p>
+    {#if section.changes.length > 0}
+      <ul class="changes" aria-label="Changes to this section">
+        {#each section.changes as c (c)}<li>{c}</li>{/each}
+      </ul>
+    {/if}
+
+    <div class="body" bind:this={body}>
+      {#each section.blocks as b, i (i)}
+        {#if b.kind === 'para'}
+          <p
+            id={anchors[i]}
+            data-addr={addressOf(b)}
+            class={[
+              'para',
+              `l${Math.min(b.level, 4)}`,
+              { hit: inTarget(b.owner, b.id), top: b.level === 1 && b.id },
+            ]}
+          >
+            {#if b.label}<span class="label">{b.label}.</span>{/if}
+            {b.text}
+          </p>
+        {:else if b.kind === 'table'}
+          <div
+            class={['scroll', `l${Math.min(b.level, 4)}`, { hit: inTarget(b.owner, undefined) }]}
+            data-addr={addressOf(b)}
+          >
+            <table class={{ stack: (b.rows ?? []).some((r) => r.some((c) => c.length > 24)) }}>
+              <thead>
+                <tr>
+                  {#each b.header ?? [] as h, j (j)}<th scope="col">{h}</th>{/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each b.rows ?? [] as row, r (r)}
+                  <tr>
+                    {#each row as cell, j (j)}<td
+                        class={{ long: cell.length > 24 }}
+                        data-label={b.header?.[j] ?? ''}
+                      >
+                        {cell}
+                      </td>{/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {:else}
+          <pre
+            class={['scroll', 'pre', { hit: inTarget(b.owner, undefined) }]}
+            data-addr={addressOf(b)}>{b.text}</pre>
+        {/if}
+      {/each}
+    </div>
+
+    <nav class="pager" aria-label="Other sections">
+      {#if prev}<a class="page prev" href="#/cba/{prev.id}">
+          <Glyph name="chevronLeft" size={18} /><span>{prev.id} · {prev.title}</span>
+        </a>{/if}
+      {#if next}<a class="page next" href="#/cba/{next.id}">
+          <span>{next.id} · {next.title}</span><Glyph name="chevronRight" size={18} />
+        </a>{/if}
+    </nav>
+  </article>
+{/if}
+
+<style>
+  .list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .search {
+    position: sticky;
+    top: calc(var(--safe-top) + 56px);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-field);
+    background: var(--field);
+    color: var(--ink-2);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  .search:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    outline: none;
+  }
+
+  .search input::placeholder {
+    color: var(--ink-2);
+  }
+
+  .edition,
+  .note,
+  .empty {
+    margin: 0 var(--space-1);
+    font-size: var(--fs-footnote);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .empty {
+    padding: var(--space-5) 0;
+    font-size: var(--fs-subhead);
+    text-align: center;
+  }
+
+  .group-title {
+    margin: var(--space-3) var(--space-4) calc(var(--space-2) * -1);
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .group {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--radius-group);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .group li + li {
+    box-shadow: 0 -0.5px 0 var(--separator);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: 11px var(--space-4);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .row:active {
+    background: var(--field);
+  }
+
+  .nav .num {
+    flex: none;
+    min-width: 2.2em;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav .title {
+    flex: 1;
+  }
+
+  .nav :global(svg) {
+    flex: none;
+    color: var(--ink-2);
+  }
+
+  .result {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .where {
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--tint);
+  }
+
+  .snippet {
+    font-size: var(--fs-subhead);
+    line-height: 1.35;
+  }
+
+  /* Section page: a reading view, calm and long-form. */
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    margin-left: -4px;
+    color: var(--tint);
+    text-decoration: none;
+  }
+
+  /* Zero-height sticky track: the pill floats under the title bar and takes no space. */
+  .pos-track {
+    position: sticky;
+    top: calc(var(--safe-top) + 52px);
+    z-index: 6;
+    height: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .pos {
+    margin-top: var(--space-2);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+    box-shadow:
+      0 0 0 0.5px var(--separator),
+      0 2px 8px rgb(0 0 0 / 0.1);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    color: var(--ink);
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  .pos.shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sec-title {
+    font-size: var(--fs-title);
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .meta {
+    margin-top: var(--space-1);
+    font-size: var(--fs-footnote);
+    color: var(--ink-2);
+  }
+
+  .changes {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+    border-radius: var(--radius-group);
+    background: var(--field);
+    font-size: var(--fs-footnote);
+    line-height: 1.4;
+  }
+
+  .body {
+    margin-top: var(--space-4);
+    max-width: 68ch;
+  }
+
+  .para {
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+    /* Below the title bar and the position pill. */
+    scroll-margin-top: calc(var(--safe-top) + 52px + 48px);
+    border-radius: 8px;
+    transition: background-color 1.2s var(--ease-out);
+  }
+
+  .para.top {
+    margin-top: var(--space-5);
+    font-weight: 600;
+  }
+
+  .l2 {
+    padding-left: 12px;
+  }
+  .l3 {
+    padding-left: 24px;
+  }
+  .l4 {
+    padding-left: 36px;
+  }
+
+  .label {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hit {
+    background: color-mix(in srgb, var(--tint) 14%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint) 14%, transparent);
+  }
+
+  .scroll {
+    margin: 0 0 var(--space-3);
+    overflow-x: auto;
+    border-radius: var(--radius-group);
+    /* Scroll shadows: a soft edge shows on the side with more columns. */
+    background:
+      linear-gradient(to right, var(--card) 40%, transparent) left / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--card) 40%, transparent) right / 32px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent) left / 12px 100%
+        no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent) right / 12px 100%
+        no-repeat scroll,
+      var(--card);
+  }
+
+  table {
+    border-collapse: collapse;
+    min-width: 100%;
+    font-size: var(--fs-subhead);
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  /* Long cells (the 14.D segment rules) wrap instead of making the table very wide. */
+  td.long {
+    min-width: 14em;
+    white-space: normal;
+  }
+
+  /* Phone: a table with long text cells shows each row as a card of label and value pairs. */
+  @media (max-width: 600px) {
+    table.stack thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    table.stack,
+    table.stack tbody,
+    table.stack tr,
+    table.stack td {
+      display: block;
+      min-width: 0;
+    }
+
+    table.stack tr {
+      padding: var(--space-2) 0;
+    }
+
+    table.stack td {
+      display: grid;
+      grid-template-columns: 9.5em 1fr;
+      gap: var(--space-3);
+      padding: 4px 12px;
+      white-space: normal;
+    }
+
+    table.stack td::before {
+      content: attr(data-label);
+      font-size: var(--fs-footnote);
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    /* The first cell names the row. */
+    table.stack td:first-child {
+      display: block;
+      font-weight: 700;
+    }
+
+    table.stack td:first-child::before {
+      content: none;
+    }
+  }
+
+  th {
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: normal;
+  }
+
+  tbody tr {
+    box-shadow: 0 -0.5px 0 var(--separator);
+  }
+
+  .pre {
+    padding: var(--space-3);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .pager {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+
+  .page {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 10px var(--space-4);
+    border-radius: var(--radius-group);
+    background: var(--card);
+    color: var(--tint);
+    font-size: var(--fs-subhead);
+    text-decoration: none;
+  }
+
+  .page.next {
+    justify-content: flex-end;
+    text-align: right;
+  }
+</style>

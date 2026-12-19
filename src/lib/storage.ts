@@ -31,9 +31,44 @@ export interface LastAnswer {
   state: 'legal' | 'illegal' | 'info'
   /** ISO time the answer was made. */
   at: string
+  /** Swiped away on Apps. A new answer from the same tool shows again. */
+  hidden?: boolean
+}
+
+/** Each tool's newest answer, by tool id. */
+export const ANSWERS_KEY = 'answers'
+
+/** All saved answers. Moves an answer from the old single-answer key once. */
+export function readAnswers(): Record<string, LastAnswer> {
+  const answers = readJSON<Record<string, LastAnswer> | null>(ANSWERS_KEY, null)
+  if (answers) return answers
+  const legacy = readJSON<LastAnswer | null>(LAST_ANSWER_KEY, null)
+  const migrated = legacy ? { [legacy.appId]: legacy } : {}
+  if (legacy) writeJSON(ANSWERS_KEY, migrated)
+  return migrated
+}
+
+/** Save a tool's new answer; it shows on Apps again even if the last one was hidden. */
+export function saveAnswer(answer: LastAnswer): void {
+  writeJSON(ANSWERS_KEY, { ...readAnswers(), [answer.appId]: { ...answer, hidden: false } })
+}
+
+/** Hide a tool's answer card on Apps until the tool makes a new answer. */
+export function hideAnswer(appId: string): void {
+  const answers = readAnswers()
+  const answer = answers[appId]
+  if (answer) writeJSON(ANSWERS_KEY, { ...answers, [appId]: { ...answer, hidden: true } })
+}
+
+/** The answer cards to show on Apps, newest first. */
+export function visibleAnswers(answers: Record<string, LastAnswer>): LastAnswer[] {
+  return Object.values(answers)
+    .filter((a) => !a.hidden)
+    .sort((a, b) => b.at.localeCompare(a.at))
 }
 
 export const FAVORITES_KEY = 'favorites'
+/** Old key (one answer for the whole app); read once by readAnswers to move the data. */
 export const LAST_ANSWER_KEY = 'last-answer'
 export const DEFAULT_FAVORITES: string[] = []
 

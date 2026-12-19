@@ -121,9 +121,33 @@ test.describe('appearance', () => {
   })
 })
 
+test.describe('search while typing', () => {
+  test('hides the tab bar while the field has focus; Search key closes it', async ({ page }) => {
+    const tabs = page.getByRole('navigation', { name: 'Sections' })
+    const field = page.getByRole('searchbox', { name: 'Search tools and tags' })
+    await expect(tabs).toBeVisible()
+
+    await field.click()
+    await field.fill('duty')
+    await expect(tabs).toBeHidden()
+    await expect(page.getByRole('link', { name: /Dutyday Calc/ })).toBeInViewport()
+
+    // Clear keeps the field focused (the keyboard stays up).
+    await page.getByRole('button', { name: 'Clear search' }).click()
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue('')
+
+    await field.fill('duty')
+    await field.press('Enter')
+    await expect(field).not.toBeFocused()
+    await expect(tabs).toBeVisible()
+    await expect(field).toHaveValue('duty')
+  })
+})
+
 test.describe('last answer', () => {
-  test('shows the hint when empty and the stored answer when present', async ({ page }) => {
-    await expect(page.getByText('Your last answer shows here')).toBeVisible()
+  test('shows no card when empty and the stored answer when present', async ({ page }) => {
+    await expect(page.getByRole('region', { name: 'Last answers' })).toHaveCount(0)
 
     await page.evaluate(() => {
       localStorage.setItem(
@@ -140,13 +164,111 @@ test.describe('last answer', () => {
     })
     await page.reload()
 
-    await expect(page.getByText('Your last answer shows here')).toHaveCount(0)
     await expect(page.getByText('17:35')).toBeVisible()
     await expect(page.getByText('Legal', { exact: true })).toBeVisible()
+  })
+
+  test('swipe hides the card; a new answer shows it again', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'fa-tools:answers',
+        JSON.stringify({
+          dutyday: {
+            appId: 'dutyday',
+            label: 'Door closed by',
+            value: '17:35',
+            note: 'DFW time',
+            state: 'info',
+            at: '2026-01-01T00:00:00Z',
+          },
+        }),
+      )
+    })
+    await page.reload()
+
+    const card = page.locator('.swipe')
+    await expect(card).toBeVisible()
+    const box = (await card.boundingBox())!
+    const y = box.y + box.height / 2
+    // A short drag snaps back and does not open the tool.
+    await page.mouse.move(box.x + box.width / 2, y)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 - 40, y, { steps: 8 })
+    await page.mouse.up()
+    await expect(page).not.toHaveURL(/#\/dutyday/)
+    await expect(card).toBeVisible()
+
+    // A long drag hides it, and it stays hidden after a reload.
+    await page.mouse.move(box.x + box.width / 2, y)
+    await page.mouse.down()
+    await page.mouse.move(box.x - box.width / 2, y, { steps: 12 })
+    await page.mouse.up()
+    await expect(card).toHaveCount(0)
+    await expect(page).not.toHaveURL(/#\/dutyday/)
+    await page.reload()
+    await expect(page.getByText('17:35')).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Last answers' })).toHaveCount(0)
+
+    // A new Dutyday answer shows the card again.
+    await page.goto('./#/dutyday')
+    await page.getByRole('radio', { name: /^Domestic or Canada/ }).click()
+    await page.getByLabel('What time do you sign in?', { exact: true }).fill('0600')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByLabel('What is the block time of the last leg?', { exact: true }).fill('130')
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    await expect(page.getByRole('region', { name: 'Door closed by' })).toBeVisible()
+    await page.goto('./#/')
+    await expect(page.locator('.swipe')).toBeVisible()
+  })
+
+  test('Hide button works from the keyboard', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'fa-tools:answers',
+        JSON.stringify({
+          dutyday: {
+            appId: 'dutyday',
+            label: 'Door closed by',
+            value: '17:35',
+            note: '',
+            state: 'info',
+            at: '2026-01-01T00:00:00Z',
+          },
+        }),
+      )
+    })
+    await page.reload()
+    await page.getByRole('button', { name: 'Hide Dutyday Calc answer' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.swipe')).toHaveCount(0)
   })
 })
 
 test.describe('about', () => {
+  test('Check for Updates reports the latest version, or no connection when offline', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('./#/about')
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    // The worker registers after load; wait until the app has its registration.
+    await page.reload()
+    await page.evaluate(() => navigator.serviceWorker.ready)
+
+    const button = page.getByRole('button', { name: 'Check for Updates' })
+    await button.click()
+    await expect(page.getByRole('status')).toHaveText('You have the latest version.', {
+      timeout: 20000,
+    })
+
+    await context.setOffline(true)
+    await button.click()
+    await expect(page.getByRole('status')).toHaveText(
+      'No connection. Try again when you are online.',
+    )
+    await context.setOffline(false)
+  })
+
   test('links to Ko-fi and an issue email', async ({ page }) => {
     await page.goto('./#/about')
 

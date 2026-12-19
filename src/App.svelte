@@ -5,12 +5,13 @@
     APPEARANCE_KEY,
     DEFAULT_FAVORITES,
     FAVORITES_KEY,
-    LAST_ANSWER_KEY,
     applyAppearance,
+    hideAnswer,
+    readAnswers,
+    visibleAnswers,
     readJSON,
     writeJSON,
     type Appearance,
-    type LastAnswer,
   } from './lib/storage'
   import {
     chooseHint,
@@ -32,8 +33,11 @@
   import UpdateBanner from './shell/UpdateBanner.svelte'
 
   /** Each tool's screen, loaded when it opens (all files are still in the offline cache). */
-  const toolViews: Record<string, () => Promise<{ default: Component }>> = {
-    dutyday: () => import('./apps/dutyday/DutydayCalc.svelte'),
+  /** A tool's screen. param is the rest of the route ('#/cba/11.F.1' → '11.F.1'). */
+  type ToolView = Component<{ param?: string }>
+  const toolViews: Record<string, () => Promise<{ default: ToolView }>> = {
+    dutyday: () => import('./apps/dutyday/DutydayCalc.svelte') as Promise<{ default: ToolView }>,
+    cba: () => import('./apps/cba/CbaReader.svelte'),
   }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */
@@ -43,7 +47,7 @@
 
   let route = $state(currentRoute())
   let favorites = $state(readJSON<string[]>(FAVORITES_KEY, DEFAULT_FAVORITES))
-  let lastAnswer = $state(readJSON<LastAnswer | null>(LAST_ANSWER_KEY, null))
+  let answers = $state(readAnswers())
   let appearance = $state(readJSON<Appearance>(APPEARANCE_KEY, 'system'))
   /** A new version waits; the user decides when to reload. */
   let updateReady = $state(isUpdatePending())
@@ -69,7 +73,13 @@
     installDismissed = true
   }
 
-  const openApp = $derived(findApp(route))
+  /** '#/cba/11.F.1' → tool 'cba' with param '11.F.1'. */
+  const appId = $derived(route.split('/')[0])
+  const param = $derived(route.split('/').slice(1).join('/'))
+  const openApp = $derived(findApp(appId))
+  /** The tool a link came from (for example Dutyday → Contract), so Back returns there. */
+  let origin = $state<string | null>(null)
+  const originApp = $derived(origin ? findApp(origin) : undefined)
   const section: Section = $derived(
     route === 'settings' ? 'settings' : route === 'about' ? 'about' : 'apps',
   )
@@ -88,8 +98,11 @@
   onMount(() => {
     applyAppearance(appearance)
     const onHash = () => {
+      const from = route.split('/')[0]
       route = currentRoute()
-      lastAnswer = readJSON<LastAnswer | null>(LAST_ANSWER_KEY, null)
+      const to = route.split('/')[0]
+      if (to !== from) origin = findApp(from) && findApp(to) ? from : null
+      answers = readAnswers()
       window.scrollTo(0, 0)
     }
     const onNeedRefresh = () => (updateReady = true)
@@ -117,10 +130,12 @@
     title={openApp.name}
     favorite={favorites.includes(openApp.id)}
     onToggleFavorite={() => toggleFavorite(openApp.id)}
+    backLabel={originApp?.name ?? 'Apps'}
+    onBack={originApp ? () => history.back() : undefined}
   >
     {#await toolViews[openApp.id]?.() then view}
       {#if view}
-        <view.default />
+        <view.default {param} />
       {/if}
     {/await}
   </AppFrame>
@@ -132,7 +147,11 @@
   {:else}
     <Home
       {favorites}
-      {lastAnswer}
+      answers={visibleAnswers(answers)}
+      onHideAnswer={(id) => {
+        hideAnswer(id)
+        answers = readAnswers()
+      }}
       {installHint}
       installSteps={steps}
       onInstall={() => void install.prompt()}

@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "generate-pwa-assets": "pwa-assets-generator"
+    "generate-pwa-assets": "pwa-assets-generator",
+    "cba:import": "python3 scripts/cba/import.py"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

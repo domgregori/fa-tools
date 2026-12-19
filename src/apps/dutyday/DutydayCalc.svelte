@@ -1,8 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { LAST_ANSWER_KEY, readJSON, writeJSON, type LastAnswer } from '../../lib/storage'
+  import { readAnswers, readJSON, saveAnswer, writeJSON, type LastAnswer } from '../../lib/storage'
   import { formatClock, parseClock, parseDuration } from '../../lib/time'
   import Glyph from '../../shell/Glyph.svelte'
+  import RefText from '../../shell/RefText.svelte'
   import { calculate } from './calc'
   import { findTripRule, tripRules, type LastLeg, type TripType } from './rules'
   import TimeField from './TimeField.svelte'
@@ -117,7 +118,7 @@
       state: 'info',
       at: new Date().toISOString(),
     }
-    writeJSON(LAST_ANSWER_KEY, answer)
+    saveAnswer(answer)
   }
 
   // A change on the result screen (fuel landing) updates the saved last answer too.
@@ -146,10 +147,7 @@
 
   // Opened again after an answer (for example from the last-answer card): show that answer.
   // Read once at start on purpose; later changes must not jump the user to the result.
-  if (
-    readJSON<LastAnswer | null>(LAST_ANSWER_KEY, null)?.appId === 'dutyday' &&
-    untrack(() => result?.ok)
-  ) {
+  if (readAnswers().dutyday !== undefined && untrack(() => result?.ok)) {
     step = 'result'
   }
 </script>
@@ -232,7 +230,9 @@
         />
         <p class="help" id="h-time">
           24-hour time at the sign-in station. Type 4 digits, like 0600.
-          {#if isDomestic}Standby Reserve: use your standby report time (CBA 11.G).{/if}
+          {#if isDomestic}<RefText
+              text="Standby Reserve: use your standby report time (CBA 11.G)."
+            />{/if}
         </p>
       {/if}
       {#if tried && timeValue === null}
@@ -268,7 +268,9 @@
           {/if}
         </div>
         <p class="note">
-          The domestic limit uses your sign-in time in home base time (CBA 11.F.2).
+          <RefText
+            text="The domestic limit uses your sign-in time in home base time (CBA 11.F.2)."
+          />
         </p>
       {/if}
 
@@ -297,7 +299,9 @@
     </form>
   {:else if step === 'lastLeg'}
     <h2 id="q-leg">{titles.lastLeg}</h2>
-    <p class="help">This sets the release time after block-in (CBA 11.N.4, 14.E).</p>
+    <p class="help">
+      <RefText text="This sets the release time after block-in (CBA 11.N.4 and CBA 14.E)." />
+    </p>
     <div class="group choices" role="radiogroup" aria-labelledby="q-leg">
       {#each [{ v: 'domestic', l: 'Domestic', d: 'Release 0:15 after block-in.' }, { v: 'international', l: 'International (IPD or NIPD)', d: 'Release 0:30 after block-in.' }] as o (o.v)}
         <button
@@ -399,7 +403,7 @@
                     {s.op === '+' ? 'plus' : s.op === '−' ? 'minus' : s.op === '=' ? 'equals' : ''}
                   </span>
                   {s.label}
-                  {#if s.ref}<span class="ref">{s.ref}</span>{/if}
+                  {#if s.ref}<span class="ref"><RefText text={s.ref} /></span>{/if}
                 </span>
                 <span class="step-value">
                   {s.value}{#if s.dayOffset > 0}<span class="plus-day"> +{s.dayOffset}</span>{/if}
@@ -412,7 +416,7 @@
 
       {#if result.notes.length > 0}
         <ul class="notes">
-          {#each result.notes as n (n)}<li>{n}</li>{/each}
+          {#each result.notes as n (n)}<li><RefText text={n} /></li>{/each}
         </ul>
       {/if}
 

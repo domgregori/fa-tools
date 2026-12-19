@@ -9,14 +9,17 @@
 
   let {
     favorites,
-    lastAnswer,
+    answers,
+    onHideAnswer,
     installHint = null,
     installSteps = [],
     onInstall = () => {},
     onDismissInstall = () => {},
   }: {
     favorites: string[]
-    lastAnswer: LastAnswer | null
+    /** Answer cards to show, newest first. */
+    answers: LastAnswer[]
+    onHideAnswer: (appId: string) => void
     installHint?: InstallHint
     installSteps?: InstallStep[]
     onInstall?: () => void
@@ -28,9 +31,36 @@
   const ordered = $derived(orderByFavorites(apps, favorites))
   const results = $derived(searchApps(query, ordered))
   const searching = $derived(query.trim().length > 0)
+
+  // While the search field has focus it rides on top of the on-screen keyboard.
+  // iOS does not resize the page for the keyboard: it pans the page up instead, which pushes
+  // the results off the top. So undo the pan and lift the field by the keyboard height.
+  let typing = $state(false)
+  let keyboard = $state(0)
+
+  $effect(() => {
+    if (!typing) return
+    const vv = window.visualViewport
+    const root = document.documentElement
+    root.dataset.searchFocus = ''
+    if (!vv) return () => delete root.dataset.searchFocus
+    const fit = () => {
+      if (vv.offsetTop > 0 || window.scrollY > 0) window.scrollTo(0, 0)
+      keyboard = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+    }
+    fit()
+    vv.addEventListener('resize', fit)
+    vv.addEventListener('scroll', fit)
+    return () => {
+      vv.removeEventListener('resize', fit)
+      vv.removeEventListener('scroll', fit)
+      delete root.dataset.searchFocus
+      keyboard = 0
+    }
+  })
 </script>
 
-<div class="home">
+<div class={['home', { typing }]} style:--keyboard="{keyboard}px">
   <header>
     <h1>FA Tools</h1>
   </header>
@@ -51,19 +81,15 @@
     {/if}
 
     {#if !searching}
-      <section class="last" aria-label="Last answer">
-        {#if lastAnswer}
-          <LastAnswerCard answer={lastAnswer} />
-        {:else}
-          <div class="hint">
-            <p class="hint-title">Your last answer shows here</p>
-            <p>
-              Open a tool and answer its questions. The result stays on this phone, so you can find
-              it again with no signal.
-            </p>
-          </div>
-        {/if}
-      </section>
+      {#if answers.length > 0}
+        <section class="last" aria-label="Last answers">
+          <ul class="answers">
+            {#each answers as answer (answer.appId)}
+              <li><LastAnswerCard {answer} onHide={() => onHideAnswer(answer.appId)} /></li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
 
       {#if installHint}
         <InstallCard
@@ -86,9 +112,21 @@
         placeholder="Search tools and tags"
         autocomplete="off"
         enterkeyhint="search"
+        onfocus={() => (typing = true)}
+        onblur={() => (typing = false)}
+        onkeydown={(e) => {
+          // The keyboard's Search key closes the keyboard; the results are already shown.
+          if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur()
+        }}
       />
       {#if searching}
-        <button type="button" class="clear" onclick={() => (query = '')} aria-label="Clear search">
+        <button
+          type="button"
+          class="clear"
+          onpointerdown={(e) => e.preventDefault()}
+          onclick={() => (query = '')}
+          aria-label="Clear search"
+        >
           <Glyph name="clear" size={18} />
         </button>
       {/if}
@@ -161,20 +199,12 @@
     margin-top: var(--space-4);
   }
 
-  .hint {
+  .answers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    gap: 6px;
-    padding: var(--space-4);
-    border-radius: var(--radius-card);
-    border: 1.5px dashed var(--separator);
-    color: var(--ink-2);
-    font-size: var(--fs-subhead);
-    line-height: 1.4;
-  }
-
-  .hint-title {
-    color: var(--ink);
-    font-weight: 600;
+    gap: var(--space-3);
   }
 
   .bottom {
@@ -184,6 +214,16 @@
     bottom: calc(var(--tabbar-h) + var(--safe-bottom));
     padding-bottom: var(--space-3);
     z-index: 15;
+  }
+
+  /* Typing: the tab bar hides and the field sits on the keyboard. */
+  .typing .bottom {
+    bottom: var(--keyboard);
+    padding-bottom: var(--space-2);
+  }
+
+  .typing main {
+    padding-bottom: calc(var(--keyboard) + 72px);
   }
 
   .search {
