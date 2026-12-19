@@ -45,6 +45,12 @@ export function findApp(id: string): ToolApp | undefined {
   return apps.find((a) => a.id === id)
 }
 
+/** Favorites first, in the order they were added, then every other tool. Unknown ids are skipped. */
+export function orderByFavorites(list: ToolApp[], favorites: string[]): ToolApp[] {
+  const first = favorites.flatMap((id) => list.filter((a) => a.id === id))
+  return [...first, ...list.filter((a) => !favorites.includes(a.id))]
+}
+
 /** Match by name, description or tag; every word of the query must match. */
 export function searchApps(query: string, list: ToolApp[] = apps): ToolApp[] {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean)

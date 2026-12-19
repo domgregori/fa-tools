@@ -1,19 +1,31 @@
 <script lang="ts">
-  import { apps, searchApps } from '../apps/registry'
+  import { apps, orderByFavorites, searchApps } from '../apps/registry'
+  import type { InstallHint, InstallStep } from '../lib/install'
   import type { LastAnswer } from '../lib/storage'
   import AppIcon from './AppIcon.svelte'
   import Glyph from './Glyph.svelte'
+  import InstallCard from './InstallCard.svelte'
   import LastAnswerCard from './LastAnswerCard.svelte'
 
-  let { favorites, lastAnswer }: { favorites: string[]; lastAnswer: LastAnswer | null } = $props()
+  let {
+    favorites,
+    lastAnswer,
+    installHint = null,
+    installSteps = [],
+    onInstall = () => {},
+    onDismissInstall = () => {},
+  }: {
+    favorites: string[]
+    lastAnswer: LastAnswer | null
+    installHint?: InstallHint
+    installSteps?: InstallStep[]
+    onInstall?: () => void
+    onDismissInstall?: () => void
+  } = $props()
 
   let query = $state('')
 
-  /** Favorites first (in the order they were added), then every other tool. */
-  const ordered = $derived([
-    ...favorites.flatMap((id) => apps.filter((a) => a.id === id)),
-    ...apps.filter((a) => !favorites.includes(a.id)),
-  ])
+  const ordered = $derived(orderByFavorites(apps, favorites))
   const results = $derived(searchApps(query, ordered))
   const searching = $derived(query.trim().length > 0)
 </script>
@@ -52,6 +64,15 @@
           </div>
         {/if}
       </section>
+
+      {#if installHint}
+        <InstallCard
+          hint={installHint}
+          steps={installSteps}
+          {onInstall}
+          onDismiss={onDismissInstall}
+        />
+      {/if}
     {/if}
   </main>
 

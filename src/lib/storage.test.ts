@@ -1,0 +1,105 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyAppearance, readJSON, writeJSON } from './storage'
+
+function createStorage() {
+  const map = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      map.set(key, value)
+    },
+    removeItem: (key: string) => {
+      map.delete(key)
+    },
+    clear: () => {
+      map.clear()
+    },
+  }
+  return { map, storage }
+}
+
+let map: Map<string, string>
+
+beforeEach(() => {
+  const created = createStorage()
+  map = created.map
+  vi.stubGlobal('localStorage', created.storage)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('readJSON', () => {
+  it('returns the fallback for a missing key', () => {
+    expect(readJSON('missing', 'fallback')).toBe('fallback')
+    expect(map.has('fa-tools:missing')).toBe(false)
+  })
+
+  it('returns the parsed value written with writeJSON', () => {
+    const value = { count: 2, items: ['a', 'b'] }
+    writeJSON('roundtrip', value)
+    expect(readJSON('roundtrip', null)).toEqual(value)
+  })
+
+  it('stores keys with the fa-tools prefix', () => {
+    writeJSON('prefixed', { ok: true })
+    expect(map.has('fa-tools:prefixed')).toBe(true)
+    expect(map.has('prefixed')).toBe(false)
+    expect(map.get('fa-tools:prefixed')).toBe('{"ok":true}')
+  })
+
+  it('returns the fallback when the stored text is not valid JSON', () => {
+    map.set('fa-tools:broken', '{not json')
+    expect(readJSON('broken', 42)).toBe(42)
+  })
+
+  it('returns the fallback when getItem throws', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('storage blocked')
+      },
+    })
+    expect(readJSON('blocked', 'fallback')).toBe('fallback')
+  })
+})
+
+describe('writeJSON', () => {
+  it('does not throw when setItem throws', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('quota exceeded')
+      },
+      removeItem: () => {},
+      clear: () => {},
+    })
+    expect(() => writeJSON('full', { a: 1 })).not.toThrow()
+  })
+})
+
+describe('applyAppearance', () => {
+  let dataset: Record<string, string>
+
+  beforeEach(() => {
+    dataset = {}
+    vi.stubGlobal('document', { documentElement: { dataset } })
+  })
+
+  it("sets dataset.theme to 'dark'", () => {
+    applyAppearance('dark')
+    expect(dataset.theme).toBe('dark')
+  })
+
+  it("sets dataset.theme to 'light'", () => {
+    applyAppearance('light')
+    expect(dataset.theme).toBe('light')
+  })
+
+  it("removes the theme key for 'system'", () => {
+    applyAppearance('dark')
+    expect(dataset.theme).toBe('dark')
+    applyAppearance('system')
+    expect('theme' in dataset).toBe(false)
+  })
+})

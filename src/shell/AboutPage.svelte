@@ -2,6 +2,7 @@
   import { apps } from '../apps/registry'
   import { DONATE_URL, ISSUE_MAILTO } from '../lib/links'
   import SectionPage from './SectionPage.svelte'
+  import ShareApp from './ShareApp.svelte'
 </script>
 
 <SectionPage title="About">
@@ -18,6 +19,8 @@
   <p class="issue">
     Found an issue? <a href={ISSUE_MAILTO}>Contact me here</a>.
   </p>
+
+  <ShareApp />
 
   <h2 class="group-title">This app</h2>
   <ul class="group">
