@@ -1,0 +1,11 @@
+dist
+node_modules
+package-lock.json
+docs
+test-results
+playwright-report
+.codewhale
+PLAN.md
+README.md
+INFO.md
+LICENSE
