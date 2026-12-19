@@ -28,7 +28,7 @@ export function pickPopup(entries: NewsEntry[], state: PopupState): Popup {
   return entry ? { kind: 'news', entry } : null
 }
 
-/** Record that the popup was closed, so it does not show again. */
+/** Record that the launch popup was shown, so it does not show again. */
 export function markSeen(entries: NewsEntry[]): void {
   writeJSON(WELCOME_KEY, true)
   if (entries[0]) writeJSON(NEWS_KEY, entries[0].key)

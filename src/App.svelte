@@ -100,10 +100,12 @@
   }
 
   // At most one popup at launch: Welcome on first launch, else a new What's New entry.
-  let popup = $state(launchPopup())
+  // It counts as seen once it shows, so it never shows twice, however the app is closed.
+  const firstPopup = launchPopup()
+  if (firstPopup) markSeen(newsEntries)
+  let popup = $state(firstPopup)
 
   function closePopup() {
-    markSeen(newsEntries)
     popup = null
   }
 

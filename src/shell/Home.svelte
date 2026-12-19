@@ -104,12 +104,12 @@
 
   <div class="bottom">
     <label class="search">
-      <span class="visually-hidden">Search tools and tags</span>
+      <span class="visually-hidden">Search tools</span>
       <Glyph name="search" size={20} />
       <input
         type="search"
         bind:value={query}
-        placeholder="Search tools and tags"
+        placeholder="Search tools"
         autocomplete="off"
         enterkeyhint="search"
         onfocus={() => (typing = true)}

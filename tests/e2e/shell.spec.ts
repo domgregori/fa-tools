@@ -47,7 +47,7 @@ test.describe('tab bar', () => {
 
 test.describe('search', () => {
   test('filters tools, shows an empty state and clears', async ({ page }) => {
-    const search = page.getByRole('searchbox', { name: 'Search tools and tags' })
+    const search = page.getByRole('searchbox', { name: 'Search tools' })
 
     await search.fill('duty')
     await expect(dutydayLink(page)).toBeVisible()
@@ -124,7 +124,7 @@ test.describe('appearance', () => {
 test.describe('search while typing', () => {
   test('hides the tab bar while the field has focus; Search key closes it', async ({ page }) => {
     const tabs = page.getByRole('navigation', { name: 'Sections' })
-    const field = page.getByRole('searchbox', { name: 'Search tools and tags' })
+    const field = page.getByRole('searchbox', { name: 'Search tools' })
     await expect(tabs).toBeVisible()
 
     await field.click()
@@ -289,7 +289,7 @@ test.describe('routing', () => {
     await page.goto('./#/nope')
 
     await expect(page.getByRole('heading', { name: 'FA Tools' })).toBeVisible()
-    await expect(page.getByRole('searchbox', { name: 'Search tools and tags' })).toBeVisible()
+    await expect(page.getByRole('searchbox', { name: 'Search tools' })).toBeVisible()
   })
 })
 

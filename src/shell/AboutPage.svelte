@@ -31,8 +31,8 @@
   <MakerNote />
 
   <p class="issue">
-    Found an issue? Have an idea? <a href={ISSUE_MAILTO}>Contact me here</a>. But please remember
-    I'm doing this in my spare time for free. Thanks!
+    Found a bug? Have an idea? <a href={ISSUE_MAILTO}>Contact me here</a>. But please be mindful
+    that I'm doing this in my spare time for free. Thanks!
   </p>
 
   <ShareApp />

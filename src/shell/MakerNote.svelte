@@ -8,7 +8,7 @@
 <section class={['note', { plain }]} aria-label="From the maker">
   <p>
     Hey, I'm Dom. Made this app in my spare time to make our crazy lives a little easier. I'm an FA
-    myself and did this as a side project, and it will always be free. But if you are feeling
+    myself and did this as a side project. It's free and always will be. But if you are feeling
     generous, you can donate below. Safe travels! :)
   </p>
   <a class="donate" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
