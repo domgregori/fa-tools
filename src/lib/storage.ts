@@ -33,6 +33,8 @@ export interface LastAnswer {
   at: string
   /** Swiped away on Apps. A new answer from the same tool shows again. */
   hidden?: boolean
+  /** Small cards inside the card, for example one per break: "Break 1", "22:00", "00:08". */
+  items?: Array<{ label: string; value: string; detail?: string }>
 }
 
 /** Each tool's newest answer, by tool id. */

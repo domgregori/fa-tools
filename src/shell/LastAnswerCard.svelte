@@ -66,6 +66,7 @@
   }
 
   const app = $derived(findApp(answer.appId))
+  const items = $derived(answer.items ?? [])
   const stateText = $derived(
     answer.state === 'legal' ? 'Legal' : answer.state === 'illegal' ? 'Illegal' : '',
   )
@@ -108,13 +109,24 @@
           </span>
           <span class="name">{app.name}</span>
         </span>
-        <span class="body">
+        <span class={['body', { compact: items.length > 0 }]}>
           <span class="line">
             <span class="label">{answer.label}</span>
             <span class="value">{answer.value}</span>
           </span>
           {#if stateText}<span class="chip {answer.state}">{stateText}</span>{/if}
         </span>
+        {#if items.length > 0}
+          <span class="items" style:--count={items.length}>
+            {#each items as item (item.label)}
+              <span class="item">
+                <span class="item-label">{item.label}</span>
+                <span class="item-value">{item.value}</span>
+                {#if item.detail}<span class="item-detail">{item.detail}</span>{/if}
+              </span>
+            {/each}
+          </span>
+        {/if}
         <span class="note">{answer.note}</span>
       </a>
       <button class="hide" type="button" onclick={() => hide()}>
@@ -295,6 +307,50 @@
   .chip.illegal {
     color: var(--illegal);
     background: var(--illegal-bg);
+  }
+
+  /* With small cards inside, the label and value sit on one line at a smaller size. */
+  .body.compact .line {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .body.compact .value {
+    font-size: var(--fs-title);
+    letter-spacing: 0;
+  }
+
+  .items {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .item {
+    display: grid;
+    gap: 1px;
+    padding: var(--space-2) var(--space-2) 7px;
+    border-radius: 12px;
+    background: var(--field);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+
+  .item-label {
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .item-value {
+    font-size: var(--fs-subhead);
+    font-weight: 700;
+  }
+
+  .item-detail {
+    font-size: var(--fs-subhead);
+    color: var(--ink-2);
   }
 
   .note {

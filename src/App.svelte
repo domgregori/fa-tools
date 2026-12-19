@@ -38,6 +38,7 @@
   const toolViews: Record<string, () => Promise<{ default: ToolView }>> = {
     dutyday: () => import('./apps/dutyday/DutydayCalc.svelte') as Promise<{ default: ToolView }>,
     cba: () => import('./apps/cba/CbaReader.svelte'),
+    breaks: () => import('./apps/breaks/BreaksCalc.svelte') as Promise<{ default: ToolView }>,
   }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */

@@ -6,7 +6,7 @@
   import RefText from '../../shell/RefText.svelte'
   import { calculate } from './calc'
   import { findTripRule, tripRules, type LastLeg, type TripType } from './rules'
-  import TimeField from './TimeField.svelte'
+  import TimeField from '../../shell/TimeField.svelte'
 
   type Step = 'type' | 'time' | 'block' | 'lastLeg' | 'result'
 

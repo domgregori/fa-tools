@@ -9,12 +9,20 @@
     placeholder,
     describedby,
     invalid = false,
+    size = 'hero',
+    label,
+    enterkeyhint = 'next',
   }: {
     id: string
     value?: string
     placeholder: string
     describedby?: string
     invalid?: boolean
+    /** 'hero': the 88px card of a one-question screen; 'row': a value at the right of a list row. */
+    size?: 'hero' | 'row'
+    /** Accessible name when no <label for> points at the field. */
+    label?: string
+    enterkeyhint?: 'next' | 'done'
   } = $props()
 
   function format(raw: string): string {
@@ -31,11 +39,12 @@
 
 <input
   {id}
-  class={['time', { invalid }]}
+  class={['time', size, { invalid }]}
   type="text"
   inputmode="numeric"
   autocomplete="off"
-  enterkeyhint="next"
+  {enterkeyhint}
+  aria-label={label}
   maxlength="5"
   {placeholder}
   {value}
@@ -76,5 +85,24 @@
   .time.invalid {
     outline: 2px solid var(--illegal);
     outline-offset: 2px;
+  }
+
+  /* Row size: the value side of an inset grouped row. */
+  .time.row {
+    width: 5.5ch;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 8px;
+    background: none;
+    box-shadow: none;
+    color: var(--tint);
+    font-size: var(--fs-title);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-align: right;
+  }
+
+  .time.row:focus {
+    outline-offset: 4px;
   }
 </style>
