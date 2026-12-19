@@ -13,7 +13,7 @@ Run the app with `npm install`, then the scripts below.
 - `npm run lint` - run ESLint.
 - `npm run check` - run svelte-check and the TypeScript check.
 - `npm run format` - format files with Prettier.
-- `npm run generate-pwa-assets` - generate PWA icons and splash images.
+- `npm run generate-pwa-assets` - make every app icon in `public/` from `assets/app-icon.svg`, and the Android maskable icon from `assets/app-icon-maskable.svg` (a smaller window, because Android keeps only the middle 80% circle).
 
 ## Deploy
 
