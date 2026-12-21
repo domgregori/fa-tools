@@ -24,9 +24,15 @@
     history.replaceState(null, '', '#/')
   }
 
-  function doImport() {
-    if (!data) return
-    writeSettings(data)
+  let importing = $state(false)
+
+  async function doImport() {
+    if (!data || importing) return
+    importing = true
+    // The contract gives each pinned place its title and text. It loads only here and in the
+    // reader, and it is in the app, so this works offline too.
+    const { placeFor } = await import('../apps/cba/places')
+    writeSettings(data, placeFor)
     leave()
     location.reload()
   }
@@ -61,7 +67,9 @@
     </p>
     <div class="buttons">
       <button type="button" class="plain" onclick={cancel}>Cancel</button>
-      <button type="button" class="primary" onclick={doImport}>Import</button>
+      <button type="button" class="primary" disabled={importing} onclick={doImport}>
+        Import
+      </button>
     </div>
   {/if}
 </SectionPage>

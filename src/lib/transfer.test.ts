@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   cleanSettings,
+  pinsFromPlaces,
   codeFromRoute,
   codeFromText,
   decodeSettings,
@@ -22,9 +23,7 @@ const sample = {
   favorites: ['dutyday', 'cba'],
   appearance: 'dark',
   'text-size': 'larger',
-  'cba-pins': [
-    { addr: '11.D.1.a', title: 'Hours of Service', text: 'Flight time pay…', at: '2026-12-21' },
-  ],
+  'cba-pins': ['11.D.1.a', 'IT.3'],
   'card-order': ['pin:11.D.1.a', 'answer:dutyday'],
   'contacts-base': 'MIA',
   'dutyday-input': { kind: 'domestic', station: 'MIA', signIn: '06:00', tried: true },
@@ -60,6 +59,7 @@ describe('settings link', () => {
     })
     expect(cleanSettings('text')).toEqual({})
     expect(cleanSettings({ 'cba-pins': [{ addr: 1 }] })).toEqual({})
+    expect(cleanSettings({ 'cba-pins': ['11.D', '<b>'] })).toEqual({})
   })
 
   it('refuses a broken code, an unknown version and a code with no settings', async () => {
@@ -86,7 +86,7 @@ describe('settings link', () => {
   it('says what an import changes', () => {
     expect(describeSettings(sample)).toEqual([
       '2 favorite tools',
-      '1 pinned contract place',
+      '2 pinned contract places',
       'The order of the cards on Apps',
       '1 pinned contact',
       'Appearance: Dark',
@@ -107,5 +107,31 @@ describe('settings link', () => {
     // A key here needs a place in SETTINGS or NOT_MOVED in src/lib/transfer.ts.
     expect(missing).toEqual([])
     expect(Object.keys(SETTINGS).filter((k) => k in NOT_MOVED)).toEqual([])
+  })
+})
+
+describe('contract pins in a settings link', () => {
+  const pin = (addr: string) => ({ addr, title: 'Hours of Service', text: 'Long text…', at: 'x' })
+
+  it('carries only the places, also from a link made before this change', () => {
+    expect(cleanSettings({ 'cba-pins': [pin('11.D.1.a'), pin('IT')] })).toEqual({
+      'cba-pins': ['11.D.1.a', 'IT'],
+    })
+  })
+
+  it('makes the pins again in the same order, newest last, and drops unknown places', () => {
+    const lookup = (addr: string) =>
+      addr === '99.Z' ? null : { title: `Title ${addr}`, text: `Text ${addr}` }
+    const now = new Date('2026-12-21T12:00:00Z')
+    expect(pinsFromPlaces(['11.D', '99.Z', 'IT.3', '11.D'], lookup, now)).toEqual([
+      { addr: '11.D', title: 'Title 11.D', text: 'Text 11.D', at: '2026-12-21T11:59:59.000Z' },
+      { addr: 'IT.3', title: 'Title IT.3', text: 'Text IT.3', at: '2026-12-21T12:00:00.000Z' },
+    ])
+  })
+
+  it('makes a link with many pins much shorter than the pins', async () => {
+    const places = Array.from({ length: 8 }, (_, i) => `11.D.${i + 1}.a`)
+    const code = await encodeSettings({ 'cba-pins': places })
+    expect(code.length).toBeLessThan(120)
   })
 })

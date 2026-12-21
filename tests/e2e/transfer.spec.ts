@@ -87,6 +87,9 @@ test.describe('Move to a new phone', () => {
     expect(await stored(page, 'answers')).toBeNull()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await expect(page.locator('.cards .addr')).toHaveText(['CBA 11.E'])
+    // The link has only the place: the title and text come from the contract on this phone.
+    await expect(page.locator('.cards')).not.toContainText('Rest')
+    await expect(page.locator('.cards')).toContainText('Hours of Service')
   })
 
   test('the installed app imports a pasted link', async ({ page }) => {

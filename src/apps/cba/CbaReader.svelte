@@ -2,7 +2,7 @@
   import { tick } from 'svelte'
   import Glyph from '../../shell/Glyph.svelte'
   import { EDITION, sections } from './data'
-  import { resolveRef, searchSections, TIMELINE_ID } from './format'
+  import { resolveRef, searchSections, textAt, TIMELINE_ID } from './format'
   import RefText from '../../shell/RefText.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
   import { isPinned, readPins, togglePin, writePins } from '../../lib/pins'
@@ -113,17 +113,13 @@
   let pins = $state(readPins())
   const pinned = $derived(isPinned(pins, position))
 
-  /** The text of the paragraph at an address: its own text, else the first text under it. */
-  function textAt(addr: string): string {
-    const blocks = section?.blocks ?? []
-    const own = blocks.find((b) => b.id === addr && b.kind === 'para' && b.text)
-    const under = blocks.find((b) => (b.owner === addr || b.id === addr) && b.text)
-    return (own ?? under ?? blocks.find((b) => b.text))?.text ?? ''
-  }
-
   function togglePinHere() {
     if (!section || !position) return
-    pins = togglePin(readPins(), { addr: position, title: section.title, text: textAt(position) })
+    pins = togglePin(readPins(), {
+      addr: position,
+      title: section.title,
+      text: textAt(section, position),
+    })
     writePins(pins)
   }
 

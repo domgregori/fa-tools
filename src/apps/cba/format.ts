@@ -530,3 +530,11 @@ export function searchSections(
 
   return results
 }
+
+/** The text of the paragraph at an address: its own text, else the first text under it. */
+export function textAt(section: CbaSection, addr: string): string {
+  const blocks = section.blocks
+  const own = blocks.find((b) => b.id === addr && b.kind === 'para' && b.text)
+  const under = blocks.find((b) => (b.owner === addr || b.id === addr) && b.text)
+  return (own ?? under ?? blocks.find((b) => b.text))?.text ?? ''
+}

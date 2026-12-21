@@ -11,6 +11,7 @@
  * (with the reason). When a tool saves something new, add its key here. A test reads the source
  * for every `…_KEY = '…'` and fails when a key is in neither list.
  */
+import type { CbaPin } from './pins'
 import { readJSON, writeJSON } from './storage'
 
 type Check = (value: unknown) => boolean
@@ -29,19 +30,19 @@ const isToolValues: Check = (v) =>
       (typeof x === 'number' && Number.isFinite(x)) ||
       (isString(x) && x.length <= 200),
   )
-const isPin = (v: unknown) =>
-  isPlain(v) &&
-  isString(v.addr) &&
-  isString(v.title) &&
-  isString(v.text) &&
-  (v.at === undefined || isString(v.at))
+/** A contract place, for example '11.D.1.a', 'L3.B' or 'IT.3' (the timeline). */
+const isPlace = (v: unknown): v is string =>
+  isString(v) && v.length <= 40 && /^(?:IT|L?\d+)(?:\.[A-Za-z0-9]+)*$/.test(v)
+/** Links made before places only kept the whole pin. They still import. */
+const placeOf = (v: unknown): unknown => (isPlain(v) ? v.addr : v)
 
 /** The storage keys that go into a settings link, with the check for each value. */
 export const SETTINGS: Record<string, Check> = {
   favorites: isStringList,
   appearance: (v) => v === 'system' || v === 'light' || v === 'dark',
   'text-size': (v) => v === 'default' || v === 'large' || v === 'larger' || v === 'largest',
-  'cba-pins': (v) => Array.isArray(v) && v.length <= 200 && v.every(isPin),
+  // Only the places: Import gets each title and text from the contract (pinsFromPlaces).
+  'cba-pins': (v) => Array.isArray(v) && v.length <= 200 && v.map(placeOf).every(isPlace),
   'card-order': isStringList,
   'contacts-base': (v) => isString(v) && /^[A-Z]{0,4}$/.test(v),
   'dutyday-input': isToolValues,
@@ -70,9 +71,30 @@ export function cleanSettings(data: unknown): Settings {
   const out: Settings = {}
   if (!isPlain(data)) return out
   for (const [key, check] of Object.entries(SETTINGS)) {
-    if (key in data && check(data[key])) out[key] = data[key]
+    if (!(key in data) || !check(data[key])) continue
+    out[key] = key === 'cba-pins' ? (data[key] as unknown[]).map(placeOf) : data[key]
   }
   return out
+}
+
+/** Title and text for a place; null when the contract does not have it. */
+export type PlaceLookup = (addr: string) => { title: string; text: string } | null
+
+/**
+ * Pins again from their places, in the same order. Each gets a time a second apart, so the
+ * newest is still last (cards that are not in the card order go newest first).
+ */
+export function pinsFromPlaces(places: string[], lookup: PlaceLookup, now = new Date()): CbaPin[] {
+  const pins: CbaPin[] = []
+  for (const addr of new Set(places)) {
+    const place = lookup(addr)
+    if (place) pins.push({ addr, ...place })
+  }
+  const end = now.getTime()
+  return pins.map((p, i) => ({
+    ...p,
+    at: new Date(end - (pins.length - 1 - i) * 1000).toISOString(),
+  }))
 }
 
 /** The settings this phone has now. */
@@ -85,9 +107,14 @@ export function readSettings(): Settings {
   return cleanSettings(data)
 }
 
-/** Writes imported settings. Keys that are not in the import keep their values. */
-export function writeSettings(data: Settings): void {
-  for (const [key, value] of Object.entries(cleanSettings(data))) writeJSON(key, value)
+/**
+ * Writes imported settings. Keys that are not in the import keep their values. Contract pins
+ * are made again from their places with lookup.
+ */
+export function writeSettings(data: Settings, lookup: PlaceLookup): void {
+  for (const [key, value] of Object.entries(cleanSettings(data))) {
+    writeJSON(key, key === 'cba-pins' ? pinsFromPlaces(value as string[], lookup) : value)
+  }
 }
 
 function toBase64Url(bytes: Uint8Array): string {
