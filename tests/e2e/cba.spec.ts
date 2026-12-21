@@ -51,6 +51,8 @@ test.describe('contract reader', () => {
     await page.goto('./#/dutyday')
     await page.getByRole('radio', { name: /^Domestic/ }).click()
     await page.getByRole('radio', { name: /^No/ }).click()
+    await page.getByLabel('Which station do you sign in at?', { exact: true }).fill('DFW')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
     await page.getByLabel('What time do you sign in?', { exact: true }).fill('0600')
     await page.getByRole('button', { name: 'Next', exact: true }).click()
     await page.getByLabel('What is the block time of the last leg?', { exact: true }).fill('130')

@@ -20,12 +20,14 @@
     type FlyingKind,
   } from './flow'
 
-  type Step = 'kind' | 'narrow' | 'time' | 'block' | 'lastLeg' | 'result'
+  type Step = 'kind' | 'narrow' | 'station' | 'time' | 'block' | 'lastLeg' | 'result'
 
   /** Answers are kept on the phone, so the next use starts from the last trip. */
   interface Saved {
     kind: FlyingKind | null
     type: TripType | null
+    /** Airport code of the sign-in (or XL departure) station; only to label the answer. */
+    station?: string
     signIn: string
     departure: string
     block: string
@@ -47,6 +49,7 @@
   const savedKind = restoreKind(saved.kind, savedType)
   let kind = $state<FlyingKind | null>(savedKind)
   let type = $state<TripType | null>(savedKind ? savedType : null)
+  let station = $state(saved.station ?? '')
   let signIn = $state(saved.signIn)
   let departure = $state(saved.departure)
   let block = $state(saved.block)
@@ -61,14 +64,21 @@
   const isDomestic = $derived(type === 'domestic')
   const questions = $derived<Step[]>(
     isXL
-      ? ['kind', 'narrow', 'time']
+      ? ['kind', 'narrow', 'station', 'time']
       : kind && asksLastLeg(kind)
-        ? ['kind', 'narrow', 'time', 'block', 'lastLeg']
-        : ['kind', 'narrow', 'time', 'block'],
+        ? ['kind', 'narrow', 'station', 'time', 'block', 'lastLeg']
+        : ['kind', 'narrow', 'station', 'time', 'block'],
   )
   const narrow = $derived(kind ? narrowQuestions[kind] : null)
   const tripLabel = $derived(kind && type && rule ? tripName(kind, type, rule.short) : '')
   const position = $derived(questions.indexOf(step) + 1)
+
+  const stationCode = $derived(station.trim().toUpperCase())
+  const stationOk = $derived(/^[A-Z]{3}$/.test(stationCode))
+  /** "MIA time"; an answer saved before the station question says "Sign-in station time". */
+  const zoneLabel = $derived(
+    stationOk ? `${stationCode} time` : `${isXL ? 'Departure' : 'Sign-in'} station time`,
+  )
 
   const timeText = $derived(isXL ? departure : signIn)
   const timeValue = $derived(parseClock(timeText))
@@ -90,11 +100,12 @@
   })
 
   function persist() {
-    writeJSON(SAVED_KEY, { kind, type, signIn, departure, block, lastLeg })
+    writeJSON(SAVED_KEY, { kind, type, station: stationCode, signIn, departure, block, lastLeg })
   }
 
   function next() {
     const i = questions.indexOf(step)
+    if (step === 'station' && !stationOk) return void (tried = true)
     if (step === 'time' && timeValue === null) return void (tried = true)
     if (step === 'block' && blockValue === null) return void (tried = true)
     tried = false
@@ -117,7 +128,7 @@
 
   function chooseNarrow(t: TripType) {
     type = t
-    step = 'time'
+    step = 'station'
   }
 
   function chooseLastLeg(leg: LastLeg) {
@@ -137,6 +148,7 @@
       label: 'Door closed by',
       value: result.clock,
       note: [
+        zoneLabel,
         tripLabel,
         isXL ? `departs ${formatClock(timeValue ?? 0)}` : `sign-in ${formatClock(timeValue ?? 0)}`,
       ].join(' · '),
@@ -168,6 +180,7 @@
   function startOver() {
     kind = null
     type = null
+    station = ''
     signIn = ''
     departure = ''
     block = ''
@@ -181,6 +194,7 @@
   const titles: Record<Exclude<Step, 'result'>, string> = {
     kind: 'What kind of flying is in this duty period?',
     narrow: '',
+    station: '',
     time: '',
     block: 'What is the block time of the last leg?',
     lastLeg: 'Is the last leg domestic or international?',
@@ -262,6 +276,46 @@
         </button>
       {/each}
     </div>
+  {:else if step === 'station'}
+    <form
+      onsubmit={(e) => {
+        e.preventDefault()
+        next()
+      }}
+    >
+      <label for="q-station">
+        <h2>
+          {isXL ? 'Which station does the flight depart from?' : 'Which station do you sign in at?'}
+        </h2>
+      </label>
+      <input
+        id="q-station"
+        class={['station', { invalid: tried && !stationOk }]}
+        type="text"
+        value={station}
+        oninput={(e) => {
+          // Letters only, in capitals. Set the field too: a rejected key must not stay on screen.
+          station = e.currentTarget.value.toUpperCase().replace(/[^A-Z]/g, '')
+          e.currentTarget.value = station
+        }}
+        placeholder="MIA"
+        maxlength="3"
+        autocomplete="off"
+        autocapitalize="characters"
+        autocorrect="off"
+        spellcheck="false"
+        enterkeyhint="next"
+        aria-describedby="h-station"
+        aria-invalid={tried && !stationOk}
+      />
+      <p class="help" id="h-station">
+        The 3-letter airport code. The answer shows the time there, like “17:45 MIA time”.
+      </p>
+      {#if tried && !stationOk}
+        <p class="error" role="alert">Type a 3-letter airport code, like MIA.</p>
+      {/if}
+      <button type="submit" class="primary">Next</button>
+    </form>
   {:else if step === 'time'}
     <form
       onsubmit={(e) => {
@@ -283,7 +337,8 @@
           invalid={tried && timeValue === null}
         />
         <p class="help" id="h-time">
-          24-hour time at the departure station. For XL the limit is the scheduled duty plus 3:00.
+          24-hour time in {stationOk ? stationCode : 'the departure station'}. For XL the limit is
+          the scheduled duty plus 3:00.
         </p>
       {:else}
         <TimeField
@@ -294,7 +349,8 @@
           invalid={tried && timeValue === null}
         />
         <p class="help" id="h-time">
-          24-hour time at the sign-in station. Type 4 digits, like 0600.
+          24-hour time in {stationOk ? stationCode : 'the sign-in station'}. Type 4 digits, like
+          0600.
           {#if isDomestic}<RefText
               text="Standby Reserve: use your standby report time (CBA 11.G)."
             />{/if}
@@ -376,10 +432,9 @@
         <p class="answer-label" id="answer-label">Door closed by</p>
         <p class="answer-time">
           <span class="clock">{result.clock}</span>
+          <span class="zone">{zoneLabel}</span>
         </p>
-        <p class="answer-note">
-          {isXL ? 'Departure' : 'Sign-in'} station time · {tripLabel}
-        </p>
+        <p class="answer-note">{tripLabel}</p>
         {#if calculatedAt}
           <p class="answer-when">
             <Glyph name="clock" size={14} />
@@ -407,6 +462,12 @@
           <button type="button" class="row link-row" onclick={() => edit('narrow')}>
             <span>{narrowQuestions[kind].row}</span>
             <span class="value">{narrowChoice(kind, type)?.label}</span>
+            <Glyph name="chevronRight" size={16} />
+          </button>
+        {/if}
+        {#if stationOk}
+          <button type="button" class="row link-row" onclick={() => edit('station')}>
+            <span>Station</span><span class="value">{stationCode}</span>
             <Glyph name="chevronRight" size={16} />
           </button>
         {/if}
@@ -736,6 +797,49 @@
     font-size: var(--fs-footnote);
     color: var(--ink-2);
     font-variant-numeric: tabular-nums;
+  }
+
+  .zone {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--field);
+    font-size: var(--fs-subhead);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* Same card as the big time field (shell/TimeField.svelte), with letters. */
+  .station {
+    width: 100%;
+    min-height: 88px;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: var(--fs-hero-input, 3.5rem);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+    caret-color: var(--tint);
+  }
+
+  .station::placeholder {
+    color: var(--ink-2);
+    opacity: 0.45;
+  }
+
+  .station:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .station.invalid {
+    outline: 2px solid var(--illegal);
+    outline-offset: 2px;
   }
 
   .answer-note {

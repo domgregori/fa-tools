@@ -1,6 +1,8 @@
 import { expect, test, type Page } from './fixtures'
 
 const Q_TYPE = 'What kind of flying is in this duty period?'
+const Q_STATION = 'Which station do you sign in at?'
+const Q_XL_STATION = 'Which station does the flight depart from?'
 const Q_TIME = 'What time do you sign in?'
 const Q_DEPARTURE = 'When is the scheduled departure?'
 const Q_BLOCK = 'What is the block time of the last leg?'
@@ -12,13 +14,19 @@ const Q_NIPD = 'Is it a one-day turn of 2 NIPD legs, scheduled over 14:00 on dut
 
 const answer = (page: Page) => page.getByRole('region', { name: 'Door closed by' })
 
-/** Step 1 (kind of flying), then step 2 (the narrowing question). */
+/** Step 1 (kind of flying), step 2 (the narrowing question), then the station (MIA). */
 async function chooseType(page: Page, kind: RegExp, question: string, choice: RegExp) {
   await page.getByRole('radiogroup', { name: Q_TYPE }).getByRole('radio', { name: kind }).click()
   await page
     .getByRole('radiogroup', { name: question })
     .getByRole('radio', { name: choice })
     .click()
+  await answerStation(page)
+}
+
+async function answerStation(page: Page, code = 'mia') {
+  await page.getByRole('textbox', { name: /^Which station/ }).fill(code)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
 }
 
 const domestic = (page: Page) => chooseType(page, /^Domestic/, Q_ODAN, /^No/)
@@ -104,7 +112,7 @@ test.describe('Dutyday Calc', () => {
     await page.getByRole('button', { name: 'Show answer', exact: true }).click()
     // 22:00 + 15:00 = 13:00 (+1) − 0:15 release − 2:15 block = 10:30 (+1).
     await expectAnswer(page, '10:30')
-    await expect(answer(page).getByText(/· ODAN$/)).toBeVisible()
+    await expect(answer(page).locator('.answer-note')).toHaveText('ODAN')
   })
 
   test('one IPD leg of 9:00 is NR, with no last-leg question', async ({ page }) => {
@@ -290,6 +298,8 @@ test.describe('Dutyday Calc', () => {
       page.getByRole('radiogroup', { name: Q_ODAN }).getByRole('radio', { checked: true }),
     ).toHaveCount(0)
     await page.getByRole('radiogroup', { name: Q_ODAN }).getByRole('radio', { name: /^No/ }).click()
+    await expect(page.getByLabel(Q_STATION, { exact: true })).toHaveValue('')
+    await answerStation(page)
     await expect(page.getByLabel(Q_TIME, { exact: true })).toHaveValue('')
     await page.getByLabel(Q_TIME, { exact: true }).fill('0600')
     await page.getByRole('button', { name: 'Next', exact: true }).click()
@@ -299,5 +309,54 @@ test.describe('Dutyday Calc', () => {
     await page.reload()
     await expect(page.getByRole('heading', { name: Q_TYPE })).toBeVisible()
     await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  })
+
+  test('the answer shows the station time, and the station is in Your answers', async ({
+    page,
+  }) => {
+    await domesticToResult(page, '0600', '310')
+    const region = answer(page)
+    await expect(region.getByText('17:35', { exact: true })).toBeVisible()
+    await expect(region.getByText('MIA time', { exact: true })).toBeVisible()
+
+    await page.getByRole('button', { name: /^Station MIA/ }).click()
+    await expect(page.getByLabel(Q_STATION, { exact: true })).toHaveValue('MIA')
+    await answerStation(page, 'dfw')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    await expect(answer(page).getByText('DFW time', { exact: true })).toBeVisible()
+
+    await page.goto('./')
+    const card = page.getByRole('region', { name: 'Last answers' })
+    await expect(card.getByText(/DFW time/)).toBeVisible()
+  })
+
+  test('the station must be a 3-letter code', async ({ page }) => {
+    await page
+      .getByRole('radiogroup', { name: Q_TYPE })
+      .getByRole('radio', { name: /^Domestic/ })
+      .click()
+    await page.getByRole('radiogroup', { name: Q_ODAN }).getByRole('radio', { name: /^No/ }).click()
+    await page.getByLabel(Q_STATION, { exact: true }).fill('MI')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByRole('alert')).toHaveText('Type a 3-letter airport code, like MIA.')
+    await answerStation(page, 'mia')
+    await expect(page.getByLabel(Q_TIME, { exact: true })).toBeVisible()
+  })
+
+  test('XL asks for the departure station', async ({ page }) => {
+    await page
+      .getByRole('radiogroup', { name: Q_TYPE })
+      .getByRole('radio', { name: /^IPD/ })
+      .click()
+    await page
+      .getByRole('radiogroup', { name: Q_IPD })
+      .getByRole('radio', { name: /^Over 14:15/ })
+      .click()
+    await expect(page.getByLabel(Q_XL_STATION, { exact: true })).toBeVisible()
+    await answerStation(page, 'lhr')
+    await page.getByLabel(Q_DEPARTURE, { exact: true }).fill('2215')
+    await page.getByRole('button', { name: 'Show answer', exact: true }).click()
+    await expect(answer(page).getByText('LHR time', { exact: true })).toBeVisible()
   })
 })
