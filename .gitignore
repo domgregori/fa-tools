@@ -33,3 +33,6 @@ DESIGN.md
 PRODUCT.md
 docs/
 .impeccable
+
+# Contacts: the plain list stays local; commit only the encoded contacts.csv
+content/contacts/*.plain.csv

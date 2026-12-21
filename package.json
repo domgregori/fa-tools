@@ -13,7 +13,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "generate-pwa-assets": "pwa-assets-generator && pwa-assets-generator -c pwa-assets.maskable.config.ts && mv assets/*.png assets/favicon.ico public/",
-    "cba:import": "python3 scripts/cba/import.py"
+    "cba:import": "python3 scripts/cba/import.py",
+    "contacts:encode": "node scripts/contacts/encode.ts",
+    "contacts:check": "node scripts/contacts/check.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

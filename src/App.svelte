@@ -43,6 +43,7 @@
     cba: () => import('./apps/cba/CbaReader.svelte'),
     breaks: () => import('./apps/breaks/BreaksCalc.svelte') as Promise<{ default: ToolView }>,
     pay: () => import('./apps/pay/PayProtection.svelte') as Promise<{ default: ToolView }>,
+    contacts: () => import('./apps/contacts/Contacts.svelte') as Promise<{ default: ToolView }>,
   }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */

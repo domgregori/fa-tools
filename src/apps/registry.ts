@@ -106,6 +106,29 @@ export const apps: ToolApp[] = [
     glyph: 'shield',
     color: 'green',
   },
+  {
+    id: 'contacts',
+    name: 'Contacts',
+    description: 'Phone numbers, emails and links you need on a trip. Tap to call.',
+    tags: [
+      'contacts',
+      'contact',
+      'directory',
+      'phone',
+      'phone number',
+      'number',
+      'call',
+      'email',
+      'crew scheduling',
+      'scheduling',
+      'tracking',
+      'hotel',
+      'base',
+      'apfa',
+    ],
+    glyph: 'phone',
+    color: 'gray',
+  },
 ]
 
 export function findApp(id: string): ToolApp | undefined {
