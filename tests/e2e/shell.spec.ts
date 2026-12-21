@@ -147,7 +147,7 @@ test.describe('search while typing', () => {
 
 test.describe('last answer', () => {
   test('shows no card when empty and the stored answer when present', async ({ page }) => {
-    await expect(page.getByRole('region', { name: 'Last answers' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Cards' })).toHaveCount(0)
 
     await page.evaluate(() => {
       localStorage.setItem(
@@ -207,7 +207,7 @@ test.describe('last answer', () => {
     await expect(page).not.toHaveURL(/#\/dutyday/)
     await page.reload()
     await expect(page.getByText('17:35')).toHaveCount(0)
-    await expect(page.getByRole('region', { name: 'Last answers' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Cards' })).toHaveCount(0)
 
     // A new Dutyday answer shows the card again.
     await page.goto('./#/dutyday')

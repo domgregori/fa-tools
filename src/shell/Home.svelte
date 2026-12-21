@@ -5,7 +5,7 @@
   import AppIcon from './AppIcon.svelte'
   import Glyph from './Glyph.svelte'
   import InstallCard from './InstallCard.svelte'
-  import LastAnswerCard from './LastAnswerCard.svelte'
+  import HomeCards from './HomeCards.svelte'
 
   let {
     favorites,
@@ -81,15 +81,7 @@
     {/if}
 
     {#if !searching}
-      {#if answers.length > 0}
-        <section class="last" aria-label="Last answers">
-          <ul class="answers">
-            {#each answers as answer (answer.appId)}
-              <li><LastAnswerCard {answer} onHide={() => onHideAnswer(answer.appId)} /></li>
-            {/each}
-          </ul>
-        </section>
-      {/if}
+      <HomeCards {answers} {onHideAnswer} />
 
       {#if installHint}
         <InstallCard
@@ -193,18 +185,6 @@
     font-style: normal;
     font-weight: 600;
     color: var(--ink);
-  }
-
-  .last {
-    margin-top: var(--space-4);
-  }
-
-  .answers {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-3);
   }
 
   .bottom {

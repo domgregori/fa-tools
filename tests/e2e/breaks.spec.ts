@@ -65,7 +65,7 @@ test.describe('Breaks Calc', () => {
     await page.getByRole('button', { name: 'Calculate' }).click()
 
     await page.goto('./')
-    const cards = page.getByRole('region', { name: 'Last answers' })
+    const cards = page.getByRole('region', { name: 'Cards' })
     await expect(cards.getByText('Breaks Calc', { exact: true })).toBeVisible()
     await expect(cards.getByText('3h 15m', { exact: true })).toBeVisible()
     // One small card per break inside the Breaks Calc card.

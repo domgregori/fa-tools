@@ -5,6 +5,7 @@
   import { resolveRef, searchSections, TIMELINE_ID } from './format'
   import RefText from '../../shell/RefText.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
+  import { isPinned, readPins, togglePin, writePins } from '../../lib/pins'
 
   /** '' shows the list; a section id or paragraph address ('11', '11.F.1') opens that place. */
   let { param = '' }: { param?: string } = $props()
@@ -107,6 +108,24 @@
       if (frame) cancelAnimationFrame(frame)
     }
   })
+
+  // Pin the place the pill shows to Apps.
+  let pins = $state(readPins())
+  const pinned = $derived(isPinned(pins, position))
+
+  /** The text of the paragraph at an address: its own text, else the first text under it. */
+  function textAt(addr: string): string {
+    const blocks = section?.blocks ?? []
+    const own = blocks.find((b) => b.id === addr && b.kind === 'para' && b.text)
+    const under = blocks.find((b) => (b.owner === addr || b.id === addr) && b.text)
+    return (own ?? under ?? blocks.find((b) => b.text))?.text ?? ''
+  }
+
+  function togglePinHere() {
+    if (!section || !position) return
+    pins = togglePin(readPins(), { addr: position, title: section.title, text: textAt(position) })
+    writePins(pins)
+  }
 
   // Scroll the linked paragraph into view (under the sticky title bar).
   $effect(() => {
@@ -218,15 +237,29 @@
   </div>
 {:else}
   <article class="section" aria-labelledby="sec-title">
-    <!-- Where you are while you scroll. Not announced: it changes on every scroll step. -->
-    <div class="pos-track" aria-hidden="true">
+    <!-- Where you are while you scroll. The place is not announced: it changes on every scroll
+         step. The pin button is, with the place in its name. -->
+    <div class="pos-track">
       <span class={['pos', { shown: showPosition }]} bind:this={pill}>
-        {#if section.id === TIMELINE_ID}
-          <span class="pos-addr">{position.replace(/^IT\.?/, '') || 'Timeline'}</span>
-        {:else}
-          <span class="pos-addr">CBA {position}</span>
-        {/if}
-        <span class="pos-name">{section.title}</span>
+        <span class="pos-text" aria-hidden="true">
+          {#if section.id === TIMELINE_ID}
+            <span class="pos-addr">{position.replace(/^IT\.?/, '') || 'Timeline'}</span>
+          {:else}
+            <span class="pos-addr">CBA {position}</span>
+          {/if}
+          <span class="pos-name">{section.title}</span>
+        </span>
+        <button
+          type="button"
+          class={['pos-pin', { on: pinned }]}
+          aria-pressed={pinned}
+          aria-label={section.id === TIMELINE_ID
+            ? 'Pin this part of the timeline to Apps'
+            : `Pin CBA ${position} to Apps`}
+          onclick={togglePinHere}
+        >
+          <Glyph name="pin" size={16} filled={pinned} />
+        </button>
       </span>
     </div>
     <a class="all" href="#/cba"><Glyph name="chevronLeft" size={18} /> All sections</a>
@@ -498,11 +531,11 @@
   /* Tinted and solid, so it stands apart from the paragraphs that scroll under it. */
   .pos {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
+    align-items: center;
+    gap: 2px;
     max-width: calc(100% - var(--space-4) * 2);
     margin-top: var(--space-2);
-    padding: 6px 14px;
+    padding: 0 4px 0 14px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--tint) 16%, var(--card));
     box-shadow:
@@ -514,15 +547,58 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     opacity: 0;
+    visibility: hidden;
     transform: translateY(-4px);
     transition:
       opacity 160ms var(--ease-out),
-      transform 160ms var(--ease-out);
+      transform 160ms var(--ease-out),
+      visibility 0s linear 160ms;
   }
 
+  /* Hidden, the pill cannot be tapped or reached with Tab. */
   .pos.shown {
     opacity: 1;
+    visibility: visible;
     transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .pos-text {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px 0;
+  }
+
+  /* 36px round button; the pill stays slim around it. */
+  .pos-pin {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: -4px 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color var(--dur-state) var(--ease-out);
+  }
+
+  .pos-pin.on {
+    color: var(--tint);
+  }
+
+  .pos-pin:active {
+    background: color-mix(in srgb, var(--tint) 14%, transparent);
+  }
+
+  .pos-pin:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
   }
 
   .pos-addr {

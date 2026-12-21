@@ -85,7 +85,7 @@ test.describe('Dutyday Calc', () => {
     await expect(page.getByText('CBA 11.F.1, sign-in 0500–1659 HBT', { exact: true })).toBeVisible()
 
     await page.goto('./')
-    const card = page.getByRole('region', { name: 'Last answers' })
+    const card = page.getByRole('region', { name: 'Cards' })
     await expect(card.getByText('17:35', { exact: true })).toBeVisible()
   })
 
@@ -268,7 +268,7 @@ test.describe('Dutyday Calc', () => {
     await expectAnswer(page, '17:35')
     expect(await at()).toBe(first)
     await page.goto('./')
-    await expect(page.getByRole('region', { name: 'Last answers' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Cards' })).toHaveCount(0)
 
     // A new answer gets a new time and shows on Apps again.
     await page.goto('./#/dutyday')
@@ -278,9 +278,7 @@ test.describe('Dutyday Calc', () => {
     await expectAnswer(page, '17:45')
     expect(await at()).not.toBe(first)
     await page.goto('./')
-    await expect(
-      page.getByRole('region', { name: 'Last answers' }).getByText('17:45'),
-    ).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Cards' }).getByText('17:45')).toBeVisible()
   })
 
   test('Start over clears every answer', async ({ page }) => {
@@ -327,7 +325,7 @@ test.describe('Dutyday Calc', () => {
     await expect(answer(page).getByText('DFW time', { exact: true })).toBeVisible()
 
     await page.goto('./')
-    const card = page.getByRole('region', { name: 'Last answers' })
+    const card = page.getByRole('region', { name: 'Cards' })
     await expect(card.getByText(/DFW time/)).toBeVisible()
   })
 
