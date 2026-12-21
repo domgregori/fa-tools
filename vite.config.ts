@@ -22,6 +22,16 @@ const contactsCsv = (mode: string) =>
     ),
   )
 
+// Where the tools get newer content files (src/lib/remote.ts): the main branch on GitHub.
+// The e2e build uses an address that the tests answer. In dev and unit tests: no download, so
+// the local files show.
+const contentUrl = (mode: string) =>
+  mode === 'production'
+    ? 'https://raw.githubusercontent.com/domgregori/fa-tools/main/'
+    : mode === 'e2e'
+      ? 'https://content.test/'
+      : ''
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   base: '/fa-tools/',
@@ -31,6 +41,7 @@ export default defineConfig(({ mode }) => ({
   define: {
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
     __APP_VERSION__: JSON.stringify(version),
+    __CONTENT_URL__: JSON.stringify(contentUrl(mode)),
   },
   plugins: [
     svelte(),

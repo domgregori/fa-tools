@@ -18,6 +18,9 @@ export const test = base.extend({
       localStorage.setItem('fa-tools:welcome-seen', 'true')
       if (key) localStorage.setItem('fa-tools:news-seen', JSON.stringify(key))
     }, topKey)
+    // The e2e build gets newer content from this address (src/lib/remote.ts). No answer by
+    // default, as when the phone is offline; tests/e2e/remote.spec.ts gives its own answers.
+    await page.route('https://content.test/**', (route) => route.abort())
     await use(page)
   },
 })

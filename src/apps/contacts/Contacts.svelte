@@ -4,7 +4,18 @@
   import { decode } from '../../lib/cipher'
   import { parseInline } from '../../lib/news'
   import { findApp } from '../registry'
-  import { formatPhone, mapSecrets, readContacts, splitPhones, type Contact } from './csv'
+  import { cachedContent, fetchContent } from '../../lib/remote'
+  import {
+    formatPhone,
+    mapSecrets,
+    phoneProblems,
+    readContacts,
+    splitPhones,
+    type Contact,
+  } from './csv'
+
+  /** The file on GitHub (src/lib/remote.ts). */
+  const PATH = 'content/contacts/contacts.csv'
 
   // Phone numbers, emails and links are decoded here, at run time, so the built files hold only
   // the encoded text (see src/lib/cipher.ts).
@@ -25,17 +36,38 @@
     })
   }
 
-  const contacts = mapSecrets(readContacts(committed), decode).map((c: Contact) => {
-    const notes = noteParts(c.notes)
-    return {
-      ...c,
-      phones: splitPhones(c.phone),
-      noteParts: notes,
-      // Search reads the words of a link, not its address.
-      notesText: notes.map((n) => n.text).join(''),
-    }
-  })
-  const bases = [...new Set(contacts.map((c) => c.base).filter(Boolean))].sort()
+  function buildContacts(text: string) {
+    return mapSecrets(readContacts(text), decode).map((c: Contact) => {
+      const notes = noteParts(c.notes)
+      return {
+        ...c,
+        phones: splitPhones(c.phone),
+        noteParts: notes,
+        // Search reads the words of a link, not its address.
+        notesText: notes.map((n) => n.text).join(''),
+      }
+    })
+  }
+
+  /**
+   * A downloaded file is used only when it can be read: the columns are there, each contact has
+   * a name, each phone is + and digits, and each website is https. Else the app keeps what it has.
+   */
+  function usable(text: string): boolean {
+    const list = buildContacts(text)
+    return (
+      list.length > 0 &&
+      list.every(
+        (c) =>
+          c.name !== '' &&
+          phoneProblems(c.phone).length === 0 &&
+          (c.website === '' || c.website.startsWith('https://')),
+      )
+    )
+  }
+
+  const basesOf = (list: { base: string }[]) =>
+    [...new Set(list.map((c) => c.base).filter(Boolean))].sort()
 
   /** A tel: link. "," (pause) and ";" (wait) before a menu choice stay in it. */
   function telHref(phone: string): string {
@@ -49,19 +81,31 @@
 </script>
 
 <script lang="ts">
+  import { onMount } from 'svelte'
   import Glyph from '../../shell/Glyph.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
 
   const BASE_KEY = 'contacts-base'
   const PINS_KEY = 'contacts-pins'
 
+  // The newest copy at once (also offline), then the file from GitHub when online.
+  let source = $state(cachedContent(PATH, committed))
+  const contacts = $derived(buildContacts(source))
+  const bases = $derived(basesOf(contacts))
+  onMount(() => {
+    void fetchContent(PATH, committed, usable).then((text) => {
+      if (text) source = text
+    })
+  })
+
   let query = $state('')
-  // The base filter is kept: most users look at their own base each time.
-  const savedBase = readJSON<string>(BASE_KEY, '')
-  let base = $state(bases.includes(savedBase) ? savedBase : '')
+  // The base filter is kept: most users look at their own base each time. A base that is not in
+  // the list (any more) shows all contacts.
+  let chosenBase = $state(readJSON<string>(BASE_KEY, ''))
+  const base = $derived(bases.includes(chosenBase) ? chosenBase : '')
 
   function chooseBase(value: string) {
-    base = value
+    chosenBase = value
     writeJSON(BASE_KEY, value)
   }
 

@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { tick } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { expoOut } from 'svelte/easing'
   import type { TransitionConfig } from 'svelte/transition'
   import chartText from '../../../content/flows/pay-protection.mmd?raw'
   import { isEnd, parseFlowchart, type Flowchart } from '../../lib/flowchart'
+  import { cachedContent, fetchContent } from '../../lib/remote'
   import Glyph from '../../shell/Glyph.svelte'
   import RefText from '../../shell/RefText.svelte'
   import { KIND_LABEL, kindOf } from './kinds'
@@ -15,8 +16,19 @@
     to: string
   }
 
-  const parsed = parseFlowchart(chartText)
-  const chart: Flowchart | null = parsed.ok ? parsed.chart : null
+  /** The file on GitHub (src/lib/remote.ts). */
+  const PATH = 'content/flows/pay-protection.mmd'
+
+  // The newest copy at once (also offline), then the file from GitHub when online.
+  let source = $state(cachedContent(PATH, chartText))
+  const parsed = $derived(parseFlowchart(source))
+  const chart: Flowchart | null = $derived(parsed.ok ? parsed.chart : null)
+  onMount(() => {
+    void fetchContent(PATH, chartText, (t) => parseFlowchart(t).ok).then((text) => {
+      // Not in the middle of a check: the newer chart shows the next time the tool opens.
+      if (text && path.length === 0) source = text
+    })
+  })
 
   let path = $state<Step[]>([])
   let card = $state<HTMLElement>()
