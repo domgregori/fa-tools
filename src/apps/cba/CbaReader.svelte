@@ -2,13 +2,16 @@
   import { tick } from 'svelte'
   import Glyph from '../../shell/Glyph.svelte'
   import { EDITION, sections } from './data'
-  import { resolveRef, searchSections } from './format'
+  import { resolveRef, searchSections, TIMELINE_ID } from './format'
+  import RefText from '../../shell/RefText.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
 
   /** '' shows the list; a section id or paragraph address ('11', '11.F.1') opens that place. */
   let { param = '' }: { param?: string } = $props()
 
   const main = sections.filter((s) => !s.id.startsWith('L'))
+  const numbered = main.filter((s) => s.id !== TIMELINE_ID)
+  const timeline = main.find((s) => s.id === TIMELINE_ID)
   const letters = sections.filter((s) => s.id.startsWith('L'))
 
   let query = $state('')
@@ -29,6 +32,7 @@
   const next = $derived(index >= 0 && index < sections.length - 1 ? sections[index + 1] : null)
 
   function heading(id: string, title: string): string {
+    if (id === TIMELINE_ID) return title
     return id.startsWith('L') ? `Letter ${id.slice(1)} · ${title}` : `Section ${id} · ${title}`
   }
 
@@ -166,7 +170,7 @@
       </p>
       <h2 class="group-title">Sections</h2>
       <ul class="group">
-        {#each main as s (s.id)}
+        {#each numbered as s (s.id)}
           <li>
             <a class="row nav" href="#/cba/{s.id}">
               <span class="num">{s.id}</span><span class="title">{s.title}</span>
@@ -175,6 +179,18 @@
           </li>
         {/each}
       </ul>
+      {#if timeline}
+        <h2 class="group-title">Implementation</h2>
+        <ul class="group">
+          <li>
+            <a class="row nav" href="#/cba/{timeline.id}">
+              <span class="num" aria-hidden="true"><Glyph name="clock" size={18} /></span>
+              <span class="title">{timeline.title}</span>
+              <Glyph name="chevronRight" size={16} />
+            </a>
+          </li>
+        </ul>
+      {/if}
       <details
         class="letters"
         open={lettersOpen}
@@ -232,7 +248,7 @@
             ]}
           >
             {#if b.label}<span class="label">{b.label}.</span>{/if}
-            {b.text}
+            <RefText text={b.text} />
           </p>
         {:else if b.kind === 'table'}
           <div
@@ -252,7 +268,7 @@
                         class={{ long: cell.length > 24 }}
                         data-label={b.header?.[j] ?? ''}
                       >
-                        {cell}
+                        <span><RefText text={cell} /></span>
                       </td>{/each}
                   </tr>
                 {/each}

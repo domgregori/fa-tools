@@ -372,7 +372,11 @@ export function parseSection(markdown: string): CbaSection {
   }
 }
 
+/** The id of the Implementation Timeline, shown between the sections and the Letters. */
+export const TIMELINE_ID = 'IT'
+
 export function sectionOrder(id: string): number {
+  if (id === TIMELINE_ID) return 99
   const letter = /^L([0-9]+)$/.exec(id)
   if (letter) return 100 + Number(letter[1])
   const number = Number(id)

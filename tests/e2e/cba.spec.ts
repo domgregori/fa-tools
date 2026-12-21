@@ -71,4 +71,15 @@ test.describe('contract reader', () => {
     await expect(cell).toHaveText('16:00')
     await expect(cell).toBeVisible()
   })
+
+  test('the Implementation Timeline sits before the Letters and links into the contract', async ({
+    page,
+  }) => {
+    await page.goto('./#/cba')
+    await page.getByRole('link', { name: /Implementation Timeline/ }).click()
+    await expect(page.getByRole('heading', { name: 'Implementation Timeline' })).toBeVisible()
+    await expect(page.getByText('F.', { exact: true })).toBeVisible()
+    await page.getByRole('link', { name: 'CBA 3.D', exact: true }).click()
+    await expect(page).toHaveURL(/#\/cba\/3\.D$/)
+  })
 })

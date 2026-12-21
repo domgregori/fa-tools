@@ -47,8 +47,11 @@ Total available Reserve days X 3:56 (31-day month) or 4:10 (30-day month).
 ```text
          Reserve: 75 ÷ 30-day month = 2.50               75 ÷ 31-day month = 2.42
          Lineholder: 71 ÷ 30-day month = 2.37            71 ÷ 31-day month = 2.29
+```
+
 C. PURSER, LEAD, AND GALLEY POSITION PREMIUM PAY
 
+```text
                                DOMESTIC                        INTERNATIONAL
                        Lead      Purser       Galley       NIPD       IPD   Galley
    Aircraft Type                                           Lead     Purser/
