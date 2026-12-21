@@ -36,6 +36,8 @@ test.describe('contract reader', () => {
     const target = page.locator('[id="p-11.D.1.a"]')
     await expect(target).toBeInViewport()
     await expect(target).toHaveClass(/hit/)
+    // The linked paragraph pulses once it is in view.
+    await expect(target).toHaveClass(/flash/)
     await expect(page.locator('.pos .pos-addr')).toHaveText('CBA 11.D.1.a')
     await expect(page.locator('.pos .pos-name')).toHaveText('Hours of Service')
 

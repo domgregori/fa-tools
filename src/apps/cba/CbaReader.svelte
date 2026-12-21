@@ -2,6 +2,7 @@
   import { tick } from 'svelte'
   import Glyph from '../../shell/Glyph.svelte'
   import { EDITION, sections } from './data'
+  import { flash } from '../../lib/flash'
   import { resolveRef, searchSections, textAt, TIMELINE_ID } from './format'
   import RefText from '../../shell/RefText.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
@@ -131,6 +132,8 @@
       const el = document.getElementById(`p-${id}`)
       if (el) el.scrollIntoView({ block: 'start' })
       else window.scrollTo(0, 0)
+      // The linked paragraphs pulse once they are in view.
+      document.querySelectorAll('.hit').forEach((hit) => flash(hit))
     })
   })
 </script>

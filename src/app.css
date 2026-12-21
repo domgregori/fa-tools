@@ -82,6 +82,37 @@
   --text-scale: 1.35;
 }
 
+/* The place an in-app link opened pulses twice in the tint (src/lib/flash.ts). A ring, so the
+   element keeps its own background. */
+.flash {
+  animation: flash 1.6s var(--ease-out);
+}
+
+@keyframes flash {
+  0%,
+  45% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint) 45%, transparent);
+  }
+
+  25%,
+  100% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint) 0%, transparent);
+  }
+}
+
+/* Less motion: one soft fade, no pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: flash-once 1.2s linear;
+  }
+}
+
+@keyframes flash-once {
+  from {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint) 35%, transparent);
+  }
+}
+
 /* Dark: from the device setting, unless Settings picks Light; or picked in Settings. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
