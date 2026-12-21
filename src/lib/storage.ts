@@ -74,6 +74,17 @@ export const FAVORITES_KEY = 'favorites'
 export const LAST_ANSWER_KEY = 'last-answer'
 export const DEFAULT_FAVORITES: string[] = []
 
+export type TextSize = 'default' | 'large' | 'larger' | 'largest'
+export const TEXT_SIZES: TextSize[] = ['default', 'large', 'larger', 'largest']
+export const TEXT_SIZE_KEY = 'text-size'
+
+/** Apply the Settings text size (see the data-text-size rules in app.css). */
+export function applyTextSize(value: TextSize): void {
+  if (value === 'default' || !TEXT_SIZES.includes(value))
+    delete document.documentElement.dataset.textSize
+  else document.documentElement.dataset.textSize = value
+}
+
 export type Appearance = 'system' | 'light' | 'dark'
 export const APPEARANCE_KEY = 'appearance'
 

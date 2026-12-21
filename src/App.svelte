@@ -6,6 +6,9 @@
     DEFAULT_FAVORITES,
     FAVORITES_KEY,
     applyAppearance,
+    applyTextSize,
+    TEXT_SIZE_KEY,
+    type TextSize,
     hideAnswer,
     readAnswers,
     visibleAnswers,
@@ -57,6 +60,9 @@
   let favorites = $state(readJSON<string[]>(FAVORITES_KEY, DEFAULT_FAVORITES))
   let answers = $state(readAnswers())
   let appearance = $state(readJSON<Appearance>(APPEARANCE_KEY, 'system'))
+  // Set before the first paint, so the page does not jump from one text size to another.
+  let textSize = $state(readJSON<TextSize>(TEXT_SIZE_KEY, 'default'))
+  applyTextSize(readJSON<TextSize>(TEXT_SIZE_KEY, 'default'))
   /** A new version waits; the user decides when to reload. */
   let updateReady = $state(isUpdatePending())
 
@@ -97,6 +103,12 @@
   function toggleFavorite(id: string) {
     favorites = favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id]
     writeJSON(FAVORITES_KEY, favorites)
+  }
+
+  function setTextSize(value: TextSize) {
+    textSize = value
+    writeJSON(TEXT_SIZE_KEY, value)
+    applyTextSize(value)
   }
 
   function setAppearance(value: Appearance) {
@@ -174,7 +186,7 @@
   {#if importCode !== null}
     <ImportPage code={importCode} />
   {:else if section === 'settings'}
-    <SettingsPage {appearance} onAppearance={setAppearance} />
+    <SettingsPage {appearance} onAppearance={setAppearance} {textSize} onTextSize={setTextSize} />
   {:else if section === 'about'}
     <AboutPage />
   {:else}

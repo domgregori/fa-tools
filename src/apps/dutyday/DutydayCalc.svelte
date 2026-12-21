@@ -774,14 +774,18 @@
     color: var(--ink-2);
   }
 
+  /* With large text the zone chip goes under the time when the row has no room. */
   .answer-time {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: baseline;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-2);
   }
 
+  /* No wider than the screen at the largest text size. */
   .clock {
-    font-size: var(--fs-hero);
+    font-size: min(var(--fs-hero), 25vw);
     font-weight: 300;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -800,6 +804,7 @@
   }
 
   .zone {
+    white-space: nowrap;
     padding: 3px 10px;
     border-radius: 999px;
     background: var(--field);

@@ -34,9 +34,9 @@
   /* The early-iOS hint: top light, thin highlight, real drop shadow. */
   .tile {
     position: relative;
-    width: 62px;
-    height: 62px;
-    border-radius: var(--radius-icon);
+    width: calc(62px * var(--text-scale));
+    height: calc(62px * var(--text-scale));
+    border-radius: calc(var(--radius-icon) * var(--text-scale));
     display: grid;
     place-items: center;
     color: #fff;
@@ -60,7 +60,10 @@
     pointer-events: none;
   }
 
+  /* The glyph grows with Settings → Text size, like the tile. */
   .tile :global(svg) {
+    width: calc(32px * var(--text-scale));
+    height: calc(32px * var(--text-scale));
     position: relative;
     z-index: 1;
     filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.18));
@@ -71,8 +74,8 @@
     top: -5px;
     right: -5px;
     z-index: 2;
-    width: 20px;
-    height: 20px;
+    width: calc(20px * var(--text-scale));
+    height: calc(20px * var(--text-scale));
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -83,13 +86,18 @@
       0 1px 2px rgb(0 0 0 / 0.25);
   }
 
+  .fav :global(svg) {
+    width: calc(11px * var(--text-scale));
+    height: calc(11px * var(--text-scale));
+  }
+
   .app:active .tile {
     transform: scale(0.93);
     filter: brightness(0.92);
   }
 
   .label {
-    max-width: 84px;
+    max-width: calc(84px * var(--text-scale));
     font-size: var(--fs-caption);
     font-weight: 500;
     line-height: 1.2;

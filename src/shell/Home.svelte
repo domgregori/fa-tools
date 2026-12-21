@@ -169,7 +169,7 @@
     margin: 0;
     padding: var(--space-5) 0 var(--space-3);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(calc(78px * var(--text-scale)), 1fr));
     gap: var(--space-5) var(--space-3);
     justify-items: center;
   }

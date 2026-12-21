@@ -314,3 +314,39 @@ test('About shows the version from the VERSION file', async ({ page }) => {
   const row = page.getByRole('listitem').filter({ hasText: 'Version' })
   await expect(row).toContainText(version)
 })
+
+test('Text size makes text and app icons larger, and is kept', async ({ page }) => {
+  const tile = page.locator('.tile').first()
+  const before = (await tile.boundingBox())!.width
+  const rootSize = () =>
+    page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
+  const base = await rootSize()
+
+  await page.goto('./#/settings')
+  const group = page.getByRole('radiogroup', { name: 'Text size' })
+  await expect(group.getByRole('radio', { name: 'Default' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await group.getByRole('radio', { name: 'Largest' }).click()
+  await expect(group.getByRole('radio', { name: 'Largest' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'largest')
+  expect(await rootSize()).toBeCloseTo(base * 1.35, 0)
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'largest')
+  await page.goto('./')
+  expect((await tile.boundingBox())!.width).toBeCloseTo(before * 1.35, 0)
+  // The tab bar keeps its size.
+  await expect(page.locator('.tab').first()).toHaveCSS('font-size', '10px')
+
+  await page.goto('./#/settings')
+  await page
+    .getByRole('radiogroup', { name: 'Text size' })
+    .getByRole('radio', { name: 'Default' })
+    .click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-text-size')
+})

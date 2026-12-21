@@ -21,6 +21,7 @@ const sources = import.meta.glob(['/src/**/*.{ts,svelte}', '!/src/**/*.test.ts']
 const sample = {
   favorites: ['dutyday', 'cba'],
   appearance: 'dark',
+  'text-size': 'larger',
   'cba-pins': [
     { addr: '11.D.1.a', title: 'Hours of Service', text: 'Flight time pay…', at: '2026-12-21' },
   ],
@@ -51,6 +52,7 @@ describe('settings link', () => {
         'dutyday-input': { nested: { a: 1 } },
       }),
     ).toEqual({
+      'text-size': sample['text-size'],
       'cba-pins': sample['cba-pins'],
       'card-order': sample['card-order'],
       'breaks-input': sample['breaks-input'],
@@ -88,6 +90,7 @@ describe('settings link', () => {
       'The order of the cards on Apps',
       '1 pinned contact',
       'Appearance: Dark',
+      'Text size: Larger',
       'Contacts base: MIA',
       'Your values in Dutyday Calc and Breaks Calc',
     ])

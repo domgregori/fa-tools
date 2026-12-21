@@ -40,6 +40,7 @@ const isPin = (v: unknown) =>
 export const SETTINGS: Record<string, Check> = {
   favorites: isStringList,
   appearance: (v) => v === 'system' || v === 'light' || v === 'dark',
+  'text-size': (v) => v === 'default' || v === 'large' || v === 'larger' || v === 'largest',
   'cba-pins': (v) => Array.isArray(v) && v.length <= 200 && v.every(isPin),
   'card-order': isStringList,
   'contacts-base': (v) => isString(v) && /^[A-Z]{0,4}$/.test(v),
@@ -158,6 +159,8 @@ export function describeSettings(data: Settings): string[] {
     const name = { system: 'Match phone', light: 'Light', dark: 'Dark' }[appearance]
     lines.push(`Appearance: ${name}`)
   }
+  const size = data['text-size'] as string | undefined
+  if (size) lines.push(`Text size: ${size[0].toUpperCase()}${size.slice(1)}`)
   const base = data['contacts-base'] as string | undefined
   if (base !== undefined) lines.push(`Contacts base: ${base || 'All bases'}`)
   const tools = [

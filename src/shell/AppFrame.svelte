@@ -84,7 +84,8 @@
     min-height: 44px;
     padding-right: var(--space-2);
     color: var(--tint);
-    font-size: var(--fs-body);
+    /* px: the bar keeps its height with Settings → Text size (tools place sticky parts under it). */
+    font-size: 17px;
     text-decoration: none;
   }
 
@@ -93,7 +94,7 @@
   }
 
   h1 {
-    font-size: var(--fs-body);
+    font-size: 17px;
     font-weight: 600;
     text-align: center;
   }

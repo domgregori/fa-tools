@@ -51,7 +51,7 @@
     gap: 2px;
     border-radius: 10px;
     color: var(--ink-2);
-    font-size: 0.625rem;
+    font-size: 10px; /* px: the tab bar keeps its height with Settings → Text size */
     font-weight: 600;
     text-decoration: none;
     transition: color var(--dur-state) var(--ease-out);

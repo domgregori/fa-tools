@@ -73,14 +73,19 @@
   }
 
   .mini {
-    width: 22px;
-    height: 22px;
+    width: calc(22px * var(--text-scale));
+    height: calc(22px * var(--text-scale));
     border-radius: 6px;
     display: grid;
     place-items: center;
     color: #fff;
     background: linear-gradient(180deg, var(--c1), var(--c2));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+  }
+
+  .mini :global(svg) {
+    width: calc(14px * var(--text-scale));
+    height: calc(14px * var(--text-scale));
   }
 
   .body {
@@ -143,6 +148,12 @@
     display: grid;
     grid-template-columns: repeat(var(--count), minmax(0, 1fr));
     gap: var(--space-2);
+  }
+
+  /* With large text, four small cards make two rows of two, so their words do not break. */
+  :global(:root[data-text-size='larger']) .items.many,
+  :global(:root[data-text-size='largest']) .items.many {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .item {

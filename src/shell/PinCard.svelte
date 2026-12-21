@@ -60,14 +60,19 @@
   }
 
   .mini {
-    width: 22px;
-    height: 22px;
+    width: calc(22px * var(--text-scale));
+    height: calc(22px * var(--text-scale));
     border-radius: 6px;
     display: grid;
     place-items: center;
     color: #fff;
     background: linear-gradient(180deg, var(--c1), var(--c2));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+  }
+
+  .mini :global(svg) {
+    width: calc(14px * var(--text-scale));
+    height: calc(14px * var(--text-scale));
   }
 
   .place {

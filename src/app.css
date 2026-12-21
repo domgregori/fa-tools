@@ -58,8 +58,28 @@
   --dur-state: 200ms;
 
   --tabbar-h: 61px; /* 49px tabs + 12px padding, plus the safe area */
+
+  /* Settings → Text size. The root font size scales every rem (all text); --text-scale scales
+     the app icons with it. The title bar and tab bar keep their size, as on iOS. */
+  --text-scale: 1;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* The steps follow iOS Dynamic Type: 17pt body text becomes 19, 21 and 23. */
+:root[data-text-size='large'] {
+  font-size: 112%;
+  --text-scale: 1.12;
+}
+
+:root[data-text-size='larger'] {
+  font-size: 124%;
+  --text-scale: 1.24;
+}
+
+:root[data-text-size='largest'] {
+  font-size: 135%;
+  --text-scale: 1.35;
 }
 
 /* Dark: from the device setting, unless Settings picks Light; or picked in Settings. */

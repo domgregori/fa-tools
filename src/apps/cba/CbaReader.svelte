@@ -333,8 +333,10 @@
 {/if}
 
 <style>
+  /* One column, never wider than the screen, also at the largest text size. */
   .list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
 
