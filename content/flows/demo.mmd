@@ -1,0 +1,19 @@
+---
+title: Demo – Ready to board?
+---
+%% A test chart for the Flow Chart tool. Mermaid flowchart syntax.
+%% A {question} gives one card with a choice for each arrow; a label on the arrow is the choice.
+flowchart TD
+  A{Is the cabin ready for boarding?} -->|Yes| B{Are all crew members on board?}
+  A -->|No| C{What is missing?}
+  C -->|Catering| D[Call the catering team, then check the cabin again.]
+  C -->|Cleaning| E[Call the cleaners, then check the cabin again.]
+  C -->|Something else| F[Tell the captain.]
+  D --> A
+  E --> A
+  F --> G((Wait for the captain))
+  B -->|Yes| H([Tell the gate agent to start boarding.])
+  B -->|No| I{Is the missing crew member on the way?}
+  I -->|Yes| J[Wait, and tell the gate agent about the delay.]
+  I -->|No| K([Call Crew Scheduling and tell the captain.])
+  J --> B

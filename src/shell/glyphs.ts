@@ -8,6 +8,10 @@ export const glyphs = {
     'M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.2 9.5 7-.4 1.1-1.2 2.5-2.4 3.8M6.4 6.4C4.5 7.7 3.1 9.7 2.5 12c1 2.8 4.5 7 9.5 7 1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2',
   // A clock face: when an answer was made.
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  // A small flow chart: one box that branches to two.
+  flow: 'M9 3h6v4H9zM4 17h6v4H4zM14 17h6v4h-6zM12 7v5M7 17v-2.5A1.5 1.5 0 0 1 8.5 13h7a1.5 1.5 0 0 1 1.5 1.5V17',
+  // A flag: the end of a flow chart.
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   // A bed: crew rest breaks.
   bed: 'M2 5v15M2 15h20v5M22 15v-3.5A3.5 3.5 0 0 0 18.5 8H11v7M6.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   // A globe: time zones.

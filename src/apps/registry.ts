@@ -66,6 +66,14 @@ export const apps: ToolApp[] = [
     glyph: 'book',
     color: 'indigo',
   },
+  {
+    id: 'flow',
+    name: 'Flow Chart',
+    description: 'Test tool: answer one question at a time in a decision flow chart.',
+    tags: ['flow', 'flow chart', 'flowchart', 'decision', 'steps', 'test'],
+    glyph: 'flow',
+    color: 'purple',
+  },
 ]
 
 export function findApp(id: string): ToolApp | undefined {
