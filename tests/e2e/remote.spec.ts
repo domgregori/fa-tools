@@ -5,6 +5,14 @@ import { expect, test, type Page } from './fixtures'
 
 const CONTACTS = 'https://content.test/content/contacts/contacts.csv'
 const CHART = 'https://content.test/content/flows/pay-protection.mmd'
+const NEWS = 'https://content.test/content/whats-new.md'
+
+/** What's New with a notice at the top, as when it is pushed to main. */
+const withNotice = (title: string) =>
+  readFileSync('content/whats-new.md', 'utf8').replace(
+    /\n## /,
+    `\n## ${title}\n\nThe app may not load new content then. Tools work offline.\n\n## `,
+  )
 
 /** The sample contacts and one more, encoded like the real file. */
 function contactsWith(name: string, phone = '+15550100999'): string {
@@ -61,5 +69,54 @@ test.describe('Content from GitHub', () => {
     await page.goto('./#/pay')
     await page.waitForTimeout(500)
     await expect(page.locator('#now-text')).toHaveText('What happened to your trip?')
+  })
+
+  test("a notice pushed to What's New shows once, at launch", async ({ page }) => {
+    await answer(page, NEWS, withNotice('App maintenance Monday 7–10am'))
+    await page.goto('./')
+    const dialog = page.getByRole('dialog', { name: "What's New" })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('App maintenance Monday 7–10am')
+    await dialog.getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    // Not again: a later check finds no new entry. (A reload would not show this: the test
+    // fixture marks What's New as seen on each load.)
+    await page.clock.install()
+    await page.clock.fastForward('11:00')
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await page.waitForTimeout(500)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    // The notice is taken out: the older entry under it does not show again.
+    await page.unroute(NEWS)
+    await answer(page, NEWS, readFileSync('content/whats-new.md', 'utf8'))
+    await page.clock.fastForward('11:00')
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await page.waitForTimeout(500)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test('a notice shows when the app comes back to the front', async ({ page }) => {
+    await page.goto('./')
+    await page.waitForTimeout(300)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await page.unroute(NEWS).catch(() => {})
+    await answer(page, NEWS, withNotice('Maintenance tonight'))
+    // The next check is 10 minutes after the last one.
+    await page.clock.install()
+    await page.clock.fastForward('11:00')
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(page.getByRole('dialog', { name: "What's New" })).toContainText(
+      'Maintenance tonight',
+    )
+  })
+
+  test("a notice that is not a What's New file is ignored", async ({ page }) => {
+    await answer(page, NEWS, 'no entries here')
+    await page.goto('./')
+    await page.waitForTimeout(500)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 })

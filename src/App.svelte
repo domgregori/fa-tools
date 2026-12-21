@@ -36,7 +36,7 @@
   import UpdateBanner from './shell/UpdateBanner.svelte'
   import WelcomePopup from './shell/WelcomePopup.svelte'
   import WhatsNewPopup from './shell/WhatsNewPopup.svelte'
-  import { launchPopup, markSeen, newsEntries } from './lib/onboarding'
+  import { currentNews, fetchNews, launchPopup, markSeen, newsToShow } from './lib/onboarding'
   import { codeFromRoute } from './lib/transfer'
   import ImportPage from './shell/ImportPage.svelte'
 
@@ -120,9 +120,29 @@
   // At most one popup at launch: Welcome on first launch, else a new What's New entry.
   // It counts as seen once it shows, so it never shows twice, however the app is closed.
   // Not over a settings link: the import screen comes first, and the popup shows next time.
-  const firstPopup = codeFromRoute(currentRoute()) === null ? launchPopup() : null
-  if (firstPopup) markSeen(newsEntries)
+  const news = currentNews()
+  const firstPopup = codeFromRoute(currentRoute()) === null ? launchPopup(news) : null
+  if (firstPopup) markSeen(news)
   let popup = $state(firstPopup)
+
+  // A notice pushed to What's New on GitHub: checked at launch and when the app comes back to
+  // the front (an installed app can stay open for days), at most once in 10 minutes.
+  const NEWS_CHECK_MS = 10 * 60_000
+  let lastNewsCheck = -Infinity
+  async function checkNews() {
+    if (Date.now() - lastNewsCheck < NEWS_CHECK_MS) return
+    lastNewsCheck = Date.now()
+    const entries = await fetchNews()
+    if (!entries) return
+    // First launch: the newest entry counts as seen with the Welcome.
+    if (popup?.kind === 'welcome') return markSeen(entries)
+    // Not over another popup or the import screen: it shows at the next check or launch.
+    if (popup || codeFromRoute(route) !== null) return
+    const entry = newsToShow(entries)
+    if (!entry) return
+    popup = { kind: 'news', entry }
+    markSeen(entries)
+  }
 
   function closePopup() {
     popup = null
@@ -130,6 +150,11 @@
 
   onMount(() => {
     applyAppearance(appearance)
+    void checkNews()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void checkNews()
+    }
+    document.addEventListener('visibilitychange', onVisible)
     const onHash = () => {
       const from = route.split('/')[0]
       route = currentRoute()
@@ -143,6 +168,7 @@
     window.addEventListener('pwa:need-refresh', onNeedRefresh)
     return () => {
       window.removeEventListener('hashchange', onHash)
+      document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('pwa:need-refresh', onNeedRefresh)
       install.destroy()
     }

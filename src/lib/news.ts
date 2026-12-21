@@ -163,10 +163,17 @@ export function parseNews(markdown: string): NewsEntry[] {
   return entries
 }
 
-/** The entry to show, or null: the top entry when its key is not seenKey. */
-export function entryToShow(entries: NewsEntry[], seenKey: string | null): NewsEntry | null {
+/**
+ * The entry to show, or null: the top entry when it was not seen. seenKeys are all entries seen
+ * before, so when a notice is taken out, the entry under it does not show again.
+ */
+export function entryToShow(
+  entries: NewsEntry[],
+  seenKey: string | null,
+  seenKeys: string[] = [],
+): NewsEntry | null {
   if (entries.length === 0) return null
   const top = entries[0]
-  if (seenKey === top.key) return null
+  if (seenKey === top.key || seenKeys.includes(top.key)) return null
   return top
 }

@@ -56,6 +56,7 @@ export const NOT_MOVED: Record<string, string> = {
   'last-answer': 'old results (the key from before answers)',
   'welcome-seen': 'the new phone shows the Welcome once',
   'news-seen': "the new phone shows What's New once",
+  'news-seen-all': "the What's New entries seen on this phone",
   'install-dismissed': 'the install help shows again on the new phone',
   'content-cache': 'the new phone downloads the newest contacts and charts again',
   'cba-letters-open': 'a small display state of the contract list',

@@ -251,6 +251,11 @@ describe('entryToShow', () => {
     expect(entryToShow([], top.key)).toBeNull()
   })
 
+  it('does not show an entry seen before, when a notice above it is taken out', () => {
+    expect(entryToShow(entries, 'removed-notice', [top.key, entries[1].key])).toBeNull()
+    expect(entryToShow(entries, 'removed-notice', [entries[1].key])).toBe(top)
+  })
+
   it('returns null when the seen key equals the top key', () => {
     expect(entryToShow(entries, top.key)).toBeNull()
   })
