@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Appearance } from '../lib/storage'
+  import MoveSettings from './MoveSettings.svelte'
   import SectionPage from './SectionPage.svelte'
 
   let {
@@ -36,6 +37,8 @@
     Dark is easier on the eyes in a dark cabin or crew rest. Match phone follows your phone’s
     setting.
   </p>
+
+  <MoveSettings />
 
   <p class="group-note more">Tools add their own settings here when they need them.</p>
 </SectionPage>

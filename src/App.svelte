@@ -34,6 +34,8 @@
   import WelcomePopup from './shell/WelcomePopup.svelte'
   import WhatsNewPopup from './shell/WhatsNewPopup.svelte'
   import { launchPopup, markSeen, newsEntries } from './lib/onboarding'
+  import { codeFromRoute } from './lib/transfer'
+  import ImportPage from './shell/ImportPage.svelte'
 
   /** Each tool's screen, loaded when it opens (all files are still in the offline cache). */
   /** A tool's screen. param is the rest of the route ('#/cba/11.F.1' → '11.F.1'). */
@@ -86,8 +88,10 @@
   /** The tool a link came from (for example Dutyday → Contract), so Back returns there. */
   let origin = $state<string | null>(null)
   const originApp = $derived(origin ? findApp(origin) : undefined)
+  /** '#/import/<code>': a settings link (see lib/transfer.ts). It shows under Settings. */
+  const importCode = $derived(codeFromRoute(route))
   const section: Section = $derived(
-    route === 'settings' ? 'settings' : route === 'about' ? 'about' : 'apps',
+    route === 'settings' || importCode !== null ? 'settings' : route === 'about' ? 'about' : 'apps',
   )
 
   function toggleFavorite(id: string) {
@@ -103,7 +107,8 @@
 
   // At most one popup at launch: Welcome on first launch, else a new What's New entry.
   // It counts as seen once it shows, so it never shows twice, however the app is closed.
-  const firstPopup = launchPopup()
+  // Not over a settings link: the import screen comes first, and the popup shows next time.
+  const firstPopup = codeFromRoute(currentRoute()) === null ? launchPopup() : null
   if (firstPopup) markSeen(newsEntries)
   let popup = $state(firstPopup)
 
@@ -133,7 +138,11 @@
 
   $effect(() => {
     const names = { apps: 'FA Tools', settings: 'Settings · FA Tools', about: 'About · FA Tools' }
-    document.title = openApp ? `${openApp.name} · FA Tools` : names[section]
+    document.title = openApp
+      ? `${openApp.name} · FA Tools`
+      : importCode !== null
+        ? 'Import settings · FA Tools'
+        : names[section]
   })
 </script>
 
@@ -162,7 +171,9 @@
     {/await}
   </AppFrame>
 {:else}
-  {#if section === 'settings'}
+  {#if importCode !== null}
+    <ImportPage code={importCode} />
+  {:else if section === 'settings'}
     <SettingsPage {appearance} onAppearance={setAppearance} />
   {:else if section === 'about'}
     <AboutPage />

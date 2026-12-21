@@ -1,0 +1,166 @@
+/**
+ * Move settings to a new phone with a link: #/import/<code>.
+ *
+ * The code is the settings as JSON, compressed (deflate) and written as base64url, with a
+ * version in front: "1.<data>". It is after "#", so the browser does not send it to the server.
+ * Only the keys in SETTINGS go in, and each value is checked when it comes back, so a broken or
+ * changed link cannot put bad data into the app. Old answer cards and the "already seen" flags
+ * stay on the old phone.
+ *
+ * RULE: each storage key goes in SETTINGS (moved, with a check of its value) or in NOT_MOVED
+ * (with the reason). When a tool saves something new, add its key here. A test reads the source
+ * for every `…_KEY = '…'` and fails when a key is in neither list.
+ */
+import { readJSON, writeJSON } from './storage'
+
+type Check = (value: unknown) => boolean
+
+const isString = (v: unknown): v is string => typeof v === 'string'
+const isStringList = (v: unknown) => Array.isArray(v) && v.length <= 200 && v.every(isString)
+const isPlain = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+/** A tool's saved values: a flat object of short strings, numbers, true/false and nulls. */
+const isToolValues: Check = (v) =>
+  isPlain(v) &&
+  Object.values(v).every(
+    (x) =>
+      x === null ||
+      typeof x === 'boolean' ||
+      (typeof x === 'number' && Number.isFinite(x)) ||
+      (isString(x) && x.length <= 200),
+  )
+const isPin = (v: unknown) =>
+  isPlain(v) &&
+  isString(v.addr) &&
+  isString(v.title) &&
+  isString(v.text) &&
+  (v.at === undefined || isString(v.at))
+
+/** The storage keys that go into a settings link, with the check for each value. */
+export const SETTINGS: Record<string, Check> = {
+  favorites: isStringList,
+  appearance: (v) => v === 'system' || v === 'light' || v === 'dark',
+  'cba-pins': (v) => Array.isArray(v) && v.length <= 200 && v.every(isPin),
+  'card-order': isStringList,
+  'contacts-base': (v) => isString(v) && /^[A-Z]{0,4}$/.test(v),
+  'dutyday-input': isToolValues,
+  'breaks-input': isToolValues,
+}
+
+/** Storage keys that stay on the old phone, and why. */
+export const NOT_MOVED: Record<string, string> = {
+  answers: 'old results from the tools',
+  'last-answer': 'old results (the key from before answers)',
+  'welcome-seen': 'the new phone shows the Welcome once',
+  'news-seen': "the new phone shows What's New once",
+  'install-dismissed': 'the install help shows again on the new phone',
+  'cba-letters-open': 'a small display state of the contract list',
+}
+
+export type Settings = Record<string, unknown>
+
+const VERSION = '1'
+const IMPORT_ROUTE = 'import/'
+
+/** Keeps only the known keys with good values. */
+export function cleanSettings(data: unknown): Settings {
+  const out: Settings = {}
+  if (!isPlain(data)) return out
+  for (const [key, check] of Object.entries(SETTINGS)) {
+    if (key in data && check(data[key])) out[key] = data[key]
+  }
+  return out
+}
+
+/** The settings this phone has now. */
+export function readSettings(): Settings {
+  const data: Settings = {}
+  for (const key of Object.keys(SETTINGS)) {
+    const value = readJSON<unknown>(key, undefined)
+    if (value !== undefined) data[key] = value
+  }
+  return cleanSettings(data)
+}
+
+/** Writes imported settings. Keys that are not in the import keep their values. */
+export function writeSettings(data: Settings): void {
+  for (const [key, value] of Object.entries(cleanSettings(data))) writeJSON(key, value)
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  let bin = ''
+  for (const b of bytes) bin += String.fromCharCode(b)
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function fromBase64Url(text: string): Uint8Array {
+  const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0))
+}
+
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
+  const out = new Blob([bytes as BlobPart]).stream().pipeThrough(stream)
+  return new Uint8Array(await new Response(out).arrayBuffer())
+}
+
+/** Settings → "1.<compressed base64url>". */
+export async function encodeSettings(data: Settings): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(cleanSettings(data)))
+  return `${VERSION}.${toBase64Url(await pipe(json, new CompressionStream('deflate-raw')))}`
+}
+
+/** "1.<…>" → settings, or null when the code is broken or from an unknown version. */
+export async function decodeSettings(code: string): Promise<Settings | null> {
+  const [version, body] = code.split('.', 2)
+  if (version !== VERSION || !body || !/^[A-Za-z0-9_-]+$/.test(body)) return null
+  try {
+    const bytes = await pipe(fromBase64Url(body), new DecompressionStream('deflate-raw'))
+    const data = cleanSettings(JSON.parse(new TextDecoder().decode(bytes)))
+    return Object.keys(data).length > 0 ? data : null
+  } catch {
+    return null
+  }
+}
+
+/** The link that imports a code, for example https://…/fa-tools/#/import/1.abc. */
+export function importLink(appUrl: string, code: string): string {
+  return `${appUrl}#/${IMPORT_ROUTE}${code}`
+}
+
+/** The code in a route ('import/1.abc'), or null. */
+export function codeFromRoute(route: string): string | null {
+  return route.startsWith(IMPORT_ROUTE) ? route.slice(IMPORT_ROUTE.length) : null
+}
+
+/** The code in pasted text: a whole settings link, or the code alone. Null when there is none. */
+export function codeFromText(text: string): string | null {
+  const t = text.trim()
+  const inLink = /#\/import\/(\d+\.[A-Za-z0-9_-]+)/.exec(t)
+  if (inLink) return inLink[1]
+  return /^\d+\.[A-Za-z0-9_-]+$/.test(t) ? t : null
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+/** What an import changes, one line for each item, for the confirm screen. */
+export function describeSettings(data: Settings): string[] {
+  const lines: string[] = []
+  const favorites = data.favorites as string[] | undefined
+  if (favorites) lines.push(plural(favorites.length, 'favorite tool', 'favorite tools'))
+  const pins = data['cba-pins'] as unknown[] | undefined
+  if (pins) lines.push(plural(pins.length, 'pinned contract place', 'pinned contract places'))
+  if (data['card-order']) lines.push('The order of the cards on Apps')
+  const appearance = data.appearance as string | undefined
+  if (appearance) {
+    const name = { system: 'Match phone', light: 'Light', dark: 'Dark' }[appearance]
+    lines.push(`Appearance: ${name}`)
+  }
+  const base = data['contacts-base'] as string | undefined
+  if (base !== undefined) lines.push(`Contacts base: ${base || 'All bases'}`)
+  const tools = [
+    data['dutyday-input'] && 'Dutyday Calc',
+    data['breaks-input'] && 'Breaks Calc',
+  ].filter(Boolean)
+  if (tools.length) lines.push(`Your values in ${tools.join(' and ')}`)
+  return lines
+}

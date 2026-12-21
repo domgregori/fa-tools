@@ -29,12 +29,9 @@ export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed'
 export async function shareLink(
   nav: Pick<Navigator, 'share' | 'clipboard'> | Partial<Pick<Navigator, 'share' | 'clipboard'>>,
   url: string,
+  text = 'FA Tools: small tools for flight attendants. Open the link, then add it to your Home Screen.',
 ): Promise<ShareResult> {
-  const data = {
-    title: 'FA Tools',
-    text: 'FA Tools: small tools for flight attendants. Open the link, then add it to your Home Screen.',
-    url,
-  }
+  const data = { title: 'FA Tools', text, url }
   if (typeof nav.share === 'function') {
     try {
       await nav.share(data)
