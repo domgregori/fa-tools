@@ -2,9 +2,11 @@
   import { tick } from 'svelte'
   import { expoOut } from 'svelte/easing'
   import type { TransitionConfig } from 'svelte/transition'
-  import chartText from '../../../content/flows/demo.mmd?raw'
+  import chartText from '../../../content/flows/pay-protection.mmd?raw'
   import { isEnd, parseFlowchart, type Flowchart } from '../../lib/flowchart'
   import Glyph from '../../shell/Glyph.svelte'
+  import RefText from '../../shell/RefText.svelte'
+  import { KIND_LABEL, kindOf } from './kinds'
 
   /** One answered step: the node, the choice made there, and where it went. */
   interface Step {
@@ -25,6 +27,8 @@
   /** A step with one plain arrow out is a "do this, then Next" card, not a question. */
   const isStep = $derived(out.length === 1 && out[0].label === '')
   const done = $derived(chart ? isEnd(chart, current) : false)
+  const kind = $derived(done ? kindOf(node) : null)
+  const paragraphs = $derived((node?.detail ?? '').split('\n\n').filter(Boolean))
 
   const text = (id: string) => chart?.nodes.get(id)?.text ?? id
 
@@ -85,8 +89,11 @@
     </section>
   {:else}
     <header>
-      <h2>{chart.title || 'Flow chart'}</h2>
-      <p class="help">Tap an answer to go to the next step. Tap an earlier answer to change it.</p>
+      <h2>Is your pay protected?</h2>
+      <p class="help">
+        When you cannot legally fly a trip, or it is cancelled or changed, you may still be paid.
+        Answer each question to find out. Tap an earlier answer to change it.
+      </p>
     </header>
 
     <div class="track">
@@ -109,16 +116,31 @@
       {/if}
 
       {#key path.length}
-        <section class={['now', { end: done }]} aria-labelledby="now-text" bind:this={card} in:rise>
+        <section
+          class={['now', kind, { end: done }]}
+          aria-labelledby="now-text"
+          bind:this={card}
+          in:rise
+        >
           <span class="rail" aria-hidden="true">
             {#if path.length > 0}<span class="stub"></span>{/if}<span class="ring"></span>
           </span>
           <div class="card">
-            <p id="now-text" class={['now-text', { question: !isStep && !done }]}>
-              {#if done}<span class="end-mark" aria-hidden="true">
-                  <Glyph name="flag" size={22} />
-                </span>{/if}{node?.text}
-            </p>
+            {#if kind}
+              <p class="verdict">
+                <Glyph
+                  name={kind === 'paid' ? 'shield' : kind === 'keep' ? 'flag' : 'info'}
+                  size={18}
+                />
+                {KIND_LABEL[kind]}
+              </p>
+            {/if}
+            <p id="now-text" class={['now-text', { question: !isStep && !done }]}>{node?.text}</p>
+            {#if paragraphs.length}
+              <div class="detail">
+                {#each paragraphs as para, i (i)}<p><RefText text={para} /></p>{/each}
+              </div>
+            {/if}
 
             {#if isStep}
               <button type="button" class="primary" onclick={() => choose('Done', out[0].to)}>
@@ -293,9 +315,46 @@
     text-wrap: balance;
   }
 
+  /* Each result has its own colour: paid, partly paid, not paid, or no change. */
+  .now.paid {
+    --kind: #2fb862;
+  }
+  .now.part {
+    --kind: #e09400;
+  }
+  .now.nopay {
+    --kind: #f0483d;
+  }
+  .now.keep {
+    --kind: var(--ink-2);
+  }
+  .now.check {
+    --kind: var(--tint);
+  }
+
   .end .card {
-    border: 1.5px solid color-mix(in srgb, var(--tint) 55%, transparent);
-    background: color-mix(in srgb, var(--tint) 8%, var(--card));
+    border: 1.5px solid color-mix(in srgb, var(--kind, var(--tint)) 55%, transparent);
+    background: color-mix(in srgb, var(--kind, var(--tint)) 8%, var(--card));
+  }
+
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: calc(var(--space-2) * -1);
+    color: var(--kind);
+    font-size: var(--fs-footnote);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .detail {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--fs-subhead);
+    line-height: 1.4;
   }
 
   .end .now-text {
@@ -305,17 +364,13 @@
   }
 
   .end .ring {
-    background: var(--tint);
+    border-color: var(--kind, var(--tint));
+    background: var(--kind, var(--tint));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kind, var(--tint)) 18%, transparent);
   }
 
   .stub + .ring {
     margin-top: 0;
-  }
-
-  .end-mark {
-    float: left;
-    margin: 2px var(--space-2) 0 0;
-    color: var(--tint);
   }
 
   .group {

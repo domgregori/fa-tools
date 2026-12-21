@@ -1,0 +1,204 @@
+---
+title: Pay Protection
+---
+%% Illegal through no fault of your own (CBA 10.K), cancellations and reschedules (CBA 10.J, 10.L),
+%% with the APFA pages "Rescheduling & Pay Protections" (text and diagrams) and "Pay Information",
+%% and the company Quick Reference Guide. Mermaid flowchart syntax.
+%% "%% detail <id>: text" lines are the full answer in the app (Mermaid ignores them).
+%% "class <ids> <kind>" marks each result: paid, part, nopay, keep or check.
+flowchart TD
+  S{What happened to your trip?}
+  %% detail S: Pay protection means that you are still paid for a trip that you do not fly, or that changes, when it is not your fault. The codes in brackets are the removal codes on your HI1.
+  S -->|I cannot legally fly it| A
+  S -->|It was cancelled or changed| X{Are you a Lineholder or a Reserve?}
+  %% detail X: A Reserve on a trip from TTS, UBL or ETB counts as a Lineholder for these rules. CBA 10.J.1.d
+  S -->|The plane changed to a smaller one| EQ{When did the plane change?}
+  %% detail EQ: A smaller plane needs fewer Flight Attendants. This is an equipment substitution (code ES). CBA 10.J.9
+
+  EQ -->|Before the trip departed| EQ1([Smaller plane before departure: released and paid])
+  %% detail EQ1: Only the Flight Attendants that the smaller plane needs fly the trip. The most senior Flight Attendants are released, and they get pay and credit for the trip, with all premiums. CBA 10.J.9.a
+  EQ -->|During the trip| EQ2([Smaller plane during the trip: paid for the trip])
+  %% detail EQ2: The junior Flight Attendants fly the smaller plane, whatever their bid position. The most senior Flight Attendants ride in a jumpseat, or deadhead if there are not enough jumpseats. They get pay and credit for the trip, with all premiums. CBA 10.J.9.b
+  %% detail EQ2: Crew Scheduling can tell you to go back to the trip before it ends. They must tell you this when they tell you about the substitution.
+  %% detail EQ2: If you are not needed for the rest of the trip, you are released when the trip passes through your base, and you are paid for the trip. CBA 10.J.9.b
+
+  X -->|Lineholder, or Reserve on a trip I picked up| Y{Is it your last trip of the month?}
+  %% detail Y: Your last sequence (or last series of sequences) of the month has extra pay protection. It has the code LS on your HI1, and it shows in the HI1 header under LAST or LOCK. CBA 10.L
+  X -->|Reserve on an assigned trip| XR{What happened to your assigned trip?}
+  %% detail XR: You keep your monthly Reserve guarantee in all cases. These answers tell you if you also get pay protection for the trip. CBA 10.J.5 and CBA 10.J.6
+
+  XR -->|All the flights cancelled| XRa{Did Crew Scheduling give you another trip?}
+  %% detail XRa: All flights of your trip cancelled and no other crew flies them (code XI). Crew Scheduling can reschedule you to another trip to prevent a delay or cancellation. If they need only part of the crew, they offer it in seniority order, then assign it in inverse seniority order. CBA 10.J.3.c
+  XRa -->|Yes, I am rescheduled| XRa1([Rescheduled: pay protected])
+  %% detail XRa1: You are rescheduled (code RS) and pay protected.
+  XRa -->|No, I go back on my RAP| XRa2([Back on your RAP: not pay protected])
+  %% detail XRa2: You are not pay protected for the trip. If no RAP was assigned and there is no other trip for you, you are on duty for the rest of the RAP in which the trip was to report. CBA 12.M.1
+  XRa -->|No, I am released for the day| XRa3([Released for the day: not pay protected])
+  %% detail XRa3: You are not pay protected for the trip. If you signed in, you get call-out pay. CBA 12.M.2.c
+  XR -->|Part of it cancelled, or I misconnected| XRb{What does Crew Tracking do?}
+  XRb -->|Reroutes me to keep the rest of my trip| RRx([Rerouted: paid minus the cancelled flights])
+  %% detail RRx: Crew Tracking reroutes you to fly the rest of your trip (code RR), for example with a deadhead to catch up. You are pay protected, minus the flights that cancelled. CBA 10.J.1.e.ii
+  XRb -->|Reschedules me to other flying| XRb2([Rescheduled: paid including cancelled flights])
+  %% detail XRb2: You are rescheduled to keep the operation going (code RS, or ES for an equipment substitution). You are pay protected, including the flights that cancelled.
+  XRb -->|Takes me off the whole trip| XPx([Taken off the trip: paid including cancelled flights])
+  %% detail XPx: You are taken off the entire trip because Crew Tracking cannot reroute you or catch you up, and a substitute crew flies it (code XP or XR), or because you misconnected (code MC). You are pay protected, including the flights that cancelled.
+  XR -->|I did not fly it| XRc{Why did you not fly it?}
+  XRc -->|The original Lineholder flies it - code 15| XRc1([Original Lineholder flies it: not pay protected])
+  %% detail XRc1: You are removed with the code 15, and the Lineholder who held the trip flies it. You are not pay protected for the trip.
+  XRc -->|I was moved to another trip and another FA flies mine| XRc2([Home base reschedule: pay protected])
+  %% detail XRc2: You are rescheduled to another trip because of operational need, and another Flight Attendant flies your original trip (code RA). You are pay protected, including cancelled flights.
+  XRc -->|I became illegal while on duty| XRc3([Illegal on duty: pay protected])
+  %% detail XRc3: You became illegal for the trip while on duty (code ON). You are pay protected, including cancelled flights.
+  XR -->|A delay of more than 3 hours at origination| XRd{What happens?}
+  %% detail XRd: A delay of more than 3 hours at the start of the trip (origination only). CBA 10.J.3.d and CBA 10.J.8
+  XRd -->|I ask to come off the trip| Q3
+  XRd -->|I stay on the trip| XRd2([You stay on the trip: paid for what you fly])
+  %% detail XRd2: You are paid for the actual sequence up to the time of the split off. You are not protected for the trip rig and duty rig time (soft time) for the day of the split.
+  XRd -->|It now conflicts with my trip tomorrow| XRe{What kind of day is tomorrow?}
+  %% detail XRe: The delay makes you unable to fly tomorrow's trip, so you are removed from it. Your pay for tomorrow's trip depends on the kind of day.
+  XRe -->|A Reserve Day| XRe1([Tomorrow is a Reserve Day: not pay protected])
+  %% detail XRe1: You are removed from tomorrow's trip, with no pay protection for it.
+  XRe -->|A Golden Day, and the trips do not overlap| XRe2([Golden Day: pay protected for tomorrow])
+  %% detail XRe2: You are removed from tomorrow's trip because you will be illegal for it, and you are pay protected for it.
+  XRe -->|A Golden Day, and the trips overlap| XRe3([Golden Day overlap: paid for both trips])
+  %% detail XRe3: You are removed from tomorrow's trip. Your pay is the combined value of both trips as scheduled.
+  XRe -->|A Flex Day| XRe4([Tomorrow is a Flex Day: not pay protected])
+  %% detail XRe4: You are removed from tomorrow's trip, with no pay protection for it.
+
+  Y -->|Yes, it has the LS code| L{What cancelled?}
+  L -->|The whole trip| L1([Last trip cancelled: paid for all of it])
+  %% detail L1: When your last sequence (or last series) of the month cancels completely, you are pay protected for the entire sequence. CBA 10.L.1
+  %% detail L1: A last-sequence cancellation does not count as one of the 3 cancellations for the 3-or-more pay protection.
+  L -->|The first flight, so the trip cannot start| L3([First flight cancelled: paid for all of it])
+  %% detail L3: Call Crew Scheduling. They can ask you to split onto your trip later, but only onto your original sequence, not onto other flying. They must tell you before the end of the first scheduled duty period. CBA 10.L.3
+  %% detail L3: You are pay protected for the entire sequence, including the cancelled part. If they do not ask you to split on, you are released and paid for the whole trip. CBA 10.L.3.d
+  %% detail L3: If the first duty period had only one flight and you need a hotel, they give you one. CBA 10.L.3.a
+  L -->|Some flights after the trip started| L4([Some flights cancelled: paid for them])
+  %% detail L4: You fly the parts of the sequence that did not cancel. You are pay protected for the cancelled parts. CBA 10.L.4
+  %% detail L4: After origination (the departure of the first flight), you can be rescheduled on your last trip too. CBA 10.L.5
+
+  Y -->|No| Z{When did your trip change?}
+  Z -->|Before I sign in| P{What changed?}
+  Z -->|After I sign in, before the first flight| Q{What happens next?}
+  %% detail Q: This is "Show No Go": you signed in, but the trip did not leave as scheduled. Crew Tracking must tell you your new flying within 4 hours of your sign-in time, or 3 hours after the disruption is known, whichever is later. Stay contactable and able to get to the gate. CBA 10.J.3.d
+  %% detail Q: If they do not call you in that time, you are released from the rest of the sequence.
+  Z -->|After the first flight left| PC{What does Crew Tracking do?}
+  %% detail PC: Crew Tracking must tell you the rest of your flying within 3 hours after the disruption is known (after sign-in and before the first flight: 4 hours after sign-in, if that is later). Stay contactable in that time. CBA 10.J.3.d and CBA 10.J.4.c
+
+  P -->|The whole trip cancelled - XI on my HI1| P1{Have 3 or more of your whole trips cancelled this month?}
+  %% detail P1: Count only full sequence cancellations that are not pay protected some other way. A last-sequence cancellation does not count.
+  P1 -->|Yes| P1a([3 or more cancellations: paid if you bid in TTS])
+  %% detail P1a: You are pay protected for the sequences that you lost, if you make a "reasonable effort". CBA 10.J.1.b
+  %% detail P1a: Bid in TTS for "like sequences": the same number of days, report and release within 1 hour of the old times, and the same type (Domestic, NIPD or IPD). They do not have to be on the same days. Stay in TTS for as many runs as the lost sequences had duty periods (a turn is 1 run, a 3-day trip with 3 duty periods is 3 runs). You can bid for more than one lost sequence in the same run.
+  %% detail P1a: If TTS gives you less pay or fewer premiums, or no trip, send a Direct Connect within 5 calendar days with the TTS details and the date of the cancelled sequence. Crew Compensation pays the difference.
+  %% detail P1a: If you pick up an ETB trip over the dates of a cancelled sequence, you lose the pay protection. You can also choose to give up the pay protection and have no duty to stay available. CBA 10.J.1.b
+  P1 -->|No| P1b([Full sequence cancelled: not pay protected])
+  %% detail P1b: A full sequence cancellation (code XI on your HI1) is not pay protected. You do not have to report to the airport, and you cannot be rescheduled to a different sequence.
+  %% detail P1b: If Crew Scheduling tells you within 3 hours of your sign-in time and you already left home, you get call-out pay. If it is not on your HI1, call Crew Scheduling.
+  %% detail P1b: You can pick up other flying in TTS, UBL or ETB to replace the time.
+  P -->|New cities, layovers or days| P2{Do you accept the rescheduled trip?}
+  %% detail P2: More than 3 days before the trip: Crew Scheduling must contact you, and you do not have to accept it. CBA 10.J.2.b
+  %% detail P2: Within 3 days of the trip: Crew Scheduling must contact you, and you can come off the trip only if they agree. CBA 10.J.2.c
+  P2 -->|Yes| R([Rescheduled: paid the greater of old or new trip])
+  P2 -->|No, I come off it| P2b([You come off the trip: not pay protected])
+  %% detail P2b: If you come off a rescheduled sequence, you lose the pay protection for it, and the line guarantee for it. CBA 10.J.2.b and CBA 10.J.2.c
+  P -->|An earlier sign-in time| P3([Earlier sign-in: you can say no and be paid])
+  %% detail P3: You never have to report earlier than your original sign-in time. If you say no to the earlier sign-in, you get crew substitution pay for the entire sequence. You do not need Crew Scheduling's agreement. CBA 10.J.2.d
+  P -->|The first flights cancelled, the rest still flies| P4([Catch up to your trip])
+  %% detail P4: Call Crew Scheduling. If you cannot get through, report as scheduled: your duty time starts at your original sign-in time. "Failed Continuity" at the top of your HI3 means that Crew Tracking is repairing your sequence.
+  %% detail P4: You can be deadheaded or rescheduled to catch up to your trip. A deadhead to catch up is not a reschedule. If you are rescheduled to other flying, you are paid the greater of your original trip or the new one. CBA 10.J.1.e.ii and CBA 10.J.10
+  %% detail P4: Legs that cancel and that no other crew flies are not paid.
+
+  Q -->|Crew Tracking gives me other flying| R
+  Q -->|The whole trip cancels and I am released| Q2([Trip cancelled after sign-in: call-out pay only])
+  %% detail Q2: When all the flights of your trip cancel and you are not rescheduled, you are not pay protected for the trip. You get call-out pay. If it is not on your HI1, call Crew Scheduling.
+  %% detail Q2: If any leg of your original trip is flown by a substitute crew, you are pay protected for that trip (crew substitution). Look in CCI to see if a flight operated. CBA 10.J.10
+  Q -->|Part of the trip cancels, or I misconnect| PC
+  Q -->|Delayed more than 3 hours, and I ask to leave| Q3([Released at your request: duty time only])
+  %% detail Q3: At origination only, when the delay is more than 3 hours, you can ask to come off the trip (code RM). Crew Scheduling must agree, and it must not cause more delay. Requests are taken first come, first served; seniority decides requests in the same call. CBA 10.J.8
+  %% detail Q3: You are not pay protected for the trip and you get no call-out pay. Ask Crew Compensation for your duty time: 1 hour of pay for every 2 hours of actual duty. CBA 11.D.5 You are released for the rest of that duty period.
+  Q -->|I refuse the new flying| RF{Did you fly any part of the trip?}
+
+  PC -->|Reroutes me to keep the rest of my trip| RRx
+  PC -->|Reschedules me to other flying| R
+  %% detail R: You are pay protected for the greater of your original sequence or the rescheduled sequence as flown (code RS), minus legs that cancel and that no other crew flies. If another crew (a substitute crew) flies any leg of your original trip, you are paid for the whole sequence, including the cancelled legs. Look in CCI to see if a flight operated. CBA 10.J.10
+  %% detail R: Crew Tracking must make every effort to get you back to base by your original return time. They must use Reserves first when there is time. CBA 10.J.7
+  %% detail R: If you pick up flying over a protected trip, pick it up only from TTS or UBL. An ETB trip over the dates of the original sequence cancels the pay protection.
+  PC -->|Takes me off the whole trip| XPx
+  PC -->|Nothing: some legs cancel, and I fly the rest| S1([Some legs cancelled: paid for what you fly])
+  %% detail S1: Cancelled legs, when you fly no other sequence in their place, are not a reschedule. You are paid for the legs that you fly. Legs that cancel and that no other crew flies are not paid. CBA 10.J.1.e.i
+  %% detail S1: If another crew flies a leg of your original trip, you are pay protected for the whole sequence, including the cancelled legs. CBA 10.J.10
+  %% detail S1: If the company cancels a flight and adds a new flight between the same cities within 4 hours of the old departure, you are paid for the cancelled flight. Your trip still pays its minimum guarantee. CBA 11.D.1
+  PC -->|I refuse the rescheduled legs| RF
+
+  RF -->|Yes, part of it| RF1([You fly part: paid for what you fly])
+  %% detail RF1: You are paid for the actual sequence up to the time of the split off. You are not protected for the trip rig and duty rig time (soft time) for the day of the split.
+  RF -->|No, none of it| RF2([Missed trip: duty time only])
+  %% detail RF2: You have no pay protection for the trip (a missed trip). You are paid 1 hour for every 2 hours of actual duty. CBA 11.D.5
+
+  A{Which rule stops you from flying the trip?}
+  %% detail A: This is for when you cannot legally fly a trip and it is not your fault. For example, the trip before it landed late, and now you do not have enough rest. CBA 10.K
+  %% detail A: There are two kinds of rules. The FAA rules (FAR) give the legal minimum rest and maximum duty. The contract gives you more rest than the FAA minimum.
+  A -->|The FAA legal minimum| B{When can you no longer legally fly?}
+  %% detail B: Pay protection is only for FAR illegality. CBA 10.K.1 and CBA 10.K.2.b
+  %% detail B: Exception: if you swapped onto a last live leg and then become illegal for your own trip, you get no pay protection. CBA 10.P.4
+  A -->|Only the contract rest| C{Do you want to skip the next trip to get your full rest?}
+  %% detail C: You still have the FAA minimum rest, so you are legal to fly. Crew Scheduling does not take you off your next trip. They think that you want to keep it.
+
+  C -->|No, I will fly it| C1([You keep your next trip])
+  %% detail C1: You fly your next trip as scheduled, with less rest than the contract gives. You do not have to call anyone.
+  C -->|Yes, I want my rest| C2([Call Crew Scheduling: you are not paid for the trip])
+  %% detail C2: Call Crew Scheduling when your late trip ends, and tell them that you want your contract rest. They take you off the next trip, but you are not paid for it. Pay protection is only for the FAA rules. CBA 10.K.1
+  %% detail C2: You can also ask to join the trip later, at a point where you are legal again.
+
+  B -->|Before my next trip starts| D{Does your late trip end after the sign-in time of your next trip?}
+  %% detail D: When the two trips overlap, it is a "direct conflict".
+  B -->|My trip has not started, but I cannot finish it| G{Does the trip stop at your base before you run out of legal time?}
+  %% detail G: You are legal to start the trip, but you will not be legal to finish it. You must start the trip, and you leave it before you run out of legal time. CBA 10.K.2.a
+  B -->|My trip has already started| H{Does the trip stop at your base before you run out of legal time?}
+  %% detail H: The first flight of the trip departed, and now you cannot legally finish the trip. CBA 10.K.3
+
+  D -->|Yes, they overlap| D1([Next trip taken off: you are paid for both])
+  %% detail D1: Crew Scheduling takes the second trip off your schedule (code DC on your HI1). You get the pay of both trips as they were first scheduled. If the late trip pays less than that, they add the difference (PD PROJ).
+  %% detail D1: Reserves: you can split onto the trip where you become FAR legal (code FI), and you are paid the combined value of both trips. If you decline to split on, you are paid the original trip and the overlapping trip up to the split off.
+  %% detail D1: Source: APFA Rescheduling & Pay Protections, APFA Pay Information (Direct Conflicts), and the company Quick Reference Guide.
+  D -->|No| E{Can you join the trip later, when you are legal again?}
+  %% detail E: To join a trip after it starts is to "split on". If the trip stops at your base, you join it there. If not, you join it where you become legal. CBA 10.K.1
+  %% detail E: This is for Lineholders, and for Reserves on a trip from ETB, TTS or UBL. Reserves: look at the Flex Day exception in CBA 10.K.1.b.
+  E -->|Yes, I join it| E1([You join later: paid for what you miss])
+  %% detail E1: You join the trip when you are legal again. You are paid and credited for the part that another crew flies before you join. CBA 10.K.1.a
+  %% detail E1: Last trip of the month: look at CBA 10.K.1.c and CBA 10.L.
+  E -->|Crew Scheduling cannot put me back on| E2([Taken off the trip: paid for all of it])
+  %% detail E2: Sometimes Crew Scheduling cannot put you back on the trip, for example because another crew already flies all of it (code FI or 7D). Then they take you off the trip, and you are paid for the whole trip as it was first scheduled, minus cancelled flights. CBA 10.K.1
+  %% detail E2: Last trip of the month: the pay includes the cancelled flights too.
+  %% detail E2: The APFA and company charts say: for the late trip you get its scheduled or actual hours (the higher one), plus the pay of the next trip.
+  E -->|I do not want to join it| E3([Paid only until you could have joined])
+  %% detail E3: You are paid and credited only for the part that another crew flies up to the point where you could join, minus cancelled flights (code FI or 7D for the paid legs, RM for the unpaid legs). You lose the pay for the rest of the trip. CBA 10.K.1.a
+  %% detail E3: Last trip of the month: the pay includes the cancelled flights.
+
+  G -->|Yes| G1([Leave the trip at your base: paid for the rest])
+  %% detail G1: You leave the trip at the last stop at your base where you are still legal (to "split off"). You are paid and credited for the part that another crew flies after you leave, minus cancelled flights. CBA 10.K.2.b
+  %% detail G1: Last trip of the month: you are paid for the rest of the trip, including cancelled flights, also if no other crew flies it. CBA 10.K.2.b
+  %% detail G1: You can ask to drop the whole trip. If the company agrees, you are not paid for it. CBA 10.K.2.c
+  G -->|No| G2([Leave the trip before you run out of time: paid for the rest])
+  %% detail G2: You leave the trip at the stop before you run out of legal time (to "split off"), and you deadhead back to base. You are paid and credited for the part that another crew flies after you leave, minus cancelled flights. CBA 10.K.2.b
+  %% detail G2: Last trip of the month: you are paid for the rest of the trip, including cancelled flights, also if no other crew flies it. CBA 10.K.2.b
+  %% detail G2: You can ask to drop the whole trip. If the company agrees, you are not paid for it. CBA 10.K.2.c
+  %% detail G2: Reserves: the APFA Reserve chart shows no pay protection in this case. Check with APFA.
+
+  H -->|Yes| H1([Leave the trip at your base: paid for the rest])
+  %% detail H1: You leave the trip at the last stop at your base where you are still legal (to "split off"). You are paid for the part that another crew flies after you leave, minus cancelled flights. CBA 10.K.3
+  %% detail H1: Last trip of the month: you are paid for the part of the trip that you cannot legally fly. CBA 10.L.2
+  H -->|No| H2([Leave the trip where you run out of time: paid for the rest])
+  %% detail H2: You leave the trip at the point where you run out of legal time (to "split off"), and you deadhead back to base. You are paid for the part that another crew flies after you leave, minus cancelled flights. CBA 10.K.3
+  %% detail H2: Last trip of the month: you are paid for the part of the trip that you cannot legally fly. CBA 10.L.2
+
+  classDef paid fill:#d8f5e0,stroke:#22a84b
+  classDef part fill:#fdeccc,stroke:#e08a00
+  classDef nopay fill:#fde0de,stroke:#e5352b
+  classDef keep fill:#eceff3,stroke:#76767d
+  classDef check fill:#e3ecfb,stroke:#0a6fe8
+  class D1,E1,E2,G1,G2,H1,H2,L1,L3,L4,P1a,P3,R,EQ1,EQ2,XRa1,XRb2,XPx,XRc2,XRc3,XRe2,XRe3 paid
+  class E3,S1,P4,RRx,XRd2,RF1 part
+  class C2,P1b,P2b,Q2,Q3,RF2,XRa2,XRa3,XRc1,XRe1,XRe4 nopay
+  class C1 keep

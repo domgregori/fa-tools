@@ -12,6 +12,7 @@ export const glyphs = {
   flow: 'M9 3h6v4H9zM4 17h6v4H4zM14 17h6v4h-6zM12 7v5M7 17v-2.5A1.5 1.5 0 0 1 8.5 13h7a1.5 1.5 0 0 1 1.5 1.5V17',
   // A flag: the end of a flow chart.
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  shield: 'M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6zM8.7 12.2l2.3 2.3 4.4-4.6',
   // A bed: crew rest breaks.
   bed: 'M2 5v15M2 15h20v5M22 15v-3.5A3.5 3.5 0 0 0 18.5 8H11v7M6.5 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   // A globe: time zones.

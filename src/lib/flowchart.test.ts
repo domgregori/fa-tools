@@ -334,3 +334,39 @@ describe('arrows with no spaces', () => {
     ])
   })
 })
+
+describe('detail and class lines', () => {
+  it('joins "%% detail" lines into paragraphs and reads "class" lines', () => {
+    const chart = ok(`flowchart TD
+  %% detail A: First paragraph.
+  A{Question?} -->|Yes| B([Paid])
+  A -->|No| C([Not paid])
+  %% detail B: Paid in full. CBA 10.K.1
+  %%detail   B  :  Second paragraph.
+  classDef paid fill:#cfc
+  class B paid
+  class C,A nopay
+  class C final;
+`)
+    expect(chart.nodes.get('A')).toEqual({
+      id: 'A',
+      text: 'Question?',
+      shape: 'decision',
+      detail: 'First paragraph.',
+      classes: ['nopay'],
+    })
+    expect(chart.nodes.get('B')?.detail).toBe('Paid in full. CBA 10.K.1\n\nSecond paragraph.')
+    expect(chart.nodes.get('B')?.classes).toEqual(['paid'])
+    expect(chart.nodes.get('C')?.classes).toEqual(['nopay', 'final'])
+    expect(chart.nodes.get('C')?.detail).toBeUndefined()
+  })
+
+  it('keeps other comments as comments', () => {
+    const chart = ok(`flowchart TD
+  %% details are not here: this is a plain comment
+  A --> B
+`)
+    expect(chart.nodes.get('A')?.detail).toBeUndefined()
+    expect(chart.nodes.size).toBe(2)
+  })
+})

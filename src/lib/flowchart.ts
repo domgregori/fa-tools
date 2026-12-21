@@ -6,6 +6,10 @@ export interface FlowNode {
   id: string
   text: string
   shape: NodeShape
+  /** Longer text from "%% detail <id>: ..." lines; paragraphs split by '\n\n'. */
+  detail?: string
+  /** Names from Mermaid "class <ids> <name>" lines, in file order. */
+  classes?: string[]
 }
 
 /** One arrow of the chart; label is '' when the arrow has none. */
@@ -63,6 +67,11 @@ const LABELED_ARROW_PATTERNS: RegExp[] = [
 ]
 
 const PLAIN_ARROW_PATTERN = /^(-->|==>|-\.->|---)/
+
+// "%% detail A: text" is a Mermaid comment, so the file stays a valid Mermaid chart.
+const DETAIL_PATTERN = /^%%\s*detail\s+([A-Za-z0-9][A-Za-z0-9_-]*)\s*:\s*(.*)$/
+// "class A,B name" gives a style class in Mermaid; here it also marks the kind of a node.
+const CLASS_PATTERN = /^class\s+([A-Za-z0-9_,\s-]+?)\s+([A-Za-z_][A-Za-z0-9_-]*)$/
 
 const IGNORED_PREFIXES = ['classDef', 'class ', 'style ', 'linkStyle', 'click ', 'direction ']
 
@@ -269,11 +278,28 @@ export function parseFlowchart(text: string): ParseResult {
 
   const drafts = new Map<string, DraftNode>()
   const edges: FlowEdge[] = []
+  const details = new Map<string, string[]>()
+  const classes = new Map<string, string[]>()
 
   for (; index < lines.length; index++) {
     const trimmed = lines[index].trim()
+    const detail = DETAIL_PATTERN.exec(trimmed)
+    if (detail) {
+      const list = details.get(detail[1]) ?? []
+      list.push(detail[2].trim())
+      details.set(detail[1], list)
+      continue
+    }
     if (trimmed === '' || trimmed.startsWith('%%')) continue
     const line = stripTrailingSemicolon(trimmed)
+    const cls = CLASS_PATTERN.exec(line)
+    if (cls) {
+      for (const id of cls[1].split(',').map((part) => part.trim())) {
+        if (!id) continue
+        classes.set(id, [...(classes.get(id) ?? []), cls[2]])
+      }
+      continue
+    }
     if (isIgnoredLine(line)) continue
     if (!parseStatement(line, drafts, edges)) {
       return { ok: false, line: index + 1, message: `Line ${index + 1}: cannot read "${trimmed}".` }
@@ -286,7 +312,12 @@ export function parseFlowchart(text: string): ParseResult {
 
   const nodes = new Map<string, FlowNode>()
   for (const [id, draft] of drafts) {
-    nodes.set(id, { id, text: draft.text, shape: draft.shape })
+    const node: FlowNode = { id, text: draft.text, shape: draft.shape }
+    const detail = details.get(id)
+    if (detail) node.detail = detail.join('\n\n')
+    const names = classes.get(id)
+    if (names) node.classes = names
+    nodes.set(id, node)
   }
 
   const incoming = new Set(edges.map((edge) => edge.to))
