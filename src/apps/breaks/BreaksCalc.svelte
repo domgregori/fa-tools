@@ -8,6 +8,7 @@
     BREAK_COUNTS,
     calculateBreaks,
     DEFAULT_GAP,
+    DEFAULT_MID_SERVICE,
     DEFAULT_SERVICE,
     type BreakCount,
     type BreaksResult,
@@ -21,6 +22,13 @@
     gap: string
     arrival: string
     service: string
+    /** Round every time to 5 minutes. Missing in inputs saved by an older version. */
+    round5?: boolean
+    /** Mid-flight service between two breaks (off by default). */
+    midOn?: boolean
+    midLength?: string
+    /** The break it follows; null means the default for the number of breaks. */
+    midAfter?: number | null
   }
 
   const saved = readJSON<Saved>(INPUT_KEY, {
@@ -38,13 +46,31 @@
   // Inputs saved by an older version are "1:20": show them as "1h 20m".
   const savedService = parseHM(saved.service)
   let service = $state(savedService === null ? saved.service : formatHM(savedService))
+  let round5 = $state(saved.round5 === true)
+  let midOn = $state(saved.midOn === true)
+  let midLength = $state(saved.midLength ?? formatHM(DEFAULT_MID_SERVICE))
+  let midAfter = $state<number | null>(saved.midAfter ?? null)
+
+  /** Default place of the mid-flight service: after break 1 of 2, after break 2 of 3 or 4. */
+  const midAfterUsed = $derived(Math.min(midAfter ?? Math.ceil(breaks / 2), breaks - 1))
+  const midChoices = $derived(Array.from({ length: breaks - 1 }, (_, i) => i + 1))
 
   /** The inputs of the result on screen; null before the first calculation. */
   let shownFor = $state<Saved | null>(null)
   let result = $state<BreaksResult | null>(null)
   let tried = $state(false)
 
-  const current = $derived<Saved>({ breaks, start, gap, arrival, service })
+  const current = $derived<Saved>({
+    breaks,
+    start,
+    gap,
+    arrival,
+    service,
+    round5,
+    midOn,
+    midLength,
+    midAfter: midAfterUsed,
+  })
   const changed = $derived(
     shownFor !== null && JSON.stringify(shownFor) !== JSON.stringify(current),
   )
@@ -53,6 +79,14 @@
   const arrivalMin = $derived(parseClock(arrival))
   const gapMin = $derived(/^\d{1,3}$/.test(gap.trim()) ? Number(gap.trim()) : null)
   const serviceMin = $derived(parseHM(service))
+  const midMin = $derived(midOn ? parseHM(midLength) : 0)
+  const missing = $derived(
+    startMin === null ||
+      arrivalMin === null ||
+      gapMin === null ||
+      serviceMin === null ||
+      midMin === null,
+  )
 
   // Keep the inputs, so the tool opens with the last values (5 min / 1:20 only the first time).
   $effect(() => {
@@ -61,13 +95,22 @@
 
   function calculate() {
     tried = true
-    if (startMin === null || arrivalMin === null || gapMin === null || serviceMin === null) return
+    if (
+      startMin === null ||
+      arrivalMin === null ||
+      gapMin === null ||
+      serviceMin === null ||
+      midMin === null
+    )
+      return
     const r = calculateBreaks({
       breaks,
       start: startMin,
       gap: gapMin,
       arrival: arrivalMin,
       service: serviceMin,
+      round5,
+      mid: midOn ? { after: midAfterUsed, length: midMin } : undefined,
     })
     result = r
     shownFor = { ...current }
@@ -79,11 +122,23 @@
         note: `Service ${formatClock(r.serviceStart)} · Arrival time ${formatClock(r.arrival)}`,
         state: 'info',
         at: new Date().toISOString(),
-        items: r.breaks.map((b) => ({
-          label: `Break ${b.n}`,
-          value: formatClock(b.start),
-          detail: formatClock(b.end),
-        })),
+        items: r.breaks.flatMap((b) => {
+          const item = {
+            label: `Break ${b.n}`,
+            value: formatClock(b.start),
+            detail: formatClock(b.end),
+          }
+          return r.mid?.after === b.n
+            ? [
+                item,
+                {
+                  label: 'Mid service',
+                  value: formatClock(r.mid.start),
+                  detail: formatClock(r.mid.end),
+                },
+              ]
+            : [item]
+        }),
       }
       saveAnswer(answer)
     }
@@ -189,7 +244,64 @@
       Enter times as 24-hour digits, for example 0130. Follow-on service is hours and minutes.
     </p>
 
-    {#if tried && (startMin === null || arrivalMin === null || gapMin === null || serviceMin === null)}
+    <div class="group inputs">
+      <label class="row switch-row">
+        <span>Mid-flight service</span>
+        <input type="checkbox" role="switch" class="switch" bind:checked={midOn} />
+      </label>
+      {#if midOn}
+        <label class="row" for="b-mid">
+          <span>Mid service length</span>
+          <TimeField
+            id="b-mid"
+            size="row"
+            bind:value={midLength}
+            unit="hm"
+            placeholder="45m"
+            enterkeyhint="done"
+            invalid={tried && midMin === null}
+          />
+        </label>
+        <div class="row">
+          <span id="mid-after">After break</span>
+          {#if midChoices.length > 1}
+            <div class="mini-seg" role="radiogroup" aria-labelledby="mid-after">
+              {#each midChoices as k (k)}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={midAfterUsed === k}
+                  aria-label="After break {k}"
+                  onclick={() => (midAfter = k)}
+                >
+                  {k}
+                </button>
+              {/each}
+            </div>
+          {:else}
+            <span class="fixed">1</span>
+          {/if}
+        </div>
+      {/if}
+    </div>
+
+    <div class="group">
+      <label class="row switch-row">
+        <span>Round to 5 minutes</span>
+        <input
+          type="checkbox"
+          role="switch"
+          class="switch"
+          bind:checked={round5}
+          aria-describedby="round-help"
+        />
+      </label>
+    </div>
+    <p class="note" id="round-help">
+      Every break time ends in 0 or 5. The extra minutes go to follow-on service.
+    </p>
+
+    {#if tried && missing}
       <p class="error" role="alert">Enter every time to calculate.</p>
     {/if}
 
@@ -205,8 +317,9 @@
       {#if result.error === 'no-time'}
         <p class="problem-title">No time for {breaks} breaks</p>
         <p>
-          The time from the first break to arrival is not longer than follow-on service and the time
-          between breaks. Check the times, or choose fewer breaks.
+          The time from the first break to arrival is not longer than follow-on service{midOn
+            ? ', mid-flight service'
+            : ''} and the time between breaks. Check the times, or choose fewer breaks.
         </p>
       {:else}
         <p class="problem-title">Check the times</p>
@@ -239,6 +352,16 @@
               </span>
             </span>
           </li>
+          {#if result.mid && result.mid.after === b.n}
+            <li class="break-card mid-card">
+              <span class="break-name">Mid-flight service</span>
+              <span class="break-time">
+                <span class="t">{clock(result.mid.start)}</span>
+                <span class="dash" aria-label="to">–</span>
+                <span class="t">{clock(result.mid.end)}</span>
+              </span>
+            </li>
+          {/if}
         {/each}
       </ol>
 
@@ -259,8 +382,15 @@
       <p class="note">
         <span class="nowrap">{formatHM(result.available)}</span> to arrival −
         <span class="nowrap">{formatHM(result.serviceLength - result.leftover)}</span> service −
+        {#if result.mid}
+          <span class="nowrap">{formatHM(result.mid.end - result.mid.start)}</span> mid service −
+        {/if}
         {result.breaks.length} × {result.gap} min between =
         <span class="nowrap">{formatHM(restTime(result))}</span>, split {result.breaks.length} ways.
+        {#if result.rounded && result.startShift > 0}
+          Rounded to 5 minutes: break 1 starts at {clock(result.breaks[0].start)},
+          {result.startShift} min after {start}.
+        {/if}
         {#if result.leftover > 0}
           The extra {result.leftover} min goes to follow-on service, so it starts {result.leftover}
           min early.
@@ -349,6 +479,109 @@
     padding: 4px var(--space-4);
     color: var(--ink);
     font-size: var(--fs-body);
+  }
+
+  /* iOS-style switch, as in Dutyday Calc. */
+  .switch-row {
+    cursor: pointer;
+  }
+
+  .switch {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 51px;
+    height: 31px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--field);
+    cursor: pointer;
+    transition: background-color var(--dur-state) var(--ease-out);
+  }
+
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 3px 8px rgb(0 0 0 / 0.15),
+      0 1px 1px rgb(0 0 0 / 0.16);
+    transition: transform var(--dur-state) var(--ease-out);
+  }
+
+  .switch:checked {
+    background: var(--legal);
+  }
+
+  .switch:checked::after {
+    transform: translateX(20px);
+  }
+
+  .switch:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch,
+    .switch::after {
+      transition: none;
+    }
+  }
+
+  /* The mid-flight service card: the same shape as a break, filled like a field, so the eye
+     reads it as "not a break". */
+  .break-card.mid-card {
+    background: var(--field);
+    box-shadow: none;
+  }
+
+  .break-card.mid-card .break-time {
+    font-size: var(--fs-title);
+  }
+
+  .mini-seg {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--field);
+  }
+
+  .mini-seg button {
+    min-width: 44px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-seg button[aria-checked='true'] {
+    background: var(--segment-on);
+    color: var(--tint);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .mini-seg button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .fixed {
+    padding-right: 10px;
+    color: var(--ink-2);
+    font-size: var(--fs-title);
+    font-weight: 500;
   }
 
   .row + .row {

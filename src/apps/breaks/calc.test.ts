@@ -254,3 +254,165 @@ describe('calculateBreaks', () => {
     expect(BREAK_COUNTS).toEqual([2, 3, 4])
   })
 })
+
+describe('calculateBreaks, rounded to 5 minutes', () => {
+  const base = { breaks: 3, gap: 5, service: 80 }
+
+  function rounded(input: Omit<BreaksInput, 'round5'>) {
+    return expectOk(calculateBreaks({ ...input, round5: true }))
+  }
+
+  /** Every break start and end, and the service start, as clock labels. */
+  function times(r: ReturnType<typeof rounded>): string[] {
+    return [...r.breaks.flatMap((b) => [b.start, b.end]), r.serviceStart].map(clockLabel)
+  }
+
+  it('starts on the next 5-minute mark and keeps every time on 0 or 5', () => {
+    const r = rounded({ ...base, start: minutes('22:13'), arrival: minutes('06:47') })
+    expect(r.startShift).toBe(2)
+    expect(r.rounded).toBe(true)
+    // 22:15 to 06:47 = 8:32; − 1:20 service − 3 × 5 = 6:57; ÷ 3 = 2:19 → 2:15 each.
+    expect(r.breakLength).toBe(135)
+    expect(times(r)).toEqual([
+      '22:15',
+      '00:30+1',
+      '00:35+1',
+      '02:50+1',
+      '02:55+1',
+      '05:10+1',
+      '05:15+1',
+    ])
+    // The 12 extra minutes go to follow-on service (05:15 to 06:47 = 1:32).
+    expect(r.leftover).toBe(12)
+    expect(r.serviceLength).toBe(92)
+  })
+
+  it('rounds the time between breaks up to a multiple of 5', () => {
+    const r = rounded({ ...base, gap: 7, start: minutes('01:00'), arrival: minutes('09:00') })
+    expect(r.gap).toBe(10)
+    for (const t of [...r.breaks.flatMap((b) => [b.start, b.end]), r.serviceStart]) {
+      expect(t % 5).toBe(0)
+    }
+  })
+
+  it('changes nothing when the times are already on 5-minute marks and divide evenly', () => {
+    const input = { ...base, start: minutes('22:00'), arrival: minutes('06:35') }
+    const plain = expectOk(calculateBreaks(input))
+    const r = rounded(input)
+    expect(r.breaks).toEqual(plain.breaks)
+    expect(r.serviceStart).toBe(plain.serviceStart)
+    expect(r.startShift).toBe(0)
+    expect(plain.rounded).toBe(false)
+  })
+
+  it('crosses midnight when the start rounds up to 00:00', () => {
+    const r = rounded({ ...base, breaks: 2, start: minutes('23:58'), arrival: minutes('05:00') })
+    expect(clockLabel(r.breaks[0].start)).toBe('00:00+1')
+    expect(r.startShift).toBe(2)
+  })
+
+  it('gives no-time when a 5-minute break does not fit', () => {
+    const result = calculateBreaks({
+      ...base,
+      start: minutes('10:01'),
+      arrival: minutes('11:45'),
+      round5: true,
+    })
+    expect(result).toEqual({ ok: false, error: 'no-time' })
+  })
+})
+
+describe('calculateBreaks, with a mid-flight service', () => {
+  it('puts the service after break 2 of 3, with a gap before it only', () => {
+    const r = expectOk(
+      calculateBreaks({
+        breaks: 3,
+        start: minutes('22:00'),
+        gap: 5,
+        arrival: minutes('07:00'),
+        service: 80,
+        mid: { after: 2, length: 45 },
+      }),
+    )
+    // 9:00 − 1:20 follow-on − 0:45 mid − 3 × 5 = 6:40; ÷ 3 = 2:13, 1 min extra.
+    expect(r.breakLength).toBe(133)
+    expect(r.breaks.map((b) => [clockLabel(b.start), clockLabel(b.end)])).toEqual([
+      ['22:00', '00:13+1'],
+      ['00:18+1', '02:31+1'],
+      ['03:21+1', '05:34+1'],
+    ])
+    expect(r.mid && [clockLabel(r.mid.start), clockLabel(r.mid.end)]).toEqual([
+      '02:36+1',
+      '03:21+1',
+    ])
+    expect(clockLabel(r.serviceStart)).toBe('05:39+1')
+    expect(r.leftover).toBe(1)
+  })
+
+  it('puts the service after break 1 of 2', () => {
+    const r = expectOk(
+      calculateBreaks({
+        breaks: 2,
+        start: minutes('01:00'),
+        gap: 5,
+        arrival: minutes('09:00'),
+        service: 80,
+        mid: { after: 1, length: 45 },
+      }),
+    )
+    // 8:00 − 1:20 − 0:45 − 2 × 5 = 5:45; ÷ 2 = 2:52, 1 min extra.
+    expect(r.breaks.map((b) => [clockLabel(b.start), clockLabel(b.end)])).toEqual([
+      ['01:00', '03:52'],
+      ['04:42', '07:34'],
+    ])
+    expect(r.mid).toEqual({ after: 1, start: minutes('03:57'), end: minutes('04:42') })
+    expect(clockLabel(r.serviceStart)).toBe('07:39')
+  })
+
+  it('keeps every time on 0 or 5 when rounded, with the service rounded up', () => {
+    const r = expectOk(
+      calculateBreaks({
+        breaks: 3,
+        start: minutes('22:00'),
+        gap: 5,
+        arrival: minutes('07:00'),
+        service: 80,
+        mid: { after: 2, length: 42 },
+        round5: true,
+      }),
+    )
+    expect(r.mid!.end - r.mid!.start).toBe(45)
+    const all = [
+      ...r.breaks.flatMap((b) => [b.start, b.end]),
+      r.mid!.start,
+      r.mid!.end,
+      r.serviceStart,
+    ]
+    for (const t of all) expect(t % 5).toBe(0)
+  })
+
+  it('has no mid service when none is given, and rejects a bad position', () => {
+    const input = { breaks: 3, start: 0, gap: 5, arrival: 600, service: 80 }
+    expect(expectOk(calculateBreaks(input)).mid).toBeNull()
+    for (const after of [0, 3, 1.5]) {
+      expect(calculateBreaks({ ...input, mid: { after, length: 45 } })).toEqual({
+        ok: false,
+        error: 'bad-input',
+      })
+    }
+  })
+
+  it('gives no-time when the mid service leaves no room for the breaks', () => {
+    expect(
+      calculateBreaks({
+        breaks: 2,
+        start: minutes('10:00'),
+        gap: 5,
+        // 2:10 − 1:20 − 0:45 − 2 × 5 = −5: no time.
+        arrival: minutes('12:10'),
+        service: 80,
+        mid: { after: 1, length: 45 },
+      }),
+    ).toEqual({ ok: false, error: 'no-time' })
+  })
+})

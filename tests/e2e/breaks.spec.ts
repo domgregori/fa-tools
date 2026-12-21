@@ -97,4 +97,70 @@ test.describe('Breaks Calc', () => {
     await page.keyboard.type('5')
     await expect(field).toHaveValue('1h 25m')
   })
+
+  test('Round to 5 minutes puts every break time on 0 or 5, and is kept', async ({ page }) => {
+    const toggle = page.getByRole('switch', { name: 'Round to 5 minutes' })
+    await expect(toggle).not.toBeChecked()
+    await page.getByRole('radio', { name: '3 breaks' }).click()
+    await fill(page, '2200', '0600')
+    await page.getByRole('button', { name: 'Calculate' }).click()
+    await expect(row(page, 'Break 1')).toContainText(/22:00\s*–\s*00:08/)
+
+    // The toggle is an input: the result waits for Recalculate.
+    await toggle.check()
+    await page.getByRole('button', { name: 'Recalculate' }).click()
+    await expect(page.getByText('2h 05m', { exact: true })).toBeVisible()
+    await expect(row(page, 'Break 1')).toContainText(/22:00\s*–\s*00:05/)
+    await expect(row(page, 'Break 2')).toContainText(/00:10\s*–\s*02:15/)
+    await expect(row(page, 'Break 3')).toContainText(/02:20\s*–\s*04:25/)
+    await expect(row(page, 'Follow-on service')).toContainText('04:30')
+
+    // A start that is not on 0 or 5 moves to the next 5-minute mark, and the note says so.
+    await fill(page, '2213', '0600')
+    await page.getByRole('button', { name: 'Recalculate' }).click()
+    await expect(row(page, 'Break 1')).toContainText(/22:15\s*–/)
+    await expect(page.locator('.result .note')).toContainText(
+      'Rounded to 5 minutes: break 1 starts at 22:15, 2 min after 22:13.',
+    )
+
+    await page.reload()
+    await expect(page.getByRole('switch', { name: 'Round to 5 minutes' })).toBeChecked()
+  })
+
+  test('a mid-flight service goes between breaks, off by default', async ({ page }) => {
+    const toggle = page.getByRole('switch', { name: 'Mid-flight service' })
+    await expect(toggle).not.toBeChecked()
+    await expect(page.locator('#b-mid')).toHaveCount(0)
+
+    await page.getByRole('radio', { name: '3 breaks' }).click()
+    await toggle.check()
+    await expect(page.locator('#b-mid')).toHaveValue('45m')
+    // Default place for 3 breaks: after break 2.
+    await expect(page.getByRole('radio', { name: 'After break 2' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await fill(page, '2200', '0700')
+    await page.getByRole('button', { name: 'Calculate' }).click()
+
+    const cards = page.locator('.cards > li .break-name')
+    await expect(cards).toHaveText(['Break 1', 'Break 2', 'Mid-flight service', 'Break 3'])
+    await expect(row(page, 'Break 2')).toContainText(/00:18\s*–\s*02:31/)
+    await expect(row(page, 'Mid-flight service')).toContainText(/02:36\s*–\s*03:21/)
+    await expect(row(page, 'Break 3')).toContainText(/03:21\s*–\s*05:34/)
+    await expect(row(page, 'Follow-on service')).toContainText('05:39')
+
+    // After break 1 instead.
+    await page.getByRole('radio', { name: 'After break 1' }).click()
+    await page.getByRole('button', { name: 'Recalculate' }).click()
+    await expect(cards).toHaveText(['Break 1', 'Mid-flight service', 'Break 2', 'Break 3'])
+
+    // 2 breaks: the only place is after break 1.
+    await page.getByRole('radio', { name: '2 breaks' }).click()
+    await page.getByRole('button', { name: 'Recalculate' }).click()
+    await expect(cards).toHaveText(['Break 1', 'Mid-flight service', 'Break 2'])
+
+    await page.reload()
+    await expect(page.getByRole('switch', { name: 'Mid-flight service' })).toBeChecked()
+  })
 })
