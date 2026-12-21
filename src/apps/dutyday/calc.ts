@@ -38,8 +38,6 @@ export interface CalcStep {
   label: string
   /** Formatted with formatClock / formatDuration. */
   value: string
-  /** For clock rows: dayOffset of the absolute minutes; 0 for durations. */
-  dayOffset: number
   /** CBA reference, '' when none. */
   ref: string
 }
@@ -56,8 +54,6 @@ export type DutydayResult =
       notes: string[]
     }
   | { ok: false; error: 'block-too-long'; message: string }
-
-const SIGN_IN_DAY_OFFSET = 0
 
 /** Work out the latest door-close time for one duty period under the 2024 AA–APFA CBA. */
 export function calculate(input: DutydayInput): DutydayResult {
@@ -99,49 +95,36 @@ export function calculate(input: DutydayInput): DutydayResult {
       op: '',
       label: 'Sign-in',
       value: formatClock(input.signIn),
-      dayOffset: SIGN_IN_DAY_OFFSET,
       ref: '',
     },
     {
       op: '+',
       label: `On-duty limit (${rule.short})`,
       value: formatDuration(max),
-      dayOffset: 0,
       ref: maxRef,
     },
     {
-      op: '=',
-      label: 'Latest release',
-      value: formatClock(latestRelease),
-      dayOffset: dayOffset(latestRelease),
-      ref: '',
-    },
-    {
       op: '−',
-      label: 'Release after block-in',
+      label: 'Debrief',
       value: formatDuration(rel.minutes),
-      dayOffset: 0,
       ref: rel.ref,
     },
     {
       op: '=',
-      label: 'Latest block-in',
+      label: 'Latest release',
       value: formatClock(latestBlockIn),
-      dayOffset: dayOffset(latestBlockIn),
       ref: '',
     },
     {
       op: '−',
       label: 'Last leg block time',
       value: formatDuration(input.lastLegBlock),
-      dayOffset: 0,
       ref: '',
     },
     {
       op: '=',
       label: 'Door closed by',
       value: formatClock(doorCloseBy),
-      dayOffset: dayOffset(doorCloseBy),
       ref: '',
     },
   ]
@@ -166,21 +149,18 @@ function calculateXl(input: DutydayInput): DutydayResult {
       op: '',
       label: 'Scheduled departure',
       value: formatClock(input.departure),
-      dayOffset: SIGN_IN_DAY_OFFSET,
       ref: '',
     },
     {
       op: '+',
       label: 'Extension over scheduled duty',
       value: formatDuration(XL_EXTENSION),
-      dayOffset: 0,
       ref: 'CBA 14.D.4',
     },
     {
       op: '=',
       label: 'Door closed by',
       value: formatClock(doorCloseBy),
-      dayOffset: dayOffset(doorCloseBy),
       ref: '',
     },
   ]

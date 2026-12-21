@@ -202,28 +202,35 @@ describe('calculate', () => {
     })
   })
 
-  it('row 1 returns exactly the 7 steps with their values and refs', () => {
+  it('row 1 returns the 6 steps in the APFA order, with their values and refs', () => {
     const result = expectOk(
       calculate(input({ tripType: 'domestic', signIn: 360, lastLegBlock: 190 })),
     )
     expect(result.steps.map((s) => s.value)).toEqual([
       '06:00',
       '15:00',
-      '21:00',
       '0:15',
       '20:45',
       '3:10',
       '17:35',
     ])
-    expect(result.steps.map((s) => s.op)).toEqual(['', '+', '=', '−', '=', '−', '='])
+    expect(result.steps.map((s) => s.op)).toEqual(['', '+', '−', '=', '−', '='])
+    expect(result.steps.map((s) => s.label)).toEqual([
+      'Sign-in',
+      'On-duty limit (Domestic)',
+      'Debrief',
+      'Latest release',
+      'Last leg block time',
+      'Door closed by',
+    ])
     expect(result.steps[1].ref).toBe('CBA 11.F.1, sign-in 0500–1659 HBT')
-    expect(result.steps[3].ref).toBe('CBA 11.N.4')
+    expect(result.steps[2].ref).toBe('CBA 11.N.4')
     expect(result.steps[1].label).toBe('On-duty limit (Domestic)')
     expect(result.maxDuty).toBe(900)
     expect(result.doorCloseBy).toBe(1055)
   })
 
-  it('row 15 uses CBA 14.E for the release', () => {
+  it('row 15 uses CBA 14.E for the debrief', () => {
     const result = expectOk(
       calculate(
         input({
@@ -234,8 +241,8 @@ describe('calculate', () => {
         }),
       ),
     )
-    expect(result.steps[3].ref).toBe('CBA 14.E')
-    expect(result.steps[3].value).toBe('0:30')
+    expect(result.steps[2].ref).toBe('CBA 14.E')
+    expect(result.steps[2].value).toBe('0:30')
   })
 
   it('row 18 uses CBA 14.D.2.b as the on-duty max ref', () => {

@@ -139,7 +139,6 @@
       note: [
         tripLabel,
         isXL ? `departs ${formatClock(timeValue ?? 0)}` : `sign-in ${formatClock(timeValue ?? 0)}`,
-        result.dayOffset > 0 ? 'next day' : 'same day',
       ].join(' · '),
       state: 'info',
       at: new Date().toISOString(),
@@ -163,6 +162,20 @@
   function edit(to: Step) {
     showCalc = false
     step = to
+  }
+
+  /** Start over: clear every answer, on the screen and in the saved answers. */
+  function startOver() {
+    kind = null
+    type = null
+    signIn = ''
+    departure = ''
+    block = ''
+    lastLeg = null
+    fuelLanding = false
+    tried = false
+    persist()
+    edit('kind')
   }
 
   const titles: Record<Exclude<Step, 'result'>, string> = {
@@ -363,7 +376,6 @@
         <p class="answer-label" id="answer-label">Door closed by</p>
         <p class="answer-time">
           <span class="clock">{result.clock}</span>
-          {#if result.dayOffset > 0}<span class="day">+{result.dayOffset} day</span>{/if}
         </p>
         <p class="answer-note">
           {isXL ? 'Departure' : 'Sign-in'} station time · {tripLabel}
@@ -444,7 +456,7 @@
                   {#if s.ref}<span class="ref"><RefText text={s.ref} /></span>{/if}
                 </span>
                 <span class="step-value">
-                  {s.value}{#if s.dayOffset > 0}<span class="plus-day"> +{s.dayOffset}</span>{/if}
+                  {s.value}
                 </span>
               </li>
             {/each}
@@ -459,7 +471,7 @@
       {/if}
 
       <p class="fine">Check important answers with the contract, the Union, or Crew Scheduling.</p>
-      <button type="button" class="secondary" onclick={() => edit('kind')}>Start over</button>
+      <button type="button" class="secondary" onclick={startOver}>Start over</button>
     {:else}
       <section class="problem" role="alert">
         <p class="problem-title">Check the block time</p>
@@ -715,14 +727,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .day {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--field);
-    font-size: var(--fs-subhead);
-    font-weight: 600;
-  }
-
   .answer-when {
     display: inline-flex;
     align-items: center;
@@ -818,11 +822,6 @@
   .step-value {
     font-variant-numeric: tabular-nums;
     text-align: right;
-  }
-
-  .plus-day {
-    font-size: var(--fs-footnote);
-    color: var(--ink-2);
   }
 
   .notes {
