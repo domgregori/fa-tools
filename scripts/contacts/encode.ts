@@ -7,7 +7,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { encode } from '../../src/lib/cipher.ts'
-import { mapSecrets, readContacts, writeContacts } from '../../src/apps/contacts/csv.ts'
+import {
+  mapSecrets,
+  phoneProblems,
+  readContacts,
+  writeContacts,
+} from '../../src/apps/contacts/csv.ts'
 
 const dir = fileURLToPath(new URL('../../content/contacts/', import.meta.url))
 const plainPath = dir + 'contacts.plain.csv'
@@ -23,6 +28,13 @@ const contacts = readContacts(readFileSync(plainPath, 'utf8'))
 const nameless = contacts.filter((c) => c.name === '')
 if (nameless.length > 0) {
   console.error(`${nameless.length} row(s) have no name. Each contact needs a name.`)
+  process.exit(1)
+}
+
+const badPhones = contacts.flatMap((c) => phoneProblems(c.phone).map((p) => `${c.name}: ${p}`))
+if (badPhones.length > 0) {
+  console.error('Phone numbers must be + and digits, with no spaces:')
+  for (const p of badPhones) console.error(`  - ${p}`)
   process.exit(1)
 }
 

@@ -1,7 +1,33 @@
 name,group,base,phone,email,website,notes
-APFA DFW Base (sample),APFA,DFW,~0Ttt3dMEjs09bJRMvLrDzHY,~nmw6tYNJ2oltMMBS8uWc,,Sample row.
-APFA Headquarters (sample),APFA,,~j2QOovM1G9HGfkfoKiDzuYg,~zTtI5YZlVpmLPhq9KXOu5A,~zCFa-rU6AdeDNhe1d3ykp9sUlX-Pwcqc,Sample row. Mon-Fri 0800-1700 CT.
-Base Office (sample),Base,CLT,~5RNbE5CU9Fg6v62lGE8NbCo,~rU4Pe8DZoBxq4_m7VhBU,,Sample row.
-Hotel Desk (sample),Hotels,CLT,~fZqGofv9jn8zIgzpCsmHBko,~PsTS7KK7-zNrc1CpS5yaVRWQ,~Pt_S-b3ylHl2aly0V5XRGBmSCPFGueJZ7Hc,"Sample row. Problems with a layover hotel, room or van."
-Crew Scheduling (sample),Scheduling,,~4GKQ02wUvdc-_KxSlA0ROWI,,,Sample row: replace with real contacts. Open 24/7.
-Crew Tracking (sample),Scheduling,,~YI9cuw_LJyS68RoOISL7XAo,~P8wd8FGXfGrapFNfYWKmCRVHdCo,,Sample row. For delays and missed connections.
+IOD (Injury on-duty) Desk,,,~4MGhgOj1kTcWqUb6,,~o4TtxK_4iS9Z6gfn-6ZYrsyaAVmT3M_YFgr4DsC1aXg2UXk,
+Professional Standards,,,~3kHkGZyDak5odTFj,,,
+APFA Contract & Scheduling,APFA,,~H1XNahvio2AI90Hh,,,Text or call. M-Th: 9:00AM - 5:00PM (CT)
+BOS Union Rep,APFA,BOS,~38x2XsTfImSCDnBX,~lpIzL5KccjecUTcC,~nIk0H4DWO3nFSTJLyP6G8DrYkdi0q4KXxp299EJu5w,
+CLT Union Rep,APFA,CLT,~pnXpJppFz4ZlrwS8,~7iiqVs8Dn9J89EHv,~5TCqZt1J1pwl7ESmS8xsui2zw2yODZ7VB7-lR3C50g,
+DCA Union Rep,APFA,DCA,~x7nfDdCvEVay29oj,~iOuJf4XqRgSshZt1,~hPycT5egD0r1nZ48EZZk87Y2woF1DeDTKJjDHRRVBQ,"John Pennel, President"
+DFW Union Rep,APFA,DFW,~OgrkERbzvj62zcD-,~dV2rYEC67Wyuloas,~eU-oUFLwpCL3joPlD6mIqnI6Y0bzDllm9dB85I-kXg,
+JFK Union Rep,APFA,JFK,~H_evpk3CxymNd2Ro,~WKH90huHlX6TLyY8,~XLLo4gnN3DDKNyN1BsqelumR5RwyIIu6BpNmjlBvAw,"Christian Santana, President"
+LAX Union Rep,APFA,LAX,~nHOg9xYsBVdHgFMr,~2yPrhkdrVgdf2RF5,~3zbntlUhH0kGwRQw-zmLTIA4xM8CEyKMwgZvQ-secA,"John Nikides, President"
+MIA Union Rep,APFA,MIA,~MaRE4qN1-vwcKhUk,~d_wcl_Y9pa0AclRx,~cuEJp-R37ONZalE4jM1uXPUlDZGeuSdDP59fwHUEVg,
+ORD Union Rep,APFA,ORD,~2-n6ISMIGSSbUHD_,~n6qpVnFOS3CFBzKh,~mKy5ZmMEAj7cHzfoLDyDKAiurKsPMR8cA02XJ_SyTg,
+PHL Union Rep,APFA,PHL,~YUFXAfYuI_3EQ3EQ,~OhgJcKJtc6zZHTJC,~IgQRQLAnOuKABTcLad0SG0CYGQTNOR-0h9IGLO4IAA,
+PHX Union Rep,APFA,PHX,~Z6wNPhPwGqizP653,~PPVNTkK1RfysZOsh,~JOlBflD_DLL1fO5oyjVQsY8hA-3WcWstXQk42XCtXg,
+Crew Scheduling,CS,,~QzjQSBcZyBljErBl,,,Use [CS Phone Tree](#/cs-phone-tree) for options
+AA IT Help Desk,IT,,~-6aozv5EGf9LKq5U,,,
+EFB Help Desk,IT,,~hb1yy-R3GKvb-0x2,,,iPhone EFB Issues
+BOG Ops,OPS,,~3QOt3R6q0EMYy_S-yA,,,
+BOS Ops,OPS,BOS,~E-yy8IzldWIkUdIi,,,
+CLT Ops,OPS,CLT,~oSmIvPUXmktPMuWY,,,
+DCA Ops,OPS,DCA,~fSivFB3gobjjyanp,,,
+DFW Ops,OPS,DFW,~Z_5XVDi69LebzwFd,,,
+EZE Ops,OPS,,~BZoB24iQqmbRByKVKDE,,,
+FLL Ops,OPS,MIA,~NpM9CdoCvl9Z_r3Y,,,
+JFK Ops,OPS,JFK,~7FeQfQMrjMEOAWn1nc5UZzUGVRgL45QDcQ,,,
+LAX Ops,OPS,LAX,~Palis9mgiK0fJPsz,,,
+LGA Ops,OPS,JFK,~L7MIGmJ3huaeulR3,,,
+LIM Ops,OPS,,~ZQq0VIeiqsMqENsP,,,
+MIA Ops,OPS,MIA,~jQlr2KDSpKxT8zSzQVw,,,Option 1
+ORD Ops,OPS,ORD,~RODLds9OVLaPhX2J,,,
+PHL Ops,OPS,PHL,~97-BUtLm07IKHn5T,,,
+PHX Ops,OPS,PHX,~u8y0R-rmsZeZ_cQ6,,,
+SCL,OPS,,~-o96A86J7eKVEPim,,,

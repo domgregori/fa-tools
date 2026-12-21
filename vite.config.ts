@@ -1,6 +1,7 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vitest/config'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // The app version lives in one place: the VERSION file. The build stops if it is not
@@ -11,9 +12,22 @@ if (!/^\d+\.\d+\.\d+$/.test(version) || version !== pkgVersion) {
   throw new Error(`VERSION (${version}) must be x.y.z and match package.json (${pkgVersion})`)
 }
 
+// The contacts the app shows. The e2e build (--mode e2e) uses fixed sample contacts, so a change
+// to the real list cannot break the tests.
+const contactsCsv = (mode: string) =>
+  fileURLToPath(
+    new URL(
+      mode === 'e2e' ? './tests/data/contacts.csv' : './content/contacts/contacts.csv',
+      import.meta.url,
+    ),
+  )
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: '/fa-tools/',
+  resolve: {
+    alias: [{ find: /^contacts-csv(?=\?|$)/, replacement: contactsCsv(mode) }],
+  },
   define: {
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
     __APP_VERSION__: JSON.stringify(version),
@@ -60,4 +74,4 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     environment: 'node',
   },
-})
+}))

@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { encode } from '../../lib/cipher'
-import { findLeaks, mapSecrets, parseCsv, readContacts, writeContacts, writeCsv } from './csv'
+import {
+  findLeaks,
+  formatPhone,
+  mapSecrets,
+  parseCsv,
+  phoneProblems,
+  readContacts,
+  splitPhones,
+  writeContacts,
+  writeCsv,
+} from './csv'
 
 const HEADER = 'name,group,base,phone,email,website,notes'
 
@@ -61,5 +71,36 @@ describe('the leak guard', () => {
     const encoded = writeContacts(mapSecrets(readContacts(plain), encode))
     expect(findLeaks(encoded)).toEqual([])
     expect(findLeaks(`${HEADER}\nA,G,,,,,Mon-Fri 0800-1700 CT\nB,G,,,,,Gate 12 (B)`)).toEqual([])
+  })
+})
+
+describe('phone numbers', () => {
+  it('splits a cell with more than one number on "|"', () => {
+    expect(splitPhones('+17184877882|+17184877883')).toEqual(['+17184877882', '+17184877883'])
+    expect(splitPhones(' +17184877882 | ')).toEqual(['+17184877882'])
+    expect(splitPhones('')).toEqual([])
+  })
+
+  it('accepts + and digits, with a menu choice after "," or ";"', () => {
+    expect(phoneProblems('+18175400108')).toEqual([])
+    expect(phoneProblems('+5491161882627|+17865912900;1|+17865912900,2')).toEqual([])
+  })
+
+  it('rejects spaces, punctuation, a missing + and commas between numbers', () => {
+    for (const bad of [
+      '+1 (817) 540-0108',
+      '18175400108',
+      '+1817540010',
+      '+18175400108, +17184877883',
+    ]) {
+      expect(phoneProblems(bad)).toHaveLength(1)
+    }
+    expect(phoneProblems('+18175400108|817-540-0108')).toHaveLength(1)
+  })
+
+  it('formats +1 numbers for the screen and leaves others as stored', () => {
+    expect(formatPhone('+18175400108')).toBe('+1 (817) 540-0108')
+    expect(formatPhone('+17865912900;1')).toBe('+1 (786) 591-2900;1')
+    expect(formatPhone('+573175031301')).toBe('+573175031301')
   })
 })

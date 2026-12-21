@@ -1,16 +1,50 @@
 <script lang="ts" module>
-  import committed from '../../../content/contacts/contacts.csv?raw'
+  // content/contacts/contacts.csv; the e2e build uses tests/data/contacts.csv (vite.config.ts).
+  import committed from 'contacts-csv?raw'
   import { decode } from '../../lib/cipher'
-  import { mapSecrets, readContacts, type Contact } from './csv'
+  import { parseInline } from '../../lib/news'
+  import { findApp } from '../registry'
+  import { formatPhone, mapSecrets, readContacts, splitPhones, type Contact } from './csv'
 
   // Phone numbers, emails and links are decoded here, at run time, so the built files hold only
   // the encoded text (see src/lib/cipher.ts).
-  const contacts: Contact[] = mapSecrets(readContacts(committed), decode)
+  type NotePart = { text: string; href?: string; bold?: boolean }
+
+  /**
+   * Notes can link to a tool, as in What's New: "[CS Phone Tree](#/cs-phone-tree)" or
+   * "[CBA 11.F](#/cba/11.F)". A link to a tool that is not in the app yet shows as plain text,
+   * so the link starts to work when the tool is added. Other links show as plain text.
+   */
+  function noteParts(notes: string): NotePart[] {
+    return parseInline(notes).map((p) => {
+      if (p.kind === 'bold') return { text: p.text, bold: true }
+      if (p.kind === 'link' && p.href.startsWith('#/') && findApp(p.href.slice(2).split('/')[0])) {
+        return { text: p.text, href: p.href }
+      }
+      return { text: p.text }
+    })
+  }
+
+  const contacts = mapSecrets(readContacts(committed), decode).map((c: Contact) => {
+    const notes = noteParts(c.notes)
+    return {
+      ...c,
+      phones: splitPhones(c.phone),
+      noteParts: notes,
+      // Search reads the words of a link, not its address.
+      notesText: notes.map((n) => n.text).join(''),
+    }
+  })
   const bases = [...new Set(contacts.map((c) => c.base).filter(Boolean))].sort()
 
-  /** "+1 (555) 010-0100" → "+15550100100" for a tel: link. */
+  /** A tel: link. "," (pause) and ";" (wait) before a menu choice stay in it. */
   function telHref(phone: string): string {
-    return 'tel:' + phone.replace(/[^\d+]/g, '')
+    return 'tel:' + phone.replace(/[^\d+,;]/g, '')
+  }
+
+  /** "Call" for one number; "Call …7883" when a contact has more than one. */
+  function callLabel(phone: string, count: number): string {
+    return count > 1 ? `Call …${phone.replace(/[,;].*$/, '').slice(-4)}` : 'Call'
   }
 </script>
 
@@ -32,20 +66,23 @@
 
   const words = $derived(query.trim().toLowerCase().split(/\s+/).filter(Boolean))
 
-  // A contact with no base is for everyone, so it shows with each base.
+  // With a base chosen, only the contacts of that base show; "All bases" shows every contact.
   const shown = $derived(
     contacts.filter((c) => {
-      if (base && c.base && c.base !== base) return false
-      const hay = `${c.name} ${c.group} ${c.base} ${c.notes}`.toLowerCase()
+      if (base && c.base !== base) return false
+      const hay = `${c.name} ${c.group} ${c.base} ${c.notesText}`.toLowerCase()
       return words.every((w) => hay.includes(w))
     }),
   )
 
-  // Groups keep the order of the file (sorted by group when it was encoded).
+  // Groups keep the order of the file (sorted by group when it was encoded), so contacts with
+  // no group come first, under General.
+  const GENERAL = 'General'
+  const groupOf = (c: Contact) => c.group || GENERAL
   const groups = $derived(
-    [...new Set(shown.map((c) => c.group))].map((title) => ({
+    [...new Set(shown.map(groupOf))].map((title) => ({
       title,
-      list: shown.filter((c) => c.group === title),
+      list: shown.filter((c) => groupOf(c) === title),
     })),
   )
 
@@ -126,27 +163,37 @@
                 <span class="name">{c.name}</span>
                 {#if c.base}<span class="base">{c.base}</span>{/if}
               </div>
-              {#if c.phone}
+              {#each c.phones as p (p)}
                 <div class="number">
-                  <span>{c.phone}</span>
+                  <span>{formatPhone(p)}</span>
                   <button
                     type="button"
                     class="copy"
-                    aria-label="Copy the number of {c.name}"
-                    onclick={() => copy(c.phone, 'Number')}
+                    aria-label="Copy the number {formatPhone(p)} of {c.name}"
+                    onclick={() => copy(p, 'Number')}
                   >
                     <Glyph name="copy" size={16} />
                   </button>
                 </div>
+              {/each}
+              {#if c.notes}
+                <!-- prettier-ignore -->
+                <p class="notes">{#each c.noteParts as n, i (i)}{#if n.href}<a class="note-link" href={n.href}>{n.text}</a>{:else if n.bold}<strong>{n.text}</strong>{:else}{n.text}{/if}{/each}</p>
               {/if}
-              {#if c.notes}<p class="notes">{c.notes}</p>{/if}
-              {#if c.phone || c.email || c.website}
+              {#if c.phones.length > 0 || c.email || c.website}
                 <div class="actions">
-                  {#if c.phone}
-                    <a class="action" href={telHref(c.phone)} aria-label="Call {c.name}">
-                      <Glyph name="phone" size={17} /> Call
+                  {#each c.phones as p (p)}
+                    <a
+                      class="action"
+                      href={telHref(p)}
+                      aria-label={c.phones.length > 1
+                        ? `Call ${c.name} at ${formatPhone(p)}`
+                        : `Call ${c.name}`}
+                    >
+                      <Glyph name="phone" size={17} />
+                      {callLabel(p, c.phones.length)}
                     </a>
-                  {/if}
+                  {/each}
                   {#if c.email}
                     <a class="action" href="mailto:{c.email}" aria-label="Email {c.name}">
                       <Glyph name="mail" size={17} /> Email
@@ -334,6 +381,20 @@
     color: var(--ink-2);
     font-size: var(--fs-subhead);
     line-height: 1.35;
+  }
+
+  .note-link {
+    color: var(--tint);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  .note-link:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   .actions {

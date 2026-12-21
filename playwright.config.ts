@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const baseURL = 'http://localhost:4173/fa-tools/'
+// Port 4174 and dist-e2e: the e2e build has the sample contacts (tests/data/contacts.csv), so it
+// is kept apart from the real build in dist.
+const baseURL = 'http://localhost:4174/fa-tools/'
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -18,7 +20,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    command:
+      'npx vite build --mode e2e --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4174 --strictPort --bypass-lock',
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

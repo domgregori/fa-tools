@@ -93,6 +93,40 @@ export function mapSecrets(
   })
 }
 
+/**
+ * The phone cell: one or more numbers, separated by "|". Each number is "+", the country code
+ * and the number, digits only (E.164), for example +18175400108. After the number, ",digits"
+ * (pause, then dial) or ";digits" (wait, then dial) gives a menu choice, for example
+ * +17865912900;1.
+ */
+export const PHONE_SEPARATOR = '|'
+// +1 (US, Canada, Caribbean) has exactly 10 digits after the 1.
+const PHONE_FORMAT = /^\+(?:1\d{10}|[2-9]\d{6,14})(?:[,;]\d+)?$/
+
+/** Splits a phone cell into its numbers. */
+export function splitPhones(cell: string): string[] {
+  return cell
+    .split(PHONE_SEPARATOR)
+    .map((p) => p.trim())
+    .filter(Boolean)
+}
+
+/** Returns one message for each number in the phone cell that is not in the stored format. */
+export function phoneProblems(cell: string): string[] {
+  return splitPhones(cell)
+    .filter((p) => !PHONE_FORMAT.test(p))
+    .map((p) => `"${p}" is not + and digits, like +18175400108 (separate numbers with |)`)
+}
+
+/**
+ * For the screen: "+18175400108" → "+1 (817) 540-0108". Numbers outside +1 have no fixed
+ * grouping, so they show as stored. A menu choice stays at the end ("…;1").
+ */
+export function formatPhone(phone: string): string {
+  const m = /^\+1(\d{3})(\d{3})(\d{4})(.*)$/.exec(phone)
+  return m ? `+1 (${m[1]}) ${m[2]}-${m[3]}${m[4]}` : phone
+}
+
 const PHONE = /\+?\(?\d[\d ().-]{5,}\d/g
 const EMAIL = /[^\s@,"]+@[^\s@,"]+\.[a-z]{2,}/i
 const TIME_RANGE = /\b[0-2]\d[0-5]\d\s*[-–]\s*[0-2]\d[0-5]\d\b/g
