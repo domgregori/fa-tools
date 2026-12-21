@@ -221,7 +221,12 @@
     <!-- Where you are while you scroll. Not announced: it changes on every scroll step. -->
     <div class="pos-track" aria-hidden="true">
       <span class={['pos', { shown: showPosition }]} bind:this={pill}>
-        CBA {position}
+        {#if section.id === TIMELINE_ID}
+          <span class="pos-addr">{position.replace(/^IT\.?/, '') || 'Timeline'}</span>
+        {:else}
+          <span class="pos-addr">CBA {position}</span>
+        {/if}
+        <span class="pos-name">{section.title}</span>
       </span>
     </div>
     <a class="all" href="#/cba"><Glyph name="chevronLeft" size={18} /> All sections</a>
@@ -490,17 +495,20 @@
     pointer-events: none;
   }
 
+  /* Tinted and solid, so it stands apart from the paragraphs that scroll under it. */
   .pos {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    max-width: calc(100% - var(--space-4) * 2);
     margin-top: var(--space-2);
     padding: 6px 14px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--card) 82%, transparent);
+    background: color-mix(in srgb, var(--tint) 16%, var(--card));
     box-shadow:
-      0 0 0 0.5px var(--separator),
-      0 2px 8px rgb(0 0 0 / 0.1);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    color: var(--ink);
+      0 0 0 1px color-mix(in srgb, var(--tint) 35%, transparent),
+      0 2px 10px rgb(0 0 0 / 0.14);
+    color: var(--tint);
     font-size: var(--fs-footnote);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -515,6 +523,24 @@
   .pos.shown {
     opacity: 1;
     transform: none;
+  }
+
+  .pos-addr {
+    flex: none;
+  }
+
+  /* The section name gives way first on a narrow screen. */
+  .pos-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .pos-name::before {
+    content: '· ';
+    color: var(--ink-2);
   }
 
   .sec-title {

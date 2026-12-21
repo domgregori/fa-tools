@@ -36,12 +36,13 @@ test.describe('contract reader', () => {
     const target = page.locator('[id="p-11.D.1.a"]')
     await expect(target).toBeInViewport()
     await expect(target).toHaveClass(/hit/)
-    await expect(page.locator('.pos')).toHaveText('CBA 11.D.1.a')
+    await expect(page.locator('.pos .pos-addr')).toHaveText('CBA 11.D.1.a')
+    await expect(page.locator('.pos .pos-name')).toHaveText('Hours of Service')
 
     // Scrolling moves the pill on to later paragraphs.
     await page.locator('[id="p-11.E"]').scrollIntoViewIfNeeded()
     await page.locator('[id="p-11.E"]').evaluate((el) => el.scrollIntoView({ block: 'start' }))
-    await expect(page.locator('.pos')).toHaveText(/^CBA 11\.E/)
+    await expect(page.locator('.pos .pos-addr')).toHaveText(/^CBA 11\.E/)
   })
 
   test('Dutyday references link into the contract, and Back returns to Dutyday', async ({
