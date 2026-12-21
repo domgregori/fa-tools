@@ -3,6 +3,17 @@
 Write the newest entry at the top. Each entry starts with a "## " heading. When the top entry
 changes, every user sees it once in a popup.
 
+## Pay Protection
+
+**New tool.** Find out if you are still paid when a trip is cancelled or changed, or when you
+cannot legally fly it. Answer one question at a time. See [Pay Protection](#/pay).
+
+- Illegal through no fault, cancellations, reschedules, Reserves and smaller planes.
+- Each answer shows the HI1 code and links to the contract.
+
+The Contract tool also has a new **Implementation Timeline**, before the Letters. It shows when
+each change of the 2024 contract starts.
+
 ## Dutyday Calc: easier trip type
 
 Choose the kind of flying first: **Domestic**, **NIPD only**, **IPD** or **Mixed**. One more
