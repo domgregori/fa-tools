@@ -1,5 +1,9 @@
 /** Outside links shown on the About page. */
 
+/** Shown on About and in the Welcome popup. */
+export const NOTICE =
+  'FA Tools is not an official American Airlines or APFA tool. Check important answers with the contract, the Union, or Crew Scheduling.'
+
 /** Ko-fi page for donations. */
 export const DONATE_URL = 'https://ko-fi.com/dom_g'
 

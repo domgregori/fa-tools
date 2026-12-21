@@ -18,6 +18,7 @@ test.describe('Launch popups', () => {
     await expect(welcome.getByRole('heading', { name: 'Welcome to FA Tools' })).toBeVisible()
     await expect(welcome.getByText(/Hey, I'm Dom\./)).toBeVisible()
     await expect(welcome.getByRole('link', { name: 'Donate on Ko-fi' })).toBeVisible()
+    await expect(welcome).toContainText('not an official American Airlines or APFA tool')
     await welcome.getByRole('button', { name: 'Get Started' }).click()
     await expect(welcome).toBeHidden()
 

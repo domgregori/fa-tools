@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { NOTICE } from '../lib/links'
   import { apps } from '../apps/registry'
   import { ISSUE_MAILTO } from '../lib/links'
   import SectionPage from './SectionPage.svelte'
@@ -59,10 +60,7 @@
   <h2 class="group-title">Notice</h2>
   <ul class="group">
     <li class="row">
-      <span>
-        FA Tools is not an official American Airlines or APFA tool. Check important answers with the
-        contract, the Union, or Crew Scheduling.
-      </span>
+      <span>{NOTICE}</span>
     </li>
   </ul>
 </SectionPage>
