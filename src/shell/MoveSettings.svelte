@@ -54,8 +54,8 @@
 <h2 class="group-title" id="move-title">Move to a new phone</h2>
 <div class="group" role="group" aria-labelledby="move-title">
   <button type="button" class="row action" onclick={share}>
-    <span class="lead-icon"><Glyph name="share" size={20} /></span>
-    <span class="label">Share settings link</span>
+    <span class="lead-icon"><Glyph name="save" size={20} /></span>
+    <span class="label">Save settings link</span>
   </button>
   <button
     type="button"
@@ -94,9 +94,8 @@
   {/if}
 </div>
 <p class="group-note">
-  The link has your favorites, pinned contract places, the order of your cards, appearance, Contacts
-  base and your values in Dutyday and Breaks. Send it to yourself in a message. On the new phone,
-  open the link before you install the app, or paste it here.
+  The link has all your settings embedded so you can import them on a different phone or after
+  reinstalling. Text the link to yourself so you have your settings in the future.
 </p>
 <p class="result" role="status">{result}</p>
 

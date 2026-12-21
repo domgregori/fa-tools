@@ -49,7 +49,7 @@
   {:else if data === null}
     <p class="lead">
       This settings link is broken or not complete. Copy all of the link, or make a new one on the
-      old phone: Settings → Share settings link.
+      old phone: Settings → Save settings link.
     </p>
     <div class="buttons">
       <button type="button" class="primary" onclick={cancel}>Go to Apps</button>

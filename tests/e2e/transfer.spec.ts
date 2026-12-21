@@ -42,7 +42,7 @@ const stored = (page: Page, key: string) =>
 /** Shares the settings from Settings and returns the copied link (no share sheet in the test). */
 async function shareSettings(page: Page): Promise<string> {
   await page.goto('./#/settings')
-  await page.getByRole('button', { name: 'Share settings link' }).click()
+  await page.getByRole('button', { name: 'Save settings link' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Link copied' })).toBeVisible()
   return page.evaluate(() => navigator.clipboard.readText())
 }
