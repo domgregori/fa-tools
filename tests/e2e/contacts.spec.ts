@@ -97,4 +97,37 @@ test.describe('Contacts', () => {
     await expect(first.getByRole('heading')).toHaveText('General1')
     await expect(first.locator('.contact .name')).toHaveText(['Injury Desk (sample)'])
   })
+
+  test('a pinned contact goes to the top, with each base, and stays after a reload', async ({
+    page,
+  }) => {
+    await page.goto('./#/contacts')
+    const pin = page.getByRole('button', { name: 'Pin Hotel Desk (sample) to the top' })
+    await expect(pin).toHaveAttribute('aria-pressed', 'false')
+    await pin.click()
+    await expect(pin).toHaveAttribute('aria-pressed', 'true')
+
+    const first = page.locator('section').first()
+    await expect(first.getByRole('heading')).toHaveText('Pinned1')
+    await expect(first.locator('.contact .name')).toHaveText(['Hotel Desk (sample)'])
+    // It moves: it is not in its own group too.
+    await expect(page.getByText('Hotel Desk (sample)')).toHaveCount(1)
+    await expect(page.getByRole('heading', { name: /^Hotels/ })).toHaveCount(0)
+
+    // A pinned contact shows with each base; the search still filters it.
+    await page.getByRole('button', { name: 'DFW', exact: true }).click()
+    await expect(page.locator('.contact .name')).toHaveText([
+      'Hotel Desk (sample)',
+      'APFA DFW Base (sample)',
+    ])
+    await page.getByRole('button', { name: 'All bases' }).click()
+    await page.getByRole('searchbox', { name: 'Search contacts' }).fill('tracking')
+    await expect(page.locator('.contact .name')).toHaveText(['Crew Tracking (sample)'])
+
+    await page.reload()
+    await expect(page.locator('section').first().getByRole('heading')).toHaveText('Pinned1')
+    await page.getByRole('button', { name: 'Pin Hotel Desk (sample) to the top' }).click()
+    await expect(page.getByRole('heading', { name: /^Pinned/ })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: /^Hotels/ })).toBeVisible()
+  })
 })

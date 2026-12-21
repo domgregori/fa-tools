@@ -53,6 +53,7 @@
   import { readJSON, writeJSON } from '../../lib/storage'
 
   const BASE_KEY = 'contacts-base'
+  const PINS_KEY = 'contacts-pins'
 
   let query = $state('')
   // The base filter is kept: most users look at their own base each time.
@@ -66,10 +67,22 @@
 
   const words = $derived(query.trim().toLowerCase().split(/\s+/).filter(Boolean))
 
+  // Pinned contacts go first, in the order they were pinned, under "Pinned". They show with each
+  // base, because a pin means "I need this one". The search still filters them.
+  let pinned = $state(readJSON<string[]>(PINS_KEY, []).filter((n) => typeof n === 'string'))
+
+  function togglePin(name: string) {
+    pinned = pinned.includes(name) ? pinned.filter((n) => n !== name) : [...pinned, name]
+    writeJSON(PINS_KEY, pinned)
+    status = pinned.includes(name) ? `${name} pinned to the top` : `${name} unpinned`
+    clearTimeout(statusTimer)
+    statusTimer = window.setTimeout(() => (status = ''), 2500)
+  }
+
   // With a base chosen, only the contacts of that base show; "All bases" shows every contact.
   const shown = $derived(
     contacts.filter((c) => {
-      if (base && c.base !== base) return false
+      if (base && c.base !== base && !pinned.includes(c.name)) return false
       const hay = `${c.name} ${c.group} ${c.base} ${c.notesText}`.toLowerCase()
       return words.every((w) => hay.includes(w))
     }),
@@ -79,12 +92,18 @@
   // no group come first, under General.
   const GENERAL = 'General'
   const groupOf = (c: Contact) => c.group || GENERAL
-  const groups = $derived(
-    [...new Set(shown.map(groupOf))].map((title) => ({
-      title,
-      list: shown.filter((c) => groupOf(c) === title),
-    })),
-  )
+  const PINNED = 'Pinned'
+  const groups = $derived.by(() => {
+    const top = pinned.flatMap((n) => shown.filter((c) => c.name === n))
+    const rest = shown.filter((c) => !pinned.includes(c.name))
+    return [
+      ...(top.length > 0 ? [{ title: PINNED, list: top }] : []),
+      ...[...new Set(rest.map(groupOf))].map((title) => ({
+        title,
+        list: rest.filter((c) => groupOf(c) === title),
+      })),
+    ]
+  })
 
   const emptyText = $derived(
     'No contact matches' +
@@ -162,6 +181,15 @@
               <div class="who">
                 <span class="name">{c.name}</span>
                 {#if c.base}<span class="base">{c.base}</span>{/if}
+                <button
+                  type="button"
+                  class={['pin', { on: pinned.includes(c.name) }]}
+                  aria-pressed={pinned.includes(c.name)}
+                  aria-label="Pin {c.name} to the top"
+                  onclick={() => togglePin(c.name)}
+                >
+                  <Glyph name="pin" size={18} filled={pinned.includes(c.name)} />
+                </button>
               </div>
               {#each c.phones as p (p)}
                 <div class="number">
@@ -347,7 +375,7 @@
 
   .who {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-2);
   }
 
@@ -368,6 +396,35 @@
     font-size: var(--fs-footnote);
     font-weight: 600;
     letter-spacing: 0.02em;
+  }
+
+  /* 40px touch area; the negative margin keeps the name row at its height. */
+  .pin {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: -10px -10px -10px 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color var(--dur-state) var(--ease-out);
+  }
+
+  .pin.on {
+    color: var(--tint);
+  }
+
+  .pin:active {
+    background: var(--field);
+  }
+
+  .pin:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
   }
 
   .number {

@@ -28,6 +28,7 @@ const sample = {
   'contacts-base': 'MIA',
   'dutyday-input': { kind: 'domestic', station: 'MIA', signIn: '06:00', tried: true },
   'breaks-input': { breaks: 3, round5: true, midOn: false, midLength: '45m', midAfter: null },
+  'contacts-pins': ['Crew Scheduling'],
 }
 
 describe('settings link', () => {
@@ -53,6 +54,7 @@ describe('settings link', () => {
       'cba-pins': sample['cba-pins'],
       'card-order': sample['card-order'],
       'breaks-input': sample['breaks-input'],
+      'contacts-pins': sample['contacts-pins'],
     })
     expect(cleanSettings('text')).toEqual({})
     expect(cleanSettings({ 'cba-pins': [{ addr: 1 }] })).toEqual({})
@@ -84,6 +86,7 @@ describe('settings link', () => {
       '2 favorite tools',
       '1 pinned contract place',
       'The order of the cards on Apps',
+      '1 pinned contact',
       'Appearance: Dark',
       'Contacts base: MIA',
       'Your values in Dutyday Calc and Breaks Calc',

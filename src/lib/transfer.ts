@@ -45,6 +45,7 @@ export const SETTINGS: Record<string, Check> = {
   'contacts-base': (v) => isString(v) && /^[A-Z]{0,4}$/.test(v),
   'dutyday-input': isToolValues,
   'breaks-input': isToolValues,
+  'contacts-pins': isStringList,
 }
 
 /** Storage keys that stay on the old phone, and why. */
@@ -150,6 +151,8 @@ export function describeSettings(data: Settings): string[] {
   const pins = data['cba-pins'] as unknown[] | undefined
   if (pins) lines.push(plural(pins.length, 'pinned contract place', 'pinned contract places'))
   if (data['card-order']) lines.push('The order of the cards on Apps')
+  const contactPins = data['contacts-pins'] as unknown[] | undefined
+  if (contactPins) lines.push(plural(contactPins.length, 'pinned contact', 'pinned contacts'))
   const appearance = data.appearance as string | undefined
   if (appearance) {
     const name = { system: 'Match phone', light: 'Light', dark: 'Dark' }[appearance]
