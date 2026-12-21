@@ -1,8 +1,29 @@
 <script lang="ts">
-  import { DONATE_URL } from '../lib/links'
+  import { DONATE_URL, outsideHref, platformOf } from '../lib/links'
+  import { isStandalone } from '../lib/install'
 
   /** plain: no card of its own, for use inside a popup that is already a card. */
   let { plain = false }: { plain?: boolean } = $props()
+
+  // In the installed app, open Ko-fi in the phone's own browser, not in a view inside the app.
+  // The link keeps its normal address, so a long-press can still copy it.
+  function openOutside(e: MouseEvent) {
+    const href = outsideHref(
+      DONATE_URL,
+      platformOf(navigator.userAgent, navigator.maxTouchPoints),
+      isStandalone(window),
+    )
+    if (!href) return
+    e.preventDefault()
+    location.href = href
+    // An older iPhone cannot open Safari this way: the app stays in front, so open the normal
+    // link after a moment.
+    if (href.startsWith('x-safari-')) {
+      window.setTimeout(() => {
+        if (document.visibilityState === 'visible') window.open(DONATE_URL, '_blank', 'noopener')
+      }, 1200)
+    }
+  }
 </script>
 
 <section class={['note', { plain }]} aria-label="From the maker">
@@ -11,7 +32,13 @@
     myself and did this as a side project. It's free and always will be. But if you are feeling
     generous, you can donate below. Safe travels! :)
   </p>
-  <a class="donate" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
+  <a
+    class="donate"
+    href={DONATE_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    onclick={openOutside}
+  >
     Donate on Ko-fi
   </a>
 </section>
