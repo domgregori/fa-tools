@@ -1,5 +1,8 @@
 <script lang="ts">
   import type { Appearance, TextSize } from '../lib/storage'
+  import { tick } from 'svelte'
+  import { flash } from '../lib/flash'
+  import CsLoginSettings from './CsLoginSettings.svelte'
   import MoveSettings from './MoveSettings.svelte'
   import SectionPage from './SectionPage.svelte'
 
@@ -8,12 +11,26 @@
     onAppearance,
     textSize,
     onTextSize,
+    focus = '',
   }: {
     appearance: Appearance
     onAppearance: (value: Appearance) => void
     textSize: TextSize
     onTextSize: (value: TextSize) => void
+    /** '#/settings/cs-dial' opens Settings at that group (an in-app link from a tool). */
+    focus?: string
   } = $props()
+
+  $effect(() => {
+    const id = focus
+    if (!id) return
+    void tick().then(() => {
+      const title = document.getElementById(`set-${id}`)
+      title?.scrollIntoView({ block: 'start' })
+      // The group under the title pulses, so the eye finds it.
+      flash(title?.nextElementSibling)
+    })
+  })
 
   /** Each step shows an "A" at the size it gives, so the row reads as a scale. */
   const sizes: { value: TextSize; label: string; px: number }[] = [
@@ -48,10 +65,6 @@
       </div>
     </div>
   </div>
-  <p class="group-note">
-    Dark is easier on the eyes in a dark cabin or crew rest. Match phone follows your phone’s
-    setting.
-  </p>
 
   <h2 class="group-title" id="text-size-title">Text size</h2>
   <div class="group">
@@ -75,9 +88,9 @@
     {sizes.find((s) => s.value === textSize)?.label ?? 'Default'}. Text and app icons grow together.
   </p>
 
-  <MoveSettings />
+  <CsLoginSettings />
 
-  <p class="group-note more">Tools add their own settings here when they need them.</p>
+  <MoveSettings />
 </SectionPage>
 
 <style>
@@ -127,9 +140,5 @@
   .a {
     font-weight: 600;
     line-height: 1;
-  }
-
-  .more {
-    margin-top: var(--space-6);
   }
 </style>

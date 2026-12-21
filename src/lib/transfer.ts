@@ -11,6 +11,7 @@
  * (with the reason). When a tool saves something new, add its key here. A test reads the source
  * for every `…_KEY = '…'` and fails when a key is in neither list.
  */
+import { decodeLogin } from '../apps/csdial/login'
 import type { CbaPin } from './pins'
 import { readJSON, writeJSON } from './storage'
 
@@ -48,6 +49,9 @@ export const SETTINGS: Record<string, Check> = {
   'dutyday-input': isToolValues,
   'breaks-input': isToolValues,
   'contacts-pins': isStringList,
+  // The CS Quick Dial login, encoded (src/apps/csdial/login.ts).
+  'cs-login': (v) => decodeLogin(v) !== null,
+  'cs-dial-pins': (v) => isStringList(v) && (v as string[]).every((p) => /^[0-9*#]{1,8}$/.test(p)),
 }
 
 /** Storage keys that stay on the old phone, and why. */
@@ -192,6 +196,10 @@ export function describeSettings(data: Settings): string[] {
   if (size) lines.push(`Text size: ${size[0].toUpperCase()}${size.slice(1)}`)
   const base = data['contacts-base'] as string | undefined
   if (base !== undefined) lines.push(`Contacts base: ${base || 'All bases'}`)
+  const cs = decodeLogin(data['cs-login'])
+  if (cs?.employee) lines.push(`CS Quick Dial login (employee ${cs.employee})`)
+  const dialPins = data['cs-dial-pins'] as unknown[] | undefined
+  if (dialPins) lines.push(plural(dialPins.length, 'pinned quick dial', 'pinned quick dials'))
   const tools = [
     data['dutyday-input'] && 'Dutyday Calc',
     data['breaks-input'] && 'Breaks Calc',

@@ -29,7 +29,12 @@
   function noteParts(notes: string): NotePart[] {
     return parseInline(notes).map((p) => {
       if (p.kind === 'bold') return { text: p.text, bold: true }
-      if (p.kind === 'link' && p.href.startsWith('#/') && findApp(p.href.slice(2).split('/')[0])) {
+      const page = p.kind === 'link' ? p.href.slice(2).split('/')[0] : ''
+      if (
+        p.kind === 'link' &&
+        p.href.startsWith('#/') &&
+        (findApp(page) || page === 'settings' || page === 'about')
+      ) {
         return { text: p.text, href: p.href }
       }
       return { text: p.text }

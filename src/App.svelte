@@ -49,6 +49,7 @@
     breaks: () => import('./apps/breaks/BreaksCalc.svelte') as Promise<{ default: ToolView }>,
     pay: () => import('./apps/pay/PayProtection.svelte') as Promise<{ default: ToolView }>,
     contacts: () => import('./apps/contacts/Contacts.svelte') as Promise<{ default: ToolView }>,
+    'cs-dial': () => import('./apps/csdial/CsDial.svelte') as Promise<{ default: ToolView }>,
   }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */
@@ -97,7 +98,7 @@
   /** '#/import/<code>': a settings link (see lib/transfer.ts). It shows under Settings. */
   const importCode = $derived(codeFromRoute(route))
   const section: Section = $derived(
-    route === 'settings' || importCode !== null ? 'settings' : route === 'about' ? 'about' : 'apps',
+    appId === 'settings' || importCode !== null ? 'settings' : route === 'about' ? 'about' : 'apps',
   )
 
   function toggleFavorite(id: string) {
@@ -212,7 +213,13 @@
   {#if importCode !== null}
     <ImportPage code={importCode} />
   {:else if section === 'settings'}
-    <SettingsPage {appearance} onAppearance={setAppearance} {textSize} onTextSize={setTextSize} />
+    <SettingsPage
+      {appearance}
+      onAppearance={setAppearance}
+      {textSize}
+      onTextSize={setTextSize}
+      focus={param}
+    />
   {:else if section === 'about'}
     <AboutPage />
   {:else}

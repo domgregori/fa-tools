@@ -10,6 +10,7 @@
     action = 'Continue',
     onClose,
     children,
+    actions,
   }: {
     /** Accessible name of the dialog. */
     label: string
@@ -20,6 +21,8 @@
     action?: string
     onClose: () => void
     children: Snippet
+    /** Buttons in place of the one close button; they get a function that closes the popup. */
+    actions?: Snippet<[() => void]>
   } = $props()
 
   let dialog: HTMLDialogElement | undefined = $state()
@@ -38,9 +41,13 @@
     <h2>{title}</h2>
     {@render children()}
   </div>
-  <form method="dialog" class="actions">
-    <button class="close">{action}</button>
-  </form>
+  {#if actions}
+    <div class="actions">{@render actions(() => dialog?.close())}</div>
+  {:else}
+    <form method="dialog" class="actions">
+      <button class="close">{action}</button>
+    </form>
+  {/if}
 </dialog>
 
 <style>
