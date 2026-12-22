@@ -1,0 +1,9 @@
+<!-- The flat, one-color icon (manifest purpose "monochrome"; Android themed icons, Lawnicons style).
+     The art is 192 units (window, shade line, plane); the view box adds space round it, so the art
+     stays in the safe zone of a round icon. Make the PNG:
+     rsvg-convert -w 512 assets/app-icon-monochrome.svg -o public/monochrome-icon-512x512.png -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -44 280 280" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="50" y="18" width="92" height="156" rx="46"/>
+  <path d="M56 64H136"/>
+  <path d="M256 92C270 92 276 108 276 124L276 222L420 296L420 326L276 290L276 372L326 404L326 424L262 410L256 420L250 410L186 424L186 404L236 372L236 290L92 326L92 296L236 222L236 124C236 108 242 92 256 92Z" fill="#fff" stroke="none" transform="translate(96 117) rotate(45) scale(.2) translate(-256 -256)"/>
+</svg>

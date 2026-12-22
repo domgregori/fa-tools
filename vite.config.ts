@@ -71,6 +71,13 @@ export default defineConfig(({ mode }) => ({
             type: 'image/png',
             purpose: 'maskable',
           },
+          // Flat, one color (assets/app-icon-monochrome.svg), for themed icons.
+          {
+            src: 'monochrome-icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'monochrome',
+          },
         ],
       },
       workbox: {
