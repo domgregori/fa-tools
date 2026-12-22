@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { apps } from '../../src/apps/registry'
 import { expect, test, type Page } from './fixtures'
 
 async function openApp(page: Page) {
@@ -361,8 +362,8 @@ test.describe('tool list on Apps', () => {
       (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
     )
     await expect(icons).toHaveCount(columns)
-    const all = page.getByRole('button', { name: /^Show all \d+ tools$/ })
-    const total = Number((await all.textContent())!.match(/\d+/)![0])
+    const all = page.getByRole('button', { name: 'Show all tools' })
+    const total = apps.length
     expect(total).toBeGreaterThan(columns)
     await expect(all).toHaveAttribute('aria-expanded', 'false')
 

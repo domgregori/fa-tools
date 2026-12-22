@@ -111,7 +111,7 @@
           aria-controls="tool-grid"
           onclick={() => (open = !open)}
         >
-          {open ? 'Show fewer tools' : `Show all ${results.length} tools`}
+          {open ? 'Show fewer tools' : 'Show all tools'}
           <span class={['chevron', { open }]}><Glyph name="chevronRight" size={16} /></span>
         </button>
       {/if}
