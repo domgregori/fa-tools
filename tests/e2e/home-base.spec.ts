@@ -12,7 +12,7 @@ test.describe('Home base in Settings', () => {
     await expect(field).toHaveValue('CLT')
 
     await page.goto('./#/rap')
-    await expect(page.getByLabel('Base')).toHaveValue('CLT')
+    await expect(page.locator('#r-base')).toHaveValue('CLT')
     await expect(page.getByRole('link', { name: 'Set your home base' })).toHaveCount(0)
     await page.getByRole('radio', { name: /RAP A/ }).click()
     await expect(page.getByRole('region', { name: 'Your RAP' })).toContainText('00:01–12:00')

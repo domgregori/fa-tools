@@ -94,3 +94,11 @@ export function checkTrip(rap: Rap, reportClock: number, flexAfter: boolean): Tr
     }
   return { ok: true, report }
 }
+
+/** The crew bases at co-terminals: a Reserve there gets 3 hours call out (CBA 12.H.1, 17.A). */
+export const CO_TERMINAL_BASES: readonly string[] = ['DCA', 'LAX', 'LGA', 'MIA']
+
+/** Minutes from the call to the report: 2 hours, or 3 hours at a co-terminal (CBA 12.H.1). */
+export function callOut(coTerminal: boolean): number {
+  return coTerminal ? 3 * 60 : 2 * 60
+}

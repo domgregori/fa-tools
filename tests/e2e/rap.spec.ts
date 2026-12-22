@@ -79,8 +79,12 @@ test.describe('RAP Calc', () => {
     await expect(months.getByRole('radio')).toHaveText(['NOV', 'DEC', 'JAN'])
     await expect(months.getByRole('radio', { name: 'DEC' })).toHaveAttribute('aria-checked', 'true')
     await months.getByRole('radio', { name: 'JAN' }).click()
-    await expect(page.getByText('The usual RAP times for JAN.')).toBeVisible()
-    await page.getByLabel('Base').selectOption('DFW')
+    await expect(months.getByRole('radio', { name: 'JAN' })).toHaveAttribute('aria-checked', 'true')
+    // A tapped month is not kept: the tool opens on the current month again.
+    await page.reload()
+    await expect(months.getByRole('radio', { name: 'DEC' })).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByText(/usual RAP times/)).toHaveCount(0)
+    await page.locator('#r-base').selectOption('DFW')
     const letters = page.getByRole('radiogroup', { name: 'Your RAP' })
     await expect(letters.getByRole('radio')).toHaveText([
       /A\s*0200–1400/,
@@ -95,7 +99,7 @@ test.describe('RAP Calc', () => {
     await expect(result).toContainText('Latest report 04:00 (the next day)')
 
     // CLT RAP A is 0001-1200: the end from the table, not 12 hours after the start.
-    await page.getByLabel('Base').selectOption('CLT')
+    await page.locator('#r-base').selectOption('CLT')
     await letters.getByRole('radio', { name: /RAP A/ }).click()
     await expect(result).toContainText('00:01–12:00')
     await expect(letters.getByRole('radio', { name: /RAP A/ })).toHaveAttribute(
@@ -109,14 +113,14 @@ test.describe('RAP Calc', () => {
     await expect(letters.getByRole('radio', { checked: true })).toHaveCount(0)
 
     await page.reload()
-    await expect(page.getByLabel('Base')).toHaveValue('CLT')
+    await expect(page.locator('#r-base')).toHaveValue('CLT')
   })
 
   test('rest ends after the RAP starts: 1 minute after rest, or the next full RAP', async ({
     page,
   }) => {
     await page.goto('./#/rap')
-    await page.getByLabel('Base').selectOption('DFW')
+    await page.locator('#r-base').selectOption('DFW')
     await page.getByRole('radio', { name: /RAP A/ }).click()
     await page.getByRole('switch', { name: 'Released from a sequence' }).check()
     await page.getByLabel('Release time').fill('1800')
@@ -149,5 +153,32 @@ test.describe('RAP Calc', () => {
     await expect(full).toHaveCount(0)
     await expect(result).toContainText('Your next full RAP')
     await expect(result).toContainText('Rest ends 23:59')
+  })
+
+  test('short call: sign in by 2 hours after the call, 3 at a co-terminal base', async ({
+    page,
+  }) => {
+    await page.goto('./#/rap')
+    const called = page.getByLabel('Crew Scheduling called at')
+    await called.fill('2230')
+    const result = page.getByRole('region', { name: 'Sign in by' })
+    // No base: a switch says if it is a co-terminal base.
+    await expect(result).toContainText('00:30')
+    await expect(result).toContainText('2 hours after the call at 22:30, the next day.')
+    await page.getByRole('switch', { name: 'Co-terminal base' }).check()
+    await expect(result).toContainText('01:30')
+
+    // The base decides, and the switch goes away.
+    await page.locator('#r-base').selectOption('DFW')
+    await expect(page.getByRole('switch', { name: 'Co-terminal base' })).toHaveCount(0)
+    await expect(
+      page.getByText('DFW is not a co-terminal base: 2 hours from the call.'),
+    ).toBeVisible()
+    await called.fill('0915')
+    await expect(result).toContainText('11:15')
+    await page.locator('#r-base').selectOption('LGA')
+    await expect(page.getByText('LGA is a co-terminal base: 3 hours from the call.')).toBeVisible()
+    await expect(result).toContainText('12:15')
+    await expect(result.getByRole('link', { name: 'CBA 12.H.1' })).toBeVisible()
   })
 })

@@ -8,7 +8,7 @@
   import committed from '../../../content/rap/rap-times.csv?raw'
   import { readHomeBase } from '../../lib/home-base'
   import { cachedContent, fetchContent } from '../../lib/remote'
-  import { checkIn, checkTrip, rapWindow } from './calc'
+  import { callOut, checkIn, checkTrip, CO_TERMINAL_BASES, rapWindow } from './calc'
   import { monthFor, parseRapTimes, RAP_LETTERS, rapLabel, type RapMonths } from './times'
 
   const INPUT_KEY = 'rap-input'
@@ -24,6 +24,8 @@
     report: string
     ipd: boolean
     nextFull: boolean
+    called: string
+    coTerminal: boolean
   }
 
   const saved = readJSON<Partial<Saved>>(INPUT_KEY, {})
@@ -37,6 +39,9 @@
   let report = $state(saved.report ?? '')
   let ipd = $state(saved.ipd ?? false)
   let nextFull = $state(saved.nextFull ?? false)
+  let called = $state(saved.called ?? '')
+  /** Only used when no base is chosen: else the base says it. */
+  let coTerminalSwitch = $state(saved.coTerminal ?? false)
 
   // The usual RAP times of each base. They can change each month: the app also gets the file
   // from GitHub, so a new table needs no app update.
@@ -54,7 +59,7 @@
       (text) => {
         if (text) {
           times = read(text)
-          if (!(month in times)) month = monthFor(times, new Date())
+          if (!tapped || !(month in times)) month = monthFor(times, new Date())
         }
       },
     )
@@ -62,6 +67,15 @@
   // The current month when the file has it; another month is one tap away (not kept).
   // svelte-ignore state_referenced_locally
   let month = $state(monthFor(times, new Date()))
+  /** A month the FA tapped stays; else the current month is chosen again on each return. */
+  let tapped = false
+  onMount(() => {
+    const again = () => {
+      if (document.visibilityState === 'visible' && !tapped) month = monthFor(times, new Date())
+    }
+    document.addEventListener('visibilitychange', again)
+    return () => document.removeEventListener('visibilitychange', again)
+  })
   const months = $derived(Object.keys(times))
   const table = $derived(times[month] ?? times[monthFor(times, new Date())])
   const bases = $derived(Object.keys(table))
@@ -121,6 +135,11 @@
       : checkTrip(rap, joining ? reportMin - checkIn(ipd) : reportMin, flexAfter),
   )
 
+  // Short call: report within 2 hours of the call, or 3 hours at a co-terminal base (CBA 12.H.1).
+  const coTerminal = $derived(base ? CO_TERMINAL_BASES.includes(base) : coTerminalSwitch)
+  const calledMin = $derived(parseClock(called))
+  const signInBy = $derived(calledMin === null ? null : calledMin + callOut(coTerminal))
+
   /** A time with its day, when it is not the day the RAP starts. */
   function when(m: number): string {
     const day = m < 0 ? ' (the day before)' : m >= 1440 ? ' (the next day)' : ''
@@ -147,6 +166,8 @@
       report,
       ipd,
       nextFull,
+      called,
+      coTerminal: coTerminalSwitch,
     } satisfies Saved)
   })
 
@@ -206,7 +227,10 @@
               role="radio"
               aria-checked={month === m}
               class="month"
-              onclick={() => (month = m)}
+              onclick={() => {
+                month = m
+                tapped = true
+              }}
             >
               {m}
             </button>
@@ -243,14 +267,11 @@
       </div>
     {/if}
   </div>
-  <p class="foot">
-    <RefText
-      text="The usual RAP times for {month}. They can change month to month: check the bid package (CBA 12.G.2)."
-    />
-    {#if !homeBase}
+  {#if !homeBase}
+    <p class="foot">
       <a class="link" href="#/settings/home-base">Set your home base</a> to have it chosen each time.
-    {/if}
-  </p>
+    </p>
+  {/if}
 
   <div class="first">
     <label class="group-title" for="r-start">RAP start</label>
@@ -463,6 +484,51 @@
             text="Check-in {ipd ? '1:15' : '1:00'} before the known departure (CBA 12.G.2)."
           />
         </span>
+      {/if}
+    </section>
+  {/if}
+
+  <h2 class="group-title">Short call</h2>
+  <div class="group">
+    <label class="row" for="r-called">
+      <span>Crew Scheduling called at</span>
+      <TimeField id="r-called" size="row" pad bind:value={called} placeholder="--:--" />
+    </label>
+    {#if !base}
+      <label class="row switch-row">
+        <span>Co-terminal base</span>
+        <input type="checkbox" role="switch" class="switch" bind:checked={coTerminalSwitch} />
+      </label>
+    {/if}
+  </div>
+  <p class="foot">
+    {base
+      ? `${base} is ${coTerminal ? 'a co-terminal base: 3 hours' : 'not a co-terminal base: 2 hours'} from the call.`
+      : 'Co-terminal bases (DCA, LAX, LGA, MIA) get 3 hours from the call; other bases get 2 hours.'}
+  </p>
+
+  {#if signInBy !== null}
+    <section class="result call" aria-label="Sign in by" aria-live="polite">
+      <div class="answer">
+        <span class="answer-label">Sign in by</span>
+        <span class="answer-value">{formatClock(signInBy)}</span>
+        <span class="answer-note">
+          {coTerminal ? '3 hours' : '2 hours'} after the call at {formatClock(
+            calledMin ?? 0,
+          )}{signInBy >= 1440 ? ', the next day' : ''}.
+        </span>
+      </div>
+      <p class="line-note">
+        <RefText
+          text="If you sign in after the crew's sign-in time, you are paid and credited as if you signed in with the crew (CBA 12.H.1)."
+        />
+      </p>
+      {#if base === 'DCA'}
+        <p class="line-note">
+          <RefText
+            text="Former Shuttle Flight Attendants based in DCA when the Shuttle Fence was removed, who live outside the 2-hour report time, keep a 3-hour report time (CBA 12.H.2)."
+          />
+        </p>
       {/if}
     </section>
   {/if}
@@ -749,6 +815,10 @@
     padding: var(--space-4);
     border-radius: var(--radius-group);
     background: color-mix(in srgb, var(--tint) 12%, var(--card));
+  }
+
+  .call {
+    margin-top: var(--space-3);
   }
 
   .answer {

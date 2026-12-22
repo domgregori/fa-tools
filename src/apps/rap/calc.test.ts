@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import reserve from '../../../content/cba/12-reserve-duty.md?raw'
-import { checkIn, checkTrip, rapWindow, type RapInput } from './calc'
+import { checkIn, checkTrip, rapWindow, type RapInput, callOut, CO_TERMINAL_BASES } from './calc'
 
 const hm = (t: string) => {
   const [h, m] = t.split(':').map(Number)
@@ -97,5 +97,18 @@ describe('rest before the RAP (CBA 12.E)', () => {
     expect(
       rapWindow({ ...base, start: hm('12:00'), release: hm('11:59'), lastDay: true }).nextRap,
     ).toBe(true)
+  })
+})
+
+describe('minimum call out (CBA 12.H.1)', () => {
+  it('is 2 hours, and 3 hours at a co-terminal base', () => {
+    expect(reserve).toContain('report within two (2) hours from the time they are notified')
+    expect(reserve).toContain(
+      'Reserve Flight Attendants at co-terminals shall be provided three (3) hours call out',
+    )
+    expect(callOut(false)).toBe(120)
+    expect(callOut(true)).toBe(180)
+    expect([...CO_TERMINAL_BASES]).toEqual(['DCA', 'LAX', 'LGA', 'MIA'])
+    expect(CO_TERMINAL_BASES.includes('DFW')).toBe(false)
   })
 })
