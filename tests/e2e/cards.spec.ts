@@ -54,6 +54,8 @@ test.describe('Cards on Apps: contract pins', () => {
     await pinHere(page, '11.D.1.a')
     await pinHere(page, '10.B')
     await pinHere(page, '11.E')
+    // Tall enough that all three cards are on screen: a mouse drag starts only on the screen.
+    await page.setViewportSize({ width: 1280, height: 1200 })
     await page.goto('./')
     // A new card goes on top.
     await expect(cardAddrs(page)).toHaveText(['CBA 11.E', 'CBA 10.B', 'CBA 11.D.1.a'])
