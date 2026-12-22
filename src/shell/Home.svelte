@@ -32,10 +32,10 @@
   const results = $derived(searchApps(query, ordered))
   const searching = $derived(query.trim().length > 0)
 
-  // Apps shows one row of tools; the others open with a tap. Kept on this device only (not in a
-  // settings link). A search always shows every match.
+  // Apps shows every tool on the first open, so a new FA sees them all; "Show fewer tools" keeps
+  // one row. Kept on this device only (not in a settings link). A search always shows every match.
   const OPEN_KEY = 'home-tools-open'
-  let open = $state(readJSON<boolean>(OPEN_KEY, false))
+  let open = $state(readJSON<boolean>(OPEN_KEY, true))
   let grid = $state<HTMLUListElement>()
   let columns = $state(4)
 

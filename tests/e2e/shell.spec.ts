@@ -361,21 +361,26 @@ test.describe('tool list on Apps', () => {
     const columns = await grid.evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
     )
-    await expect(icons).toHaveCount(columns)
-    const all = page.getByRole('button', { name: 'Show all tools' })
+    // The first open shows every tool.
     const total = apps.length
     expect(total).toBeGreaterThan(columns)
-    await expect(all).toHaveAttribute('aria-expanded', 'false')
-
-    await all.click()
     await expect(icons).toHaveCount(total)
     const fewer = page.getByRole('button', { name: 'Show fewer tools' })
     await expect(fewer).toHaveAttribute('aria-expanded', 'true')
-    await page.reload()
-    await expect(icons).toHaveCount(total)
 
+    // One row, kept after a reload.
     await fewer.click()
     await expect(icons).toHaveCount(columns)
+    const all = page.getByRole('button', { name: 'Show all tools' })
+    await expect(all).toHaveAttribute('aria-expanded', 'false')
+    await page.reload()
+    await expect(icons).toHaveCount(columns)
+
+    await all.click()
+    await expect(icons).toHaveCount(total)
+    await page.reload()
+    await expect(icons).toHaveCount(total)
+    await fewer.click()
 
     // A search shows every match, also a tool past the first row, and no button.
     await page.getByRole('searchbox').fill('codes')
@@ -394,7 +399,7 @@ test.describe('Share App and Donate', () => {
       localStorage.setItem('fa-tools:favorites', JSON.stringify(['donate', 'contacts'])),
     )
     await page.reload()
-    await page.getByRole('button', { name: /^Show all/ }).click()
+    // All the tools show on the first open.
     const names = await page
       .locator('#tool-grid li')
       .evaluateAll((lis) => lis.map((li) => li.textContent?.replace(', favorite', '').trim()))
