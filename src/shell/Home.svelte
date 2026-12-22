@@ -62,7 +62,10 @@
 
 <div class={['home', { typing }]} style:--keyboard="{keyboard}px">
   <header>
-    <h1>FA Tools</h1>
+    <!-- The wordmark: FA in ink, Tools in the second ink, then a hairline and "beta". -->
+    <h1><span class="fa">FA</span> <span class="tools">Tools</span></h1>
+    <span class="rule" aria-hidden="true"></span>
+    <span class="beta">beta</span>
   </header>
 
   <main>
@@ -145,17 +148,38 @@
 
   header {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
   }
 
   h1 {
     font-size: var(--fs-large-title);
-    font-weight: 700;
-    letter-spacing: -0.012em;
+    font-weight: 800;
+    letter-spacing: -0.025em;
     line-height: 1.15;
+  }
+
+  .tools {
+    color: var(--ink-2);
+  }
+
+  /* A hairline between the name and the beta tag, as high as the capitals. */
+  .rule {
+    flex: none;
+    width: 1px;
+    height: 0.65em;
+    margin: 0 12px 0 14px;
+    background: var(--separator);
+    box-shadow: 0 0 0 0.5px var(--separator);
+    font-size: var(--fs-large-title);
+  }
+
+  .beta {
+    font-size: var(--fs-body);
+    font-weight: 600;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+    color: var(--tint);
   }
 
   main {
