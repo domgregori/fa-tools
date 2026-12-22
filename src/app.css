@@ -57,10 +57,11 @@
   --dur-press: 120ms;
   --dur-state: 200ms;
 
-  --tabbar-h: 61px; /* 49px tabs + 12px padding, plus the safe area */
+  /* 49px tabs + 12px padding, plus the safe area. The tabs grow with Settings → Text size. */
+  --tabbar-h: calc(12px + 49px * var(--text-scale));
 
   /* Settings → Text size. The root font size scales every rem (all text); --text-scale scales
-     the app icons with it. The title bar and tab bar keep their size, as on iOS. */
+     the app icons and the tab bar with it. The title bar keeps its size, as on iOS. */
   --text-scale: 1;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

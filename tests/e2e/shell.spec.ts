@@ -340,8 +340,8 @@ test('Text size makes text and app icons larger, and is kept', async ({ page }) 
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'largest')
   await page.goto('./')
   expect((await tile.boundingBox())!.width).toBeCloseTo(before * 1.35, 0)
-  // The tab bar keeps its size.
-  await expect(page.locator('.tab').first()).toHaveCSS('font-size', '10px')
+  // The tab bar grows too: 10px labels become 13.5px.
+  await expect(page.locator('.tab').first()).toHaveCSS('font-size', '13.5px')
 
   await page.goto('./#/settings')
   await page

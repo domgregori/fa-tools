@@ -43,7 +43,7 @@
 
   .tab {
     flex: 0 1 120px;
-    min-height: 49px;
+    min-height: calc(49px * var(--text-scale));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -51,10 +51,16 @@
     gap: 2px;
     border-radius: 10px;
     color: var(--ink-2);
-    font-size: 10px; /* px: the tab bar keeps its height with Settings → Text size */
+    /* px times --text-scale: the labels and icons grow with Settings → Text size. */
+    font-size: calc(10px * var(--text-scale));
     font-weight: 600;
     text-decoration: none;
     transition: color var(--dur-state) var(--ease-out);
+  }
+
+  .tab :global(svg) {
+    width: calc(26px * var(--text-scale));
+    height: calc(26px * var(--text-scale));
   }
 
   .tab[aria-current='page'] {
