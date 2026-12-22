@@ -143,7 +143,6 @@ export const apps: ToolApp[] = [
       'graduation date',
       'hire date',
       'years of service',
-      'longevity',
       'raise',
     ],
     glyph: 'dollar',
