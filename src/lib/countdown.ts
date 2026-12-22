@@ -20,13 +20,18 @@ export interface Countdown {
  * Before `to`: "Boarding in 1h 05m". From `to` to `end`: "Departs in 12m", with `now` set.
  * After `end`, or with bad times: null (no countdown).
  */
-export function countdown(now: Date, to: string, end: string): Countdown | null {
+export function countdown(
+  now: Date,
+  to: string,
+  end: string,
+  labels: [string, string] = ['Boarding in', 'Departs in'],
+): Countdown | null {
   const t = Date.parse(to)
   const e = Date.parse(end)
   if (Number.isNaN(t) || Number.isNaN(e)) return null
   const n = now.getTime()
-  if (n < t) return { label: 'Boarding in', value: span(Math.ceil((t - n) / 60000)), now: false }
-  if (n < e) return { label: 'Departs in', value: span(Math.ceil((e - n) / 60000)), now: true }
+  if (n < t) return { label: labels[0], value: span(Math.ceil((t - n) / 60000)), now: false }
+  if (n < e) return { label: labels[1], value: span(Math.ceil((e - n) / 60000)), now: true }
   return null
 }
 

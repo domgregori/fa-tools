@@ -17,7 +17,8 @@
     "contacts:encode": "node scripts/contacts/encode.ts",
     "cs-dial:encode": "node scripts/cs-dial/encode.ts",
     "cs-dial:check": "node scripts/cs-dial/check.ts",
-    "contacts:check": "node scripts/contacts/check.ts"
+    "contacts:check": "node scripts/contacts/check.ts",
+    "rap:import": "node scripts/rap/import.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

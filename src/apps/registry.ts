@@ -2,7 +2,17 @@ import type { GlyphName } from '../shell/glyphs'
 
 /** Icon colors: system hues, each drawn as a top-light gradient. */
 export type IconColor =
-  'orange' | 'indigo' | 'green' | 'blue' | 'teal' | 'red' | 'purple' | 'yellow' | 'forest' | 'gray'
+  | 'orange'
+  | 'indigo'
+  | 'green'
+  | 'blue'
+  | 'teal'
+  | 'red'
+  | 'purple'
+  | 'yellow'
+  | 'forest'
+  | 'pink'
+  | 'gray'
 
 /** Top and bottom stops of each icon gradient. */
 export const iconGradient: Record<IconColor, [string, string]> = {
@@ -15,6 +25,7 @@ export const iconGradient: Record<IconColor, [string, string]> = {
   purple: ['#c77ef0', '#9a48c9'],
   yellow: ['#ffd84d', '#f0b400'],
   forest: ['#3f9a5e', '#1d6538'],
+  pink: ['#ff7aa8', '#e0457a'],
   gray: ['#a4a4ab', '#76767d'],
 }
 
@@ -233,6 +244,27 @@ export const apps: ToolApp[] = [
     ],
     glyph: 'sabre',
     color: 'forest',
+  },
+  {
+    id: 'rap',
+    name: 'RAP Calc',
+    description: 'Your RAP after reserve rest, the latest report, and if a trip can be assigned.',
+    tags: [
+      'rap',
+      'reserve',
+      'reserve availability period',
+      'reserve rest',
+      'rest',
+      'call out',
+      'callout',
+      'report',
+      'latest report',
+      'flex day',
+      'assign',
+      'legal',
+    ],
+    glyph: 'clock',
+    color: 'pink',
   },
   // Always last, and never a favorite.
   {

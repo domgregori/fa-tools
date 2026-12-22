@@ -38,6 +38,18 @@ describe('countdown', () => {
   })
 })
 
+describe('countdown labels', () => {
+  it('can have the labels of another tool', () => {
+    const at = new Date('2026-12-21T06:00:00')
+    const labels: [string, string] = ['RAP starts in', 'RAP ends in']
+    expect(countdown(at, '2026-12-21T07:00:00', '2026-12-21T19:00:00', labels)).toEqual({
+      label: 'RAP starts in',
+      value: '1h 00m',
+      now: false,
+    })
+  })
+})
+
 describe('nextTimeOfDay', () => {
   const now = new Date('2026-12-21T22:00:00')
   it('is later today, or tomorrow when the time has gone', () => {

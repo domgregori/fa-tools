@@ -55,6 +55,7 @@
     hbr: () => import('./apps/hbr/HbrDoubleUp.svelte') as Promise<{ default: ToolView }>,
     codes: () => import('./apps/codes/Codes.svelte') as Promise<{ default: ToolView }>,
     boarding: () => import('./apps/boarding/Boarding.svelte') as Promise<{ default: ToolView }>,
+    rap: () => import('./apps/rap/RapCalc.svelte') as Promise<{ default: ToolView }>,
     share: () => import('./apps/share/ShareTool.svelte') as Promise<{ default: ToolView }>,
     donate: () => import('./apps/donate/DonateTool.svelte') as Promise<{ default: ToolView }>,
   }

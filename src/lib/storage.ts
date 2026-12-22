@@ -36,7 +36,12 @@ export interface LastAnswer {
   /** Small cards inside the card, for example one per break: "Break 1", "22:00", "00:08". */
   items?: Array<{ label: string; value: string; detail?: string }>
   /** A countdown on the card: ISO times of the event (for example on board) and its end (departure). */
-  countdown?: { to: string; end: string }
+  countdown?: {
+    to: string
+    end: string
+    /** The labels before `to` and before `end`. Missing: "Boarding in" and "Departs in". */
+    labels?: [string, string]
+  }
 }
 
 /** Each tool's newest answer, by tool id. */

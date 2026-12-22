@@ -17,7 +17,9 @@
     return () => clearInterval(timer)
   })
   const countdown = $derived(
-    answer.countdown ? countdownOf(now, answer.countdown.to, answer.countdown.end) : null,
+    answer.countdown
+      ? countdownOf(now, answer.countdown.to, answer.countdown.end, answer.countdown.labels)
+      : null,
   )
   const stateText = $derived(
     answer.state === 'legal' ? 'Legal' : answer.state === 'illegal' ? 'Illegal' : '',

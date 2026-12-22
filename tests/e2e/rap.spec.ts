@@ -1,0 +1,114 @@
+import { expect, test } from './fixtures'
+
+test.describe('RAP Calc', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T05:00:00'))
+  })
+
+  test('the RAP after rest, the latest report, and a trip check', async ({ page }) => {
+    await page.goto('./')
+    await page.getByRole('searchbox').fill('reserve rest')
+    await page
+      .getByRole('link', { name: /RAP Calc/ })
+      .first()
+      .click()
+    await expect(page).toHaveURL(/#\/rap$/)
+
+    const result = page.getByRole('region', { name: 'Your RAP' })
+    await expect(result).toContainText('Enter your RAP start')
+    await page.getByLabel('RAP start').fill('0700')
+    await expect(result).toContainText('07:00–19:00')
+    await expect(result).toContainText('Latest report 21:00')
+
+    // The contract example (12.E.5): rest ends 08:00, so the RAP starts 08:01; the end stays.
+    await page.getByRole('switch', { name: 'Released from a sequence' }).check()
+    await page.getByLabel('Release time').fill('2000')
+    await expect(result).toContainText('08:01–19:00')
+    await expect(result).toContainText('Rest ends 08:00')
+    await expect(result).toContainText('No calls before 04:30')
+    await expect(page.getByRole('link', { name: 'CBA 12.E.5' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'see Rest/DoubleUp' })).toHaveAttribute(
+      'href',
+      '#/hbr',
+    )
+
+    // A trip during the rest, then in the RAP.
+    const trip = page.getByRole('region', { name: 'Trip' })
+    await page.getByLabel('Report time').fill('0745')
+    await expect(trip).toContainText('Cannot be assigned')
+    await expect(trip).toContainText('during your rest')
+    await page.getByLabel('Report time').fill('2100')
+    await expect(trip).toContainText('Can be assigned')
+
+    // The contract example (12.G.2): RAP 03:00-15:00, joining at a known departure of 18:05.
+    await page.getByRole('switch', { name: 'Released from a sequence' }).uncheck()
+    await page.getByLabel('RAP start').fill('0300')
+    await page.getByRole('radio', { name: /Joining a trip in progress/ }).click()
+    await page.getByLabel('Known departure').fill('1805')
+    await expect(trip).toContainText('Cannot be assigned')
+    await expect(trip).toContainText('Report 17:05')
+    await page.getByLabel('Known departure').fill('1800')
+    await expect(trip).toContainText('Can be assigned')
+    await page.getByRole('switch', { name: /IPD flight/ }).check()
+    await expect(trip).toContainText('Report 16:45')
+  })
+
+  test('a Flex Day after the RAP; its card counts down', async ({ page }) => {
+    await page.goto('./#/rap')
+    await page.getByLabel('RAP start').fill('1300')
+    await page.getByRole('switch', { name: 'Flex Day after this RAP' }).check()
+    const result = page.getByRole('region', { name: 'Your RAP' })
+    await expect(result).toContainText('13:00–23:59')
+    await expect(result).toContainText('Latest report 23:59')
+    await page.getByLabel('Report time').fill('0030')
+    await expect(page.getByRole('region', { name: 'Trip' })).toContainText('Flex Day')
+
+    await page.goto('./')
+    const card = page.locator('.cards li', { hasText: 'RAP Calc' })
+    await expect(card).toContainText('13:00–23:59')
+    await expect(card.locator('.countdown')).toHaveText(/^RAP starts in\s*8h 00m$/)
+  })
+
+  test('choose the base and RAP letter: the table fills the start and the end', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T05:00:00'))
+    await page.goto('./#/rap')
+    // The current month is chosen; the file also has the month before and after.
+    const months = page.getByRole('radiogroup', { name: 'Month' })
+    await expect(months.getByRole('radio')).toHaveText(['NOV', 'DEC', 'JAN'])
+    await expect(months.getByRole('radio', { name: 'DEC' })).toHaveAttribute('aria-checked', 'true')
+    await months.getByRole('radio', { name: 'JAN' }).click()
+    await expect(page.getByText('The usual RAP times for JAN.')).toBeVisible()
+    await page.getByLabel('Base').selectOption('DFW')
+    const letters = page.getByRole('radiogroup', { name: 'Your RAP' })
+    await expect(letters.getByRole('radio')).toHaveText([
+      /A\s*0200–1400/,
+      /B\s*0600–1800/,
+      /C\s*1000–2200/,
+      /D\s*1400–0200/,
+    ])
+    await letters.getByRole('radio', { name: /RAP D/ }).click()
+    await expect(page.getByLabel('RAP start')).toHaveValue('14:00')
+    const result = page.getByRole('region', { name: 'Your RAP' })
+    await expect(result).toContainText('14:00–02:00')
+    await expect(result).toContainText('Latest report 04:00 (the next day)')
+
+    // CLT RAP A is 0001-1200: the end from the table, not 12 hours after the start.
+    await page.getByLabel('Base').selectOption('CLT')
+    await letters.getByRole('radio', { name: /RAP A/ }).click()
+    await expect(result).toContainText('00:01–12:00')
+    await expect(letters.getByRole('radio', { name: /RAP A/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+
+    // A typed start that is not in the table: 12 hours, and no letter is chosen.
+    await page.getByLabel('RAP start').fill('0300')
+    await expect(result).toContainText('03:00–15:00')
+    await expect(letters.getByRole('radio', { checked: true })).toHaveCount(0)
+
+    await page.reload()
+    await expect(page.getByLabel('Base')).toHaveValue('CLT')
+  })
+})
