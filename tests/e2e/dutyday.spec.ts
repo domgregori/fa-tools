@@ -1,9 +1,9 @@
 import { expect, test, type Page } from './fixtures'
 
 const Q_TYPE = 'What kind of flying is in this duty period?'
-const Q_STATION = 'Which station do you sign in at?'
+const Q_STATION = 'Which station did you sign in at?'
 const Q_XL_STATION = 'Which station does the flight depart from?'
-const Q_TIME = 'What time do you sign in?'
+const Q_TIME = 'What time did you sign in?'
 const Q_DEPARTURE = 'When is the scheduled departure?'
 const Q_BLOCK = 'What is the block time of the last leg?'
 const Q_LAST_LEG = 'Is the last leg domestic or international?'

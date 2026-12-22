@@ -288,7 +288,9 @@
     >
       <label for="q-station">
         <h2>
-          {isXL ? 'Which station does the flight depart from?' : 'Which station do you sign in at?'}
+          {isXL
+            ? 'Which station does the flight depart from?'
+            : 'Which station did you sign in at?'}
         </h2>
       </label>
       <input
@@ -329,7 +331,7 @@
     >
       <label for="q-time">
         <h2>
-          {isXL ? 'When is the scheduled departure?' : 'What time do you sign in?'}
+          {isXL ? 'When is the scheduled departure?' : 'What time did you sign in?'}
         </h2>
       </label>
       {#if isXL}
