@@ -1,0 +1,266 @@
+---
+title: HBR and Double Ups
+---
+%% Home base rest, buffers, double ups and voluntary extension (VE), from the APFA pages
+%% "Legalities" (charts) and "Buffers", checked against CBA 2.N, 10.D.12, 11.F, 11.I, 11.L,
+%% 11.O, 12.E and 14.D/14.H. This file is made by a script: the 9 rest types share one form.
+%% "%% detail <id>: text" lines are the full answer in the app (Mermaid ignores them).
+%% "class <ids> <kind>" marks each result: rest, pickup, waive, limit or ve.
+flowchart TD
+  S{What do you want to check?}
+  %% detail S: Home base rest (HBR) is the rest at your base between two trips, from release to report. A double up is two trips in one duty day, with no home base rest between them.
+  S -->|Home base rest between two trips| R{What was your last duty period before the rest?}
+  %% detail R: The flying in the duty period sets the rules, not the sequence header. International duty periods have the label NR, MR, LR or XL on your HI3.
+  S -->|A double up: two trips in one duty day| D{Did the first trip block in before you picked up the second?}
+  %% detail D: A double up is two sequences in the same duty day, with at least 30 minutes from the release of the first to the report of the second. CBA 2.N
+  S -->|Waive my duty limits in a delay - VE| V{What kind of duty period are you on?}
+  %% detail V: Voluntary extension (VE): when a delay will put you past your on-duty maximum, Crew Scheduling can offer, and you can agree, to stay on duty longer. You do not have to agree. CBA 11.O
+
+  R -->|Domestic| RD{Are you a Lineholder or a Reserve?}
+  R -->|NIPD| RN{Which NIPD duty period?}
+  %% detail RN: NIPD is international flying that is not to an International Premium Destination such as Europe, Asia or Deep South America. CBA 14.B.3
+  R -->|IPD or Hawaii| RI{Which IPD or Hawaii duty period?}
+  %% detail RI: Long Range: one international segment of more than 12:00 and up to 14:15 block. Extended Long Range: one segment of more than 14:15 block. CBA 14.B.6 and CBA 14.B.7
+  RD -->|Lineholder| DL
+  RD -->|Reserve| DR
+  RN -->|Up to 14:00 of duty| N14
+  RN -->|Mid-Range| NMR
+  RI -->|Hawaii, more than 6:00 block| HI
+  RI -->|Non-Long Range| INR
+  RI -->|Mid-Range| IMR
+  RI -->|Long Range| ILR
+  RI -->|Extended Long Range| IXL
+
+  DL{Domestic Lineholder: what do you want to know?}
+  %% detail DL: Contractual home base rest: 11:00. FAR minimum rest: 10:00.
+  DL -->|My rest, and what a delay does| DLr([Domestic Lineholder: 11:00 home base rest])
+  %% detail DLr: You are scheduled for at least 11:00 of rest at your base, from release to report. CBA 11.I
+  %% detail DLr: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company cannot reduce it.
+  %% detail DLr: If a delay gives you less than 11:00 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail DLr: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  DL -->|I pick up a trip and keep contractual rest| DLp([Pick up with at least 11:45 between the trips])
+  %% detail DLp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 11:00 + 0:45 = 11:45. CBA 10.D.12.a
+  %% detail DLp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail DLp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  DL -->|I waive to FAR rest to pick up a trip| DLw([Waive to 11:30 between the trips])
+  %% detail DLw: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail DLw: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 11:30. Reserve to ETB: 11:30.
+  %% detail DLw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  DR{Domestic Reserve: what do you want to know?}
+  %% detail DR: Contractual home base rest: 12:00. FAR minimum rest: 10:00.
+  DR -->|My rest, and what a delay does| DRr([Domestic Reserve: 12:00 home base rest])
+  %% detail DRr: You are scheduled for at least 12:00 of rest at your base, from release to report. CBA 12.E.1
+  %% detail DRr: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company cannot reduce it.
+  %% detail DRr: If a delay gives you less than 12:00 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail DRr: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  DR -->|I pick up a trip and keep contractual rest| DRp([Pick up with at least 11:45 between the trips])
+  %% detail DRp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 12:00 + 0:45 = 11:45. CBA 10.D.12.a
+  %% detail DRp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail DRp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  DR -->|I waive to FAR rest to pick up a trip| DRw([Waive to 11:30 between the trips])
+  %% detail DRw: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail DRw: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 11:30. Reserve to ETB: 11:30.
+  %% detail DRw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  N14{NIPD, up to 14:00 duty: what do you want to know?}
+  %% detail N14: Contractual home base rest: 12:00. FAR minimum rest: 10:00.
+  N14 -->|My rest, and what a delay does| N14r([NIPD, up to 14:00 duty: 12:00 home base rest])
+  %% detail N14r: You are scheduled for at least 12:00 of rest at your base, from release to report. CBA 14.H.1
+  %% detail N14r: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company can also reduce it, to 10:00. CBA 14.H.1
+  %% detail N14r: If a delay gives you less than 12:00 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail N14r: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  N14 -->|I pick up a trip and keep contractual rest| N14p([Pick up with at least 12:45 between the trips])
+  %% detail N14p: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 12:00 + 0:45 = 12:45. CBA 10.D.12.a
+  %% detail N14p: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail N14p: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  N14 -->|I waive to FAR rest to pick up a trip| N14w([Waive to 11:30 between the trips])
+  %% detail N14w: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail N14w: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 11:30. Reserve to ETB: 11:30.
+  %% detail N14w: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  NMR{NIPD Mid-Range: what do you want to know?}
+  %% detail NMR: Contractual home base rest: 12:00. FAR minimum rest: 10:00.
+  NMR -->|My rest, and what a delay does| NMRr([NIPD Mid-Range: 12:00 home base rest])
+  %% detail NMRr: You are scheduled for at least 12:00 of rest at your base, from release to report. CBA 14.H.1
+  %% detail NMRr: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company can also reduce it, to 10:00. CBA 14.H.1
+  %% detail NMRr: If a delay gives you less than 12:00 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail NMRr: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  NMR -->|I pick up a trip and keep contractual rest| NMRp([Pick up with at least 12:45 between the trips])
+  %% detail NMRp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 12:00 + 0:45 = 12:45. CBA 10.D.12.a
+  %% detail NMRp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail NMRp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  NMR -->|I waive to FAR rest to pick up a trip| NMRw([Waive to 11:30 between the trips])
+  %% detail NMRw: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail NMRw: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 12:00. Reserve to ETB: 11:30.
+  %% detail NMRw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  HI{Hawaii, more than 6:00 block: what do you want to know?}
+  %% detail HI: Contractual home base rest: 14:30. FAR minimum rest: 10:00.
+  HI -->|My rest, and what a delay does| HIr([Hawaii, more than 6:00 block: 14:30 home base rest])
+  %% detail HIr: You are scheduled for at least 14:30 of rest at your base, from release to report. CBA 14.H.2
+  %% detail HIr: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company cannot reduce it.
+  %% detail HIr: If a delay gives you less than 14:30 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail HIr: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  HI -->|I pick up a trip and keep contractual rest| HIp([Pick up with at least 15:15 between the trips])
+  %% detail HIp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 14:30 + 0:45 = 15:15. CBA 10.D.12.a
+  %% detail HIp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail HIp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  HI -->|I waive to FAR rest to pick up a trip| HIw([Waive to 11:30 between the trips])
+  %% detail HIw: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail HIw: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 12:00. Reserve to ETB: 11:30.
+  %% detail HIw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  INR{IPD Non-Long Range: what do you want to know?}
+  %% detail INR: Contractual home base rest: 14:30. FAR minimum rest: 10:00.
+  INR -->|My rest, and what a delay does| INRr([IPD Non-Long Range: 14:30 home base rest])
+  %% detail INRr: You are scheduled for at least 14:30 of rest at your base, from release to report. CBA 14.H.2
+  %% detail INRr: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company cannot reduce it.
+  %% detail INRr: If a delay gives you less than 14:30 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail INRr: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  INR -->|I pick up a trip and keep contractual rest| INRp([Pick up with at least 15:15 between the trips])
+  %% detail INRp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 14:30 + 0:45 = 15:15. CBA 10.D.12.a
+  %% detail INRp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail INRp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  INR -->|I waive to FAR rest to pick up a trip| INRw([Waive to 11:30 between the trips])
+  %% detail INRw: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail INRw: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 11:30. Reserve to ETB: 11:30.
+  %% detail INRw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  IMR{IPD Mid-Range: what do you want to know?}
+  %% detail IMR: Contractual home base rest: 14:30. FAR minimum rest: 10:00.
+  IMR -->|My rest, and what a delay does| IMRr([IPD Mid-Range: 14:30 home base rest])
+  %% detail IMRr: You are scheduled for at least 14:30 of rest at your base, from release to report. CBA 14.H.2
+  %% detail IMRr: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company cannot reduce it.
+  %% detail IMRr: If a delay gives you less than 14:30 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail IMRr: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  IMR -->|I pick up a trip and keep contractual rest| IMRp([Pick up with at least 15:15 between the trips])
+  %% detail IMRp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 14:30 + 0:45 = 15:15. CBA 10.D.12.a
+  %% detail IMRp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail IMRp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  IMR -->|I waive to FAR rest to pick up a trip| IMRw([Waive to 11:30 between the trips])
+  %% detail IMRw: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail IMRw: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 12:00. Reserve to ETB: 11:30.
+  %% detail IMRw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  ILR{IPD Long Range: what do you want to know?}
+  %% detail ILR: Contractual home base rest: 36:00. FAR minimum rest: 10:00.
+  ILR -->|My rest, and what a delay does| ILRr([IPD Long Range: 36:00 home base rest])
+  %% detail ILRr: You are scheduled for at least 36:00 of rest at your base, from release to report. CBA 14.H.2.a
+  %% detail ILRr: In actual operations, you can choose to reduce it to the FAR minimum of 10:00. The company cannot reduce it.
+  %% detail ILRr: If a delay gives you less than 36:00 but at least 10:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 10:00 and fly it.
+  %% detail ILRr: If a delay gives you less than 10:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  ILR -->|I pick up a trip and keep contractual rest| ILRp([Pick up with at least 36:45 between the trips])
+  %% detail ILRp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 36:00 + 0:45 = 36:45. CBA 10.D.12.a
+  %% detail ILRp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail ILRp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  ILR -->|I waive to FAR rest to pick up a trip| ILRw([Waive to 11:30 between the trips])
+  %% detail ILRw: You can waive to the FAR minimum rest plus a 1:30 buffer: 10:00 + 1:30 = 11:30 between the release of the first trip and the report of the second. CBA 10.D.12.a
+  %% detail ILRw: Pick up in UBL, TTS or ETB: 11:30. Waiver in PBS: 12:00. Reserve to ETB: 11:30.
+  %% detail ILRw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 10:00 if the first trip is late. CBA 10.D.12.a
+
+  IXL{IPD Extended Long Range: what do you want to know?}
+  %% detail IXL: Contractual home base rest: 48:00. FAR minimum rest: 24:00.
+  IXL -->|My rest, and what a delay does| IXLr([IPD Extended Long Range: 48:00 home base rest])
+  %% detail IXLr: You are scheduled for at least 48:00 of rest at your base, from release to report. CBA 14.H.2.b
+  %% detail IXLr: In actual operations, you can choose to reduce it to the FAR minimum of 24:00. The company cannot reduce it.
+  %% detail IXLr: If a delay gives you less than 48:00 but at least 24:00, you are contractually illegal for your next trip. You can choose to reduce your rest to 24:00 and fly it.
+  %% detail IXLr: If a delay gives you less than 24:00, you are FAR illegal for your next trip. You cannot fly it. Use [Pay Protection](#/pay) to see if you are paid for it.
+  IXL -->|I pick up a trip and keep contractual rest| IXLp([Pick up with at least 48:45 between the trips])
+  %% detail IXLp: PBS, TTS and ETB keep your contractual rest plus a 45 minute buffer between the release of the first trip and the report of the second: 48:00 + 0:45 = 48:45. CBA 10.D.12.a
+  %% detail IXLp: The buffer protects your rest if the first trip is late. You do not need a buffer when the first trip is already finished.
+  %% detail IXLp: A trip that starts on the same day as the one you finish needs a waiver in PBS, TTS and ETB, with the same rest and buffer. CBA 10.D.12.b
+  IXL -->|I waive to FAR rest to pick up a trip| IXLw([Waive to 25:30 between the trips])
+  %% detail IXLw: You can waive the Extended Long Range rest, but only to 24:00. With the 1:30 buffer, the trips need at least 25:30 between them. CBA 14.H.3 and CBA 10.D.12.a
+  %% detail IXLw: Pick up in UBL, TTS or ETB: 25:30. Waiver in PBS: 25:30. Reserve to ETB: 25:30.
+  %% detail IXLw: In actual operations, when you choose this waiver, you must reduce your rest to the FAR minimum of 24:00 if the first trip is late. CBA 10.D.12.a
+
+  D -->|No, the first trip is not finished| DB[30 minutes between the trips]
+  %% detail DB: You need at least 30 minutes from the release of the first trip to the report of the second. This is the double up buffer. CBA 10.D.12.c
+  %% detail DB: Home base rest does not apply between the two trips of a double up.
+  DB --> DT
+  D -->|Yes, the first trip blocked in| DN[No buffer needed]
+  %% detail DN: The 30 minute buffer does not apply once the first trip blocks in. The duty limits of the double up still apply.
+  DN --> DT
+  DT{What are the two duty periods?}
+  %% detail DT: Your duty day counts from the report of the first trip to the release of the second, with the time between them. The duty limits are from the Double-Up On-Duty Limitations chart.
+  DT -->|Flying, then training| DU1([Flying, then training: 16:00 scheduled])
+  %% detail DU1: The two trips together can be scheduled for up to 16:00 of duty, from the report of the first trip to the release of the second, with the time between them.
+  %% detail DU1: The chart gives no actual operations limit for flying to training.
+  %% detail DU1: PBS does not give you a double up unless you set the waiver. A double up cannot be scheduled past the FAR limits, for example 24 hours off in 7 days. CBA 10.D.12.c
+  %% detail DU1: The two trips together must meet the contractual rest rules as one sequence, unless you waive this. CBA 10.D.12.d
+  DT -->|Training, then domestic| DU2([Training, then domestic: 14:00 scheduled, 15:00 actual])
+  %% detail DU2: The two trips together can be scheduled for up to 14:00 of duty, from the report of the first trip to the release of the second, with the time between them.
+  %% detail DU2: In actual operations, you can stay on duty up to 15:00. After that, you can only continue with a voluntary extension (VE).
+  %% detail DU2: PBS does not give you a double up unless you set the waiver. A double up cannot be scheduled past the FAR limits, for example 24 hours off in 7 days. CBA 10.D.12.c
+  %% detail DU2: The two trips together must meet the contractual rest rules as one sequence, unless you waive this. CBA 10.D.12.d
+  DT -->|Training, then NIPD or IPD| DU3([Training, then NIPD or IPD: 14:00 scheduled, 16:00 actual])
+  %% detail DU3: The two trips together can be scheduled for up to 14:00 of duty, from the report of the first trip to the release of the second, with the time between them.
+  %% detail DU3: In actual operations, you can stay on duty up to 16:00. After that, you can only continue with a voluntary extension (VE).
+  %% detail DU3: PBS does not give you a double up unless you set the waiver. A double up cannot be scheduled past the FAR limits, for example 24 hours off in 7 days. CBA 10.D.12.c
+  %% detail DU3: The two trips together must meet the contractual rest rules as one sequence, unless you waive this. CBA 10.D.12.d
+  DT -->|Domestic, then domestic| DU4([Domestic, then domestic: 14:00 scheduled, 15:00 actual])
+  %% detail DU4: The two trips together can be scheduled for up to 14:00 of duty, from the report of the first trip to the release of the second, with the time between them.
+  %% detail DU4: In actual operations, you can stay on duty up to 15:00. After that, you can only continue with a voluntary extension (VE).
+  %% detail DU4: Legal: the first trip reports at 0600 and releases at 1000. The second trip reports at 1130 and releases at 1800. From 0600 to 1800 is 12:00, which is less than 14:00.
+  %% detail DU4: Illegal: the first trip reports at 0600 and releases at 1200. The second trip reports at 1400 and releases at 2100. From 0600 to 2100 is 15:00, which is more than 14:00.
+  %% detail DU4: PBS does not give you a double up unless you set the waiver. A double up cannot be scheduled past the FAR limits, for example 24 hours off in 7 days. CBA 10.D.12.c
+  %% detail DU4: The two trips together must meet the contractual rest rules as one sequence, unless you waive this. CBA 10.D.12.d
+  DT -->|Domestic, NIPD or IPD, then NIPD or IPD| DU5([Domestic, NIPD or IPD, then NIPD or IPD: 14:00 scheduled, 16:00 actual])
+  %% detail DU5: The two trips together can be scheduled for up to 14:00 of duty, from the report of the first trip to the release of the second, with the time between them.
+  %% detail DU5: In actual operations, you can stay on duty up to 16:00. After that, you can only continue with a voluntary extension (VE).
+  %% detail DU5: PBS does not give you a double up unless you set the waiver. A double up cannot be scheduled past the FAR limits, for example 24 hours off in 7 days. CBA 10.D.12.c
+  %% detail DU5: The two trips together must meet the contractual rest rules as one sequence, unless you waive this. CBA 10.D.12.d
+  DT -->|NIPD or IPD, then domestic, NIPD or IPD| DU6([NIPD or IPD, then domestic, NIPD or IPD: 14:00 scheduled, 16:00 actual])
+  %% detail DU6: The two trips together can be scheduled for up to 14:00 of duty, from the report of the first trip to the release of the second, with the time between them.
+  %% detail DU6: In actual operations, you can stay on duty up to 16:00. After that, you can only continue with a voluntary extension (VE).
+  %% detail DU6: PBS does not give you a double up unless you set the waiver. A double up cannot be scheduled past the FAR limits, for example 24 hours off in 7 days. CBA 10.D.12.c
+  %% detail DU6: The two trips together must meet the contractual rest rules as one sequence, unless you waive this. CBA 10.D.12.d
+
+  V -->|Domestic| VD([Domestic: up to 4 hours past your operational maximum])
+  %% detail VD: Your operational on-duty maximum is from the CBA 11.F chart, by your report time in home base time. Report 0500 to 1659: 15:00. Report 1700 to 2259: 13:00. Report 2300 to 0459: 12:00.
+  %% detail VD: With VE you can stay on duty up to 4 hours past it. Up to 3 hours past: 200% pay and 100% credit for the duty period. More than 3 hours, up to 4: 300% pay and 100% credit. CBA 11.O.1.a
+  %% detail VD: VE pay is the greater of call out pay, flight time or duty rig. You get the VE pay even if the duty limit is not passed in the end. CBA 11.O.1.b
+  %% detail VD: When you agree, you and the company cannot take it back. Your rest rules apply at the end of the extended duty period. CBA 11.O.3
+  %% detail VD: If the VE makes you illegal for your next trip, you are pay protected for it. If you do not agree, you keep all your pay protections. CBA 11.O.4
+  %% detail VD: Crew Tracking offers VE in ECS, and you accept or decline it there. You can also tell them in ECS that you are interested, with Contact AA, then Voluntary Extension Interest (VE).
+  V -->|ODAN| VO([ODAN: up to 4 hours past 15:00])
+  %% detail VO: An ODAN can be scheduled for up to 14:00 of duty, and you can be required to stay up to 15:00 to finish it. CBA 11.L.1
+  %% detail VO: With VE you can stay on duty up to 4 hours past this limit. Up to 3 hours past: 200% pay and 100% credit. More than 3 hours, up to 4: 300% pay and 100% credit.
+  %% detail VO: The break and hotel time of an ODAN are part of the one duty period, so all of it counts in the VE pay.
+  %% detail VO: When you agree, you and the company cannot take it back. Your rest rules apply at the end of the extended duty period. CBA 11.O.3
+  %% detail VO: If the VE makes you illegal for your next trip, you are pay protected for it. If you do not agree, you keep all your pay protections. CBA 11.O.4
+  %% detail VO: Crew Tracking offers VE in ECS, and you accept or decline it there. You can also tell them in ECS that you are interested, with Contact AA, then Voluntary Extension Interest (VE).
+  V -->|Double up| VU([Double up: VE pay from the first report])
+  %% detail VU: You can agree to go past the duty limits of CBA 11.F and the Double-Up On-Duty Limitations chart.
+  %% detail VU: VE pay starts at the report time of the first trip and ends 15 minutes after the actual block in of the second trip. CBA 11.O.2
+  %% detail VU: All other VE rules of CBA 11.O apply: up to 4 hours past the limit, with 200% pay up to 3 hours and 300% pay after that.
+  %% detail VU: When you agree, you and the company cannot take it back. Your rest rules apply at the end of the extended duty period. CBA 11.O.3
+  %% detail VU: If the VE makes you illegal for your next trip, you are pay protected for it. If you do not agree, you keep all your pay protections. CBA 11.O.4
+  %% detail VU: Crew Tracking offers VE in ECS, and you accept or decline it there. You can also tell them in ECS that you are interested, with Contact AA, then Voluntary Extension Interest (VE).
+  V -->|International Non-Long Range| VNR([Non-Long Range: up to 20:00 on duty])
+  %% detail VNR: You cannot be required to stay on duty more than 16:00. With VE you can stay up to 20:00. CBA 14.D.1.b
+  %% detail VNR: More than 16:00: 200% pay, with premiums, and 100% credit for the duty period. More than 19:00, up to 20:00: 300% pay, with premiums, and 100% credit. CBA 14.D.1.b
+  %% detail VNR: You get the 200% pay even if the duty limit is not passed in the end.
+  %% detail VNR: When you agree, you and the company cannot take it back. Your rest rules apply at the end of the extended duty period. CBA 11.O.3
+  %% detail VNR: If the VE makes you illegal for your next trip, you are pay protected for it. If you do not agree, you keep all your pay protections. CBA 11.O.4
+  %% detail VNR: Crew Tracking offers VE in ECS, and you accept or decline it there. You can also tell them in ECS that you are interested, with Contact AA, then Voluntary Extension Interest (VE).
+  V -->|International Mid-Range| VMR([Mid-Range: 200% pay past 16:00])
+  %% detail VMR: A Mid-Range duty period can be scheduled or rescheduled up to 15:00 on duty. You cannot be required to stay more than 17:00. CBA 14.D.2
+  %% detail VMR: More than 16:00 on duty in actual operations: 200% pay, with premiums, and 100% credit for the duty period.
+  %% detail VMR: A flight that needs an operational fuel stop uses the 18:00 limit. CBA 14.D.2.b
+  %% detail VMR: When you agree, you and the company cannot take it back. Your rest rules apply at the end of the extended duty period. CBA 11.O.3
+  %% detail VMR: If the VE makes you illegal for your next trip, you are pay protected for it. If you do not agree, you keep all your pay protections. CBA 11.O.4
+  %% detail VMR: Crew Tracking offers VE in ECS, and you accept or decline it there. You can also tell them in ECS that you are interested, with Contact AA, then Voluntary Extension Interest (VE).
+  V -->|International Long Range| VLR([Long Range: 200% pay past 18:00, never more than 19:00])
+  %% detail VLR: You cannot be required to stay on duty more than 18:00. With VE you can stay longer, but never more than 19:00. CBA 14.D.3.b
+  %% detail VLR: More than 18:00: 200% pay, with premiums, and 100% credit for the duty period. You get it even if the duty limit is not passed in the end.
+  %% detail VLR: When you agree, you and the company cannot take it back. Your rest rules apply at the end of the extended duty period. CBA 11.O.3
+  %% detail VLR: If the VE makes you illegal for your next trip, you are pay protected for it. If you do not agree, you keep all your pay protections. CBA 11.O.4
+  %% detail VLR: Crew Tracking offers VE in ECS, and you accept or decline it there. You can also tell them in ECS that you are interested, with Contact AA, then Voluntary Extension Interest (VE).
+
+  class DLr,DRr,N14r,NMRr,HIr,INRr,IMRr,ILRr,IXLr rest
+  class DLp,DRp,N14p,NMRp,HIp,INRp,IMRp,ILRp,IXLp pickup
+  class DLw,DRw,N14w,NMRw,HIw,INRw,IMRw,ILRw,IXLw waive
+  class DU1,DU2,DU3,DU4,DU5,DU6 limit
+  class VD,VO,VU,VNR,VMR,VLR ve

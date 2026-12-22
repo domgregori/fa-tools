@@ -1,7 +1,8 @@
 import type { GlyphName } from '../shell/glyphs'
 
 /** Icon colors: system hues, each drawn as a top-light gradient. */
-export type IconColor = 'orange' | 'indigo' | 'green' | 'blue' | 'teal' | 'red' | 'purple' | 'gray'
+export type IconColor =
+  'orange' | 'indigo' | 'green' | 'blue' | 'teal' | 'red' | 'purple' | 'yellow' | 'gray'
 
 /** Top and bottom stops of each icon gradient. */
 export const iconGradient: Record<IconColor, [string, string]> = {
@@ -12,6 +13,7 @@ export const iconGradient: Record<IconColor, [string, string]> = {
   teal: ['#4fc8dc', '#1e98ae'],
   red: ['#ff6b60', '#e5352b'],
   purple: ['#c77ef0', '#9a48c9'],
+  yellow: ['#ffd84d', '#f0b400'],
   gray: ['#a4a4ab', '#76767d'],
 }
 
@@ -165,6 +167,31 @@ export const apps: ToolApp[] = [
     ],
     glyph: 'fireworks',
     color: 'red',
+  },
+  {
+    id: 'hbr',
+    name: 'HBR-DoubleUp',
+    description: 'Home base rest and how far you can waive it, double up limits, and VE.',
+    tags: [
+      'hbr',
+      'home base rest',
+      'rest',
+      'waive',
+      'waiver',
+      'buffer',
+      'double up',
+      'doubleup',
+      'legal',
+      'legality',
+      'illegal',
+      'far rest',
+      'contractual rest',
+      've',
+      'voluntary extension',
+      'duty limits',
+    ],
+    glyph: 'moon',
+    color: 'yellow',
   },
 ]
 
