@@ -148,6 +148,24 @@ export const apps: ToolApp[] = [
     glyph: 'dollar',
     color: 'blue',
   },
+  {
+    id: 'holidays',
+    name: 'Holidays',
+    description: 'Critical periods, incentive points and the double-pay Holiday Days.',
+    tags: [
+      'holiday',
+      'holiday pay',
+      'double pay',
+      'critical period',
+      'incentive point',
+      'thanksgiving',
+      'christmas',
+      'new year',
+      'july',
+    ],
+    glyph: 'fireworks',
+    color: 'red',
+  },
 ]
 
 export function findApp(id: string): ToolApp | undefined {
