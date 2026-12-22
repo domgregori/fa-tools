@@ -11,6 +11,7 @@
  * (with the reason). When a tool saves something new, add its key here. A test reads the source
  * for every `…_KEY = '…'` and fails when a key is in neither list.
  */
+import { isGraduationDate } from '../apps/payrate/graduation'
 import { decodeLogin } from '../apps/csdial/login'
 import type { CbaPin } from './pins'
 import { readJSON, writeJSON } from './storage'
@@ -47,6 +48,9 @@ export const SETTINGS: Record<string, Check> = {
   'card-order': isStringList,
   'dutyday-input': isToolValues,
   'breaks-input': isToolValues,
+  'pay-rate-input': isToolValues,
+  // The graduation date for Pay Rate (src/apps/payrate/graduation.ts).
+  'graduation-date': (v) => isGraduationDate(v),
   'contacts-pins': isStringList,
   // The CS Quick Dial login, encoded (src/apps/csdial/login.ts).
   'cs-login': (v) => decodeLogin(v) !== null,
@@ -202,6 +206,8 @@ export function describeSettings(data: Settings): string[] {
   }
   const size = data['text-size'] as string | undefined
   if (size) lines.push(`Text size: ${size[0].toUpperCase()}${size.slice(1)}`)
+  if (isGraduationDate(data['graduation-date']))
+    lines.push(`Graduation date: ${data['graduation-date']}`)
   const cs = decodeLogin(data['cs-login'])
   if (cs?.employee) lines.push(`CS Quick Dial login (employee ${cs.employee})`)
   const dialPins = data['cs-dial-pins'] as unknown[] | undefined
@@ -209,6 +215,7 @@ export function describeSettings(data: Settings): string[] {
   const tools = [
     data['dutyday-input'] && 'Dutyday Calc',
     data['breaks-input'] && 'Breaks Calc',
+    data['pay-rate-input'] && 'Pay Rate',
   ].filter(Boolean)
   if (tools.length) lines.push(`Your values in ${tools.join(' and ')}`)
   return lines

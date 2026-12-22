@@ -50,6 +50,7 @@
     pay: () => import('./apps/pay/PayProtection.svelte') as Promise<{ default: ToolView }>,
     contacts: () => import('./apps/contacts/Contacts.svelte') as Promise<{ default: ToolView }>,
     'cs-dial': () => import('./apps/csdial/CsDial.svelte') as Promise<{ default: ToolView }>,
+    'pay-rate': () => import('./apps/payrate/PayRate.svelte') as Promise<{ default: ToolView }>,
   }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */

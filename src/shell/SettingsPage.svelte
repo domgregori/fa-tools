@@ -3,6 +3,7 @@
   import { tick } from 'svelte'
   import { flash } from '../lib/flash'
   import CsLoginSettings from './CsLoginSettings.svelte'
+  import GraduationSettings from './GraduationSettings.svelte'
   import MoveSettings from './MoveSettings.svelte'
   import SectionPage from './SectionPage.svelte'
 
@@ -87,6 +88,8 @@
   <p class="group-note">
     {sizes.find((s) => s.value === textSize)?.label ?? 'Default'}. Text and app icons grow together.
   </p>
+
+  <GraduationSettings />
 
   <CsLoginSettings />
 

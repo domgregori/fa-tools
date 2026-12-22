@@ -131,6 +131,24 @@ export const apps: ToolApp[] = [
     glyph: 'dialpad',
     color: 'purple',
   },
+  {
+    id: 'pay-rate',
+    name: 'Pay Rate',
+    description: 'Your hourly rate from the contract, and pay for your credit hours.',
+    tags: [
+      'pay',
+      'rate',
+      'hourly',
+      'wage',
+      'graduation date',
+      'hire date',
+      'years of service',
+      'longevity',
+      'raise',
+    ],
+    glyph: 'dollar',
+    color: 'blue',
+  },
 ]
 
 export function findApp(id: string): ToolApp | undefined {

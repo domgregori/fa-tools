@@ -30,6 +30,7 @@ const sample = {
   'breaks-input': { breaks: 3, round5: true, midOn: false, midLength: '45m', midAfter: null },
   'contacts-pins': ['Crew Scheduling'],
   'cs-dial-pins': ['#33', '23'],
+  'graduation-date': '2020-03-15',
 }
 
 describe('settings link', () => {
@@ -58,7 +59,9 @@ describe('settings link', () => {
       'breaks-input': sample['breaks-input'],
       'contacts-pins': sample['contacts-pins'],
       'cs-dial-pins': sample['cs-dial-pins'],
+      'graduation-date': sample['graduation-date'],
     })
+    expect(cleanSettings({ 'graduation-date': '2020-02-30' })).toEqual({})
     expect(cleanSettings({ 'cs-dial-pins': ['#33', 'x<'] })).toEqual({})
     expect(cleanSettings('text')).toEqual({})
     expect(cleanSettings({ 'cba-pins': [{ addr: 1 }] })).toEqual({})
@@ -102,6 +105,7 @@ describe('settings link', () => {
       '1 pinned contact',
       'Appearance: Dark',
       'Text size: Larger',
+      'Graduation date: 2020-03-15',
       '2 pinned quick dials',
       'Your values in Dutyday Calc and Breaks Calc',
     ])
