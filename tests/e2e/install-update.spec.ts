@@ -6,7 +6,7 @@ const ANDROID =
   'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36'
 
 const installHelp = (page: Page) =>
-  page.getByRole('region', { name: 'Add FA Tools to your Home Screen' })
+  page.getByRole('region', { name: 'To use offline, add FA Tools to your Home Screen' })
 
 async function freshStart(page: Page) {
   await page.goto('./')

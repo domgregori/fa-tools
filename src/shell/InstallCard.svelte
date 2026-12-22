@@ -24,7 +24,7 @@
   <div class="head">
     <img class="icon" src="{import.meta.env.BASE_URL}pwa-64x64.png" alt="" width="44" height="44" />
     <div>
-      <h2 id="install-title">Add FA Tools to your Home Screen</h2>
+      <h2 id="install-title">To use offline, add FA Tools to your Home Screen</h2>
       <p class="why">It opens like an app and works with no signal.</p>
     </div>
     <button type="button" class="close" onclick={onDismiss} aria-label="Hide install help">
