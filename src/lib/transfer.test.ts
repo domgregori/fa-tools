@@ -8,6 +8,7 @@ import {
   describeSettings,
   encodeSettings,
   importLink,
+  linkFromText,
   NOT_MOVED,
   SETTINGS,
 } from './transfer'
@@ -25,7 +26,6 @@ const sample = {
   'text-size': 'larger',
   'cba-pins': ['11.D.1.a', 'IT.3'],
   'card-order': ['pin:11.D.1.a', 'answer:dutyday'],
-  'contacts-base': 'MIA',
   'dutyday-input': { kind: 'domestic', station: 'MIA', signIn: '06:00', tried: true },
   'breaks-input': { breaks: 3, round5: true, midOn: false, midLength: '45m', midAfter: null },
   'contacts-pins': ['Crew Scheduling'],
@@ -74,6 +74,14 @@ describe('settings link', () => {
     expect(await decodeSettings(await encodeSettings({ answers: {} }))).toBeNull()
   })
 
+  it('keeps only the link from a pasted message', () => {
+    expect(linkFromText('My FA Tools settings. Open this link: https://x.test/#/import/1.ab')).toBe(
+      'https://x.test/#/import/1.ab',
+    )
+    expect(linkFromText('https://x.test/#/import/1.ab thanks')).toBe('https://x.test/#/import/1.ab')
+    expect(linkFromText('1.ab')).toBe('1.ab')
+  })
+
   it('finds the code in a pasted link or alone', () => {
     const link = importLink('https://example.com/fa-tools/', '1.abc_D-9')
     expect(link).toBe('https://example.com/fa-tools/#/import/1.abc_D-9')
@@ -94,11 +102,12 @@ describe('settings link', () => {
       '1 pinned contact',
       'Appearance: Dark',
       'Text size: Larger',
-      'Contacts base: MIA',
       '2 pinned quick dials',
       'Your values in Dutyday Calc and Breaks Calc',
     ])
-    expect(describeSettings({ 'contacts-base': '' })).toEqual(['Contacts base: All bases'])
+    // The base chosen in Contacts stays on the old phone.
+    expect(describeSettings({ 'contacts-base': 'MIA' })).toEqual([])
+    expect(cleanSettings({ 'contacts-base': 'MIA' })).toEqual({})
   })
 
   it('moves each storage key the app uses, or says why not', () => {

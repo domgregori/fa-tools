@@ -75,7 +75,6 @@ test.describe('Move to a new phone', () => {
       '2 favorite tools',
       '1 pinned contract place',
       'Appearance: Dark',
-      'Contacts base: MIA',
       'Your values in Breaks Calc',
     ])
     await page.getByRole('button', { name: 'Import' }).click()
@@ -108,12 +107,21 @@ test.describe('Move to a new phone', () => {
     // The Paste button reads the clipboard; the text around the link does not matter.
     await page.evaluate((t) => navigator.clipboard.writeText(t), `My settings: ${link}`)
     await page.getByRole('button', { name: 'Paste' }).click()
+    // Only the link stays in the field.
+    await expect(field).toHaveValue(link)
+    // A paste in the field does the same.
+    await field.fill('')
+    await field.focus()
+    await page.keyboard.press('ControlOrMeta+V')
+    await expect(field).toHaveValue(link)
     await expect(next).toBeEnabled()
     await next.click()
     await expect(page.getByRole('heading', { name: 'Import settings' })).toBeVisible()
     await page.getByRole('button', { name: 'Import' }).click()
     await expect(page.getByRole('searchbox', { name: 'Search tools' })).toBeVisible()
-    expect(await stored(page, 'contacts-base')).toBe('MIA')
+    expect(await stored(page, 'favorites')).toEqual(OLD.favorites)
+    // The base chosen in Contacts stays on the old phone.
+    expect(await stored(page, 'contacts-base')).toBeNull()
   })
 
   test('Cancel changes nothing; a broken link says so', async ({ page }) => {

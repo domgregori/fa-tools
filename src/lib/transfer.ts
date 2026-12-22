@@ -45,7 +45,6 @@ export const SETTINGS: Record<string, Check> = {
   // Only the places: Import gets each title and text from the contract (pinsFromPlaces).
   'cba-pins': (v) => Array.isArray(v) && v.length <= 200 && v.map(placeOf).every(isPlace),
   'card-order': isStringList,
-  'contacts-base': (v) => isString(v) && /^[A-Z]{0,4}$/.test(v),
   'dutyday-input': isToolValues,
   'breaks-input': isToolValues,
   'contacts-pins': isStringList,
@@ -64,6 +63,7 @@ export const NOT_MOVED: Record<string, string> = {
   'install-dismissed': 'the install help shows again on the new phone',
   'content-cache': 'the new phone downloads the newest contacts and charts again',
   'cba-letters-open': 'a small display state of the contract list',
+  'contacts-base': 'the base chosen in Contacts: the FA chooses it again on the new phone',
 }
 
 export type Settings = Record<string, unknown>
@@ -167,6 +167,14 @@ export function codeFromRoute(route: string): string | null {
   return route.startsWith(IMPORT_ROUTE) ? route.slice(IMPORT_ROUTE.length) : null
 }
 
+/**
+ * Pasted text with only the link in it: "My settings: https://…" gives "https://…". Text
+ * with no link stays as it is.
+ */
+export function linkFromText(text: string): string {
+  return /https?:\/\/\S+/.exec(text)?.[0] ?? text
+}
+
 /** The code in pasted text: a whole settings link, or the code alone. Null when there is none. */
 export function codeFromText(text: string): string | null {
   const t = text.trim()
@@ -194,8 +202,6 @@ export function describeSettings(data: Settings): string[] {
   }
   const size = data['text-size'] as string | undefined
   if (size) lines.push(`Text size: ${size[0].toUpperCase()}${size.slice(1)}`)
-  const base = data['contacts-base'] as string | undefined
-  if (base !== undefined) lines.push(`Contacts base: ${base || 'All bases'}`)
   const cs = decodeLogin(data['cs-login'])
   if (cs?.employee) lines.push(`CS Quick Dial login (employee ${cs.employee})`)
   const dialPins = data['cs-dial-pins'] as unknown[] | undefined

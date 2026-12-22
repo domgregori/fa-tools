@@ -1,6 +1,12 @@
 <script lang="ts">
   import { appUrl, shareLink, type ShareResult } from '../lib/share'
-  import { codeFromText, encodeSettings, importLink, readSettings } from '../lib/transfer'
+  import {
+    codeFromText,
+    encodeSettings,
+    importLink,
+    linkFromText,
+    readSettings,
+  } from '../lib/transfer'
   import Glyph from './Glyph.svelte'
 
   // Settings → Move to a new phone. Share sends a link with the settings in it. Import takes
@@ -40,10 +46,15 @@
 
   async function paste() {
     try {
-      pasted = await navigator.clipboard.readText()
+      pasted = linkFromText(await navigator.clipboard.readText())
     } catch {
       // Refused or empty: the user can paste in the field.
     }
+  }
+
+  // A paste in the field keeps only the link (the message around it goes).
+  function onInput(e: Event) {
+    if ((e as InputEvent).inputType === 'insertFromPaste') pasted = linkFromText(pasted)
   }
 
   function goImport() {
@@ -75,6 +86,7 @@
         id="import-text"
         rows="3"
         bind:value={pasted}
+        oninput={onInput}
         placeholder="https://…/#/import/1.…"
         autocapitalize="off"
         autocomplete="off"
