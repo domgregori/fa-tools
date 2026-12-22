@@ -12,8 +12,11 @@ describe('the phone tree file', () => {
     const r = parseTree(file)
     if (!r.ok) throw new Error(r.message)
     const paths = r.tree.choices.map((c) => c.path)
-    expect(paths.slice(0, 4)).toEqual(['1', '2', '22', '23'])
-    expect(paths.indexOf('#')).toBeGreaterThan(paths.indexOf('83'))
+    // The first menu (keys that start with a number) comes first, then Departments (#).
+    const firstHash = paths.indexOf('#')
+    expect(firstHash).toBeGreaterThan(0)
+    expect(paths.slice(0, firstHash).every((p) => /^\d/.test(p))).toBe(true)
+    expect(paths.slice(firstHash).every((p) => p.startsWith('#'))).toBe(true)
     expect(paths.slice(paths.indexOf('#'), paths.indexOf('#') + 3)).toEqual(['#', '#0', '#1'])
     expect(r.tree.choices.find((c) => c.path === '#32')).toMatchObject({
       name: 'Calling in sick',

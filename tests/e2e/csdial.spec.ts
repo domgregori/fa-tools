@@ -77,10 +77,10 @@ test.describe('CS Quick Dial', () => {
     await expect(steps).not.toContainText('2219')
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    steps = await openSteps(page, 'Bid Closing')
+    steps = await openSteps(page, 'Change Phone Number')
     await expect(steps.getByRole('link', { name: 'Dial' })).toHaveAttribute(
       'href',
-      `tel:${DIAL};2219123456;23`,
+      `tel:${DIAL};2219123456;41`,
     )
 
     // Kept after a reload.
