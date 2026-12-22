@@ -13,6 +13,7 @@
  */
 import { isGraduationDate } from '../apps/payrate/graduation'
 import { decodeLogin } from '../apps/csdial/login'
+import { isHomeBase } from './home-base'
 import type { CbaPin } from './pins'
 import { readJSON, writeJSON } from './storage'
 
@@ -51,6 +52,8 @@ export const SETTINGS: Record<string, Check> = {
   'pay-rate-input': isToolValues,
   // The graduation date for Pay Rate (src/apps/payrate/graduation.ts).
   'graduation-date': (v) => isGraduationDate(v),
+  // The home base, for RAP Calc and Dutyday Calc (src/lib/home-base.ts).
+  'home-base': (v) => isHomeBase(v),
   'contacts-pins': isStringList,
   // The CS Quick Dial login, encoded (src/apps/csdial/login.ts).
   'cs-login': (v) => decodeLogin(v) !== null,

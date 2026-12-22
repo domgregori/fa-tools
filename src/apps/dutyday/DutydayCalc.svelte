@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { readHomeBase } from '../../lib/home-base'
   import { untrack } from 'svelte'
   import { readAnswers, readJSON, saveAnswer, writeJSON, type LastAnswer } from '../../lib/storage'
   import { formatClock, parseClock, parseDuration, formatWhen } from '../../lib/time'
@@ -49,7 +50,9 @@
   const savedKind = restoreKind(saved.kind, savedType)
   let kind = $state<FlyingKind | null>(savedKind)
   let type = $state<TripType | null>(savedKind ? savedType : null)
-  let station = $state(saved.station ?? '')
+  // The home base from Settings fills an empty station; the FA can type another.
+  const homeBase = readHomeBase()
+  let station = $state(saved.station || homeBase)
   let signIn = $state(saved.signIn)
   let departure = $state(saved.departure)
   let block = $state(saved.block)
@@ -180,7 +183,7 @@
   function startOver() {
     kind = null
     type = null
-    station = ''
+    station = homeBase
     signIn = ''
     departure = ''
     block = ''
@@ -310,6 +313,7 @@
       />
       <p class="help" id="h-station">
         The 3-letter airport code. The answer shows the time there, like “17:45 MIA time”.
+        {#if homeBase && station === homeBase}Your home base from Settings.{/if}
       </p>
       {#if tried && !stationOk}
         <p class="error" role="alert">Type a 3-letter airport code, like MIA.</p>

@@ -26,7 +26,7 @@ test.describe('RAP Calc', () => {
     await expect(result).toContainText('08:01–19:00')
     await expect(result).toContainText('Rest ends 08:00')
     await expect(result).toContainText('No calls before 04:30')
-    await expect(page.getByRole('link', { name: 'CBA 12.E.5' })).toBeVisible()
+    await expect(result.getByRole('link', { name: 'CBA 12.E.5' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'see Rest/DoubleUp' })).toHaveAttribute(
       'href',
       '#/hbr',
@@ -110,5 +110,44 @@ test.describe('RAP Calc', () => {
 
     await page.reload()
     await expect(page.getByLabel('Base')).toHaveValue('CLT')
+  })
+
+  test('rest ends after the RAP starts: 1 minute after rest, or the next full RAP', async ({
+    page,
+  }) => {
+    await page.goto('./#/rap')
+    await page.getByLabel('Base').selectOption('DFW')
+    await page.getByRole('radio', { name: /RAP A/ }).click()
+    await page.getByRole('switch', { name: 'Released from a sequence' }).check()
+    await page.getByLabel('Release time').fill('1800')
+    const result = page.getByRole('region', { name: 'Your RAP' })
+    // DFW RAP A 02:00-14:00; rest ends 06:00.
+    await expect(result).toContainText('06:01–14:00')
+    const full = page.getByRole('switch', { name: 'Ask for the next full RAP' })
+    await expect(page.locator('#r-full-note')).toContainText('You choose: start 06:01')
+
+    // RAP B starts at 06:00, not after the rest: the next full RAP is C.
+    await full.check()
+    await expect(page.locator('#r-full-note')).toContainText('At DFW, that is RAP C, 1000–2200.')
+    await expect(result).toContainText('10:00–22:00')
+    await expect(result).toContainText('the next full RAP after your rest, as you asked')
+    await page.reload()
+    await expect(full).toBeChecked()
+    await expect(result).toContainText('10:00–22:00')
+
+    // No later RAP in the table on this day: Crew Scheduling says.
+    await page.getByRole('radio', { name: /RAP D/ }).click()
+    await page.getByLabel('Release time').fill('0600')
+    await full.check()
+    await expect(page.locator('#r-full-note')).toContainText('ask Crew Scheduling')
+    await expect(result).toContainText('Your next full RAP')
+
+    // Rest that ends after the RAP ends: always the next full RAP, with no switch.
+    await page.getByLabel('RAP start').fill('1200')
+    await page.getByRole('switch', { name: 'Last day of Reserve' }).check()
+    await page.getByLabel('Release time').fill('1159')
+    await expect(full).toHaveCount(0)
+    await expect(result).toContainText('Your next full RAP')
+    await expect(result).toContainText('Rest ends 23:59')
   })
 })

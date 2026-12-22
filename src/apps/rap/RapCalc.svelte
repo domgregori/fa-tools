@@ -6,6 +6,7 @@
   import TimeField from '../../shell/TimeField.svelte'
   import { onMount } from 'svelte'
   import committed from '../../../content/rap/rap-times.csv?raw'
+  import { readHomeBase } from '../../lib/home-base'
   import { cachedContent, fetchContent } from '../../lib/remote'
   import { checkIn, checkTrip, rapWindow } from './calc'
   import { monthFor, parseRapTimes, RAP_LETTERS, rapLabel, type RapMonths } from './times'
@@ -22,10 +23,11 @@
     joining: boolean
     report: string
     ipd: boolean
+    nextFull: boolean
   }
 
   const saved = readJSON<Partial<Saved>>(INPUT_KEY, {})
-  let base = $state(saved.base ?? '')
+  let base = $state('')
   let start = $state(saved.start ?? '')
   let restOn = $state(saved.restOn ?? false)
   let release = $state(saved.release ?? '')
@@ -34,6 +36,7 @@
   let joining = $state(saved.joining ?? false)
   let report = $state(saved.report ?? '')
   let ipd = $state(saved.ipd ?? false)
+  let nextFull = $state(saved.nextFull ?? false)
 
   // The usual RAP times of each base. They can change each month: the app also gets the file
   // from GitHub, so a new table needs no app update.
@@ -62,6 +65,10 @@
   const months = $derived(Object.keys(times))
   const table = $derived(times[month] ?? times[monthFor(times, new Date())])
   const bases = $derived(Object.keys(table))
+  // The home base from Settings, when the table has it; else the base chosen last time.
+  const homeBase = readHomeBase()
+  // svelte-ignore state_referenced_locally
+  base = homeBase && homeBase in table ? homeBase : (saved.base ?? '')
   const raps = $derived(base && table[base] ? table[base] : {})
 
   const startMin = $derived(parseClock(start))
@@ -75,11 +82,39 @@
   }
   const releaseMin = $derived(restOn ? parseClock(release) : null)
   const reportMin = $derived(parseClock(report))
-  const rap = $derived(
+  /** The RAP on the schedule, with the start moved to 1 minute after the rest (CBA 12.E.5). */
+  const scheduled = $derived(
     startMin === null || (restOn && releaseMin === null)
       ? null
       : rapWindow({ start: startMin, end: pickedEnd, release: releaseMin, lastDay, flexAfter }),
   )
+  /** The rest ends after the RAP starts, but before it ends: the Reserve can choose. */
+  const shortened = $derived(
+    !!scheduled?.rest && scheduled.available > scheduled.start && !scheduled.nextRap,
+  )
+  /** The next full RAP: the first of the table that starts after the rest, on the same day. */
+  const fullLetter = $derived.by(() => {
+    const restEnd = scheduled?.rest?.end
+    if (restEnd === undefined) return null
+    return RAP_LETTERS.find((l) => raps[l] && raps[l].start > restEnd) ?? null
+  })
+  /** On the next full RAP: by request, or because the rest ends after the RAP (CBA 12.E.5). */
+  const moving = $derived(!!scheduled && ((shortened && nextFull) || scheduled.nextRap))
+  const rap = $derived(
+    !moving
+      ? scheduled
+      : fullLetter
+        ? rapWindow({
+            start: raps[fullLetter]!.start,
+            end: raps[fullLetter]!.end,
+            release: releaseMin,
+            lastDay,
+            flexAfter,
+          })
+        : null,
+  )
+  /** On the next full RAP, but the table cannot say which: Crew Scheduling says. */
+  const unknownNext = $derived(moving && !fullLetter)
   const trip = $derived(
     rap === null || reportMin === null
       ? null
@@ -111,6 +146,7 @@
       joining,
       report,
       ipd,
+      nextFull,
     } satisfies Saved)
   })
 
@@ -211,6 +247,9 @@
     <RefText
       text="The usual RAP times for {month}. They can change month to month: check the bid package (CBA 12.G.2)."
     />
+    {#if !homeBase}
+      <a class="link" href="#/settings/home-base">Set your home base</a> to have it chosen each time.
+    {/if}
   </p>
 
   <div class="first">
@@ -241,6 +280,18 @@
         <span>Release time</span>
         <TimeField id="r-release" size="row" pad bind:value={release} placeholder="--:--" />
       </label>
+      {#if shortened}
+        <label class="row switch-row">
+          <span>Ask for the next full RAP</span>
+          <input
+            type="checkbox"
+            role="switch"
+            class="switch"
+            bind:checked={nextFull}
+            aria-describedby="r-full-note"
+          />
+        </label>
+      {/if}
     {/if}
   </div>
   {#if restOn}
@@ -249,6 +300,24 @@
         text="Your release at home base. You get at least 12 hours rest (CBA 12.E.1). It is reducible at your option:"
       />
       <a class="link" href="#/hbr">see Rest/DoubleUp</a>.
+    </p>
+  {/if}
+  {#if restOn && shortened && scheduled}
+    <p class="foot" id="r-full-note">
+      <RefText
+        text="Your rest ends after your RAP starts. You choose: start {formatClock(
+          scheduled.available,
+        )}, 1 minute after your rest, with the same end; or ask to be placed on the next full RAP (CBA 12.E.5)."
+      />
+      {#if nextFull}
+        {#if fullLetter}
+          At {base}, that is RAP {fullLetter}, {rapLabel(raps[fullLetter]!)}.
+        {:else if base}
+          The {month} table for {base} has no RAP that starts after your rest on this day: ask Crew Scheduling.
+        {:else}
+          Choose your base above to see which RAP that is.
+        {/if}
+      {/if}
     </p>
   {/if}
 
@@ -265,22 +334,30 @@
   </div>
 
   <section class="result" aria-label="Your RAP" aria-live="polite">
-    {#if rap === null}
-      <p class="wait">Enter your RAP start to see your RAP.</p>
-    {:else if rap.nextRap}
+    {#if unknownNext && scheduled}
       <div class="answer">
-        <span class="answer-label">Your rest ends after this RAP</span>
+        <span class="answer-label">Your next full RAP</span>
         <span class="answer-note">
-          Rest ends {when(rap.rest?.end ?? 0)}. After your rest, you go on the next full RAP.
+          Rest ends {when(scheduled.rest?.end ?? 0)}. {base
+            ? `The ${month} table for ${base} has no later RAP on this day.`
+            : 'Choose your base to see which RAP it is.'} Crew Scheduling gives you the RAP.
         </span>
       </div>
       <p class="line-note"><RefText text="CBA 12.E.5" /></p>
+    {:else if rap === null}
+      <p class="wait">Enter your RAP start to see your RAP.</p>
     {:else}
       <div class="answer">
         <span class="answer-label">Your RAP</span>
         <span class="answer-value">{formatClock(rap.available)}–{formatClock(rap.end)}</span>
         <span class="answer-note">
-          {#if rap.available !== rap.start}
+          {#if moving && fullLetter}
+            <RefText
+              text={scheduled?.nextRap
+                ? `RAP ${fullLetter} at ${base}: your rest ends after your RAP, so you go on the next full RAP (CBA 12.E.5).`
+                : `RAP ${fullLetter} at ${base}, the next full RAP after your rest, as you asked (CBA 12.E.5).`}
+            />
+          {:else if rap.available !== rap.start}
             <RefText
               text="Starts 1 minute after your rest. The end does not change (CBA 12.E.5)."
             />
