@@ -2,7 +2,7 @@ import type { GlyphName } from '../shell/glyphs'
 
 /** Icon colors: system hues, each drawn as a top-light gradient. */
 export type IconColor =
-  'orange' | 'indigo' | 'green' | 'blue' | 'teal' | 'red' | 'purple' | 'yellow' | 'gray'
+  'orange' | 'indigo' | 'green' | 'blue' | 'teal' | 'red' | 'purple' | 'yellow' | 'forest' | 'gray'
 
 /** Top and bottom stops of each icon gradient. */
 export const iconGradient: Record<IconColor, [string, string]> = {
@@ -14,6 +14,7 @@ export const iconGradient: Record<IconColor, [string, string]> = {
   red: ['#ff6b60', '#e5352b'],
   purple: ['#c77ef0', '#9a48c9'],
   yellow: ['#ffd84d', '#f0b400'],
+  forest: ['#3f9a5e', '#1d6538'],
   gray: ['#a4a4ab', '#76767d'],
 }
 
@@ -192,6 +193,25 @@ export const apps: ToolApp[] = [
     ],
     glyph: 'moon',
     color: 'yellow',
+  },
+  {
+    id: 'codes',
+    name: 'Removal Codes',
+    description: 'What an add or removal code on your HI1 means, and if it is paid.',
+    tags: [
+      'codes',
+      'code',
+      'add code',
+      'removal code',
+      'reason code',
+      'decs',
+      'hi1',
+      'removed',
+      'paid',
+      'unpaid',
+    ],
+    glyph: 'sabre',
+    color: 'forest',
   },
 ]
 

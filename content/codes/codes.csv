@@ -1,0 +1,234 @@
+code,group,action,description,pay,dues,note,source
+RO,ROTA,Add,Future Open Time Sequence Assigned to a Reserve Flight Attendant by ROTA,Paid,,,common
+AW,ROTA,Add,Future Open Time Sequence Awarded to a Reserve Flight Attendant by ROTA,Paid,,,common
+VF,ROTA,Add,Future Open Time Sequence Awarded to a Reserve Flight Attendant on Days Off by ROTA,Paid above guarantee (but no Reserve credit),,,common
+AR,ROTD,Add,Today Open Time Sequence Awarded to an Aggressive Reserve Flight Attendant by ROTD,"Paid (but for credit, only 40hrs will apply to RSVCOT)",,,common
+RF,ROTD,Add,Today Open Time Sequence Assigned to a Reserve Flight Attendant by ROTD,Paid,,,common
+EV,ETB,Add,Reserve Flight Attendants Trade Like-Like Reserve Assignments,Paid,,,common
+EV,ETB,Removal,Reserve Flight Attendants Trade Like-Like Reserve Assignments,Unpaid,,,common
+OD,ETB,Removal,Reserve FA Drops OR - Sequence to another FA,Unpaid,,,common
+OR,ETB,Add,"Reserve FA on Days Off, Picks Up Sequence from another FA",Paid above guarantee (but no Reserve credit),,,common
+OR,ETB,Removal,Reserve FA Drops RF-Sequence to another FA,Unpaid (but Reserve credit),,,common
+AL,ETB,Removal,Reserve FA Drops Aggressive Reserve Award to another FA,Unpaid (but Reserve credit),,,common
+EB,ETB,Add,Lineholder picks up trip from a Reserve FA,Paid,,,common
+AG,ETB,Add,Reserve FAs Trade Like-Like Aggressive Reserve Awards,Paid,,,common
+AG,ETB,Removal,Reserve Flight Attendants Trade Like-Like Aggressive Reserve Awards,Unpaid,,,common
+OE,ETB,Add,Lineholder Flight Attendant Picks Up Sequence from another Flight Attendant,Paid,,,common
+OE,ETB,Removal,Lineholder Flight Attendants Trade Line Sequences,Unpaid,,,common
+OT,TTS,Add,Lineholder FA picks up sequence from Open Time,Paid,,,common
+OT,TTS,Removal,Lineholder FA drops sequence into Open Time,Unpaid,,,common
+TT,TTS,Add,Lineholder FAs trade line sequences,Paid,,,common
+TT,TTS,Removal,,Unpaid,,,common
+FO,TTS,Add,Lineholder FAs Out of Base Pick Up,Paid,,,common
+OF,TTS,Add,"Reserve on Days Off, Out of Base Pick Up",Paid,,,common
+VT,TTS,Add,Reserve Pickup,Paid,,,common
+VT,TTS,Removal,,Unpaid,,,common
+LL,Last Live Leg,Add,Replacement Flight Attendant Sequence for Last Live Leg Swap,Unpaid,,,common
+LL,Last Live Leg,Removal,Original Flight Attendant Segment for Last Live Leg Swap,* Paid,,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,common
+XI,Cancellation,Removal,Full Sequence Cancellation,Unpaid,,,common
+XF,Cancellation,Removal,"Cancellation, Flown by another crew (Extra section, Reinstatement)",* Paid,,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,common
+XP,Cancellation,Removal,Partial Sequence Cancellation - Impractical to Split On,* Paid,,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,common
+XR,Cancellation,Removal,Partial Sequence Cancellation - Impossible to Split On,* Paid,,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,common
+RR,Cancellation,,Partial Sequence Cancellation - DH to catch up to remainder of sequence,* Paid,,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,common
+RS,Cancellation,,Reschedule portion of sequence,* Paid,,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,common
+FI,Cancellation,Removal,FAR Illegal,Paid,,,common
+DC,Cancellation,Removal,Direct Conflict,Paid,,,common
+LS,Cancellation,Removal,Cancellation of Last Sequence/Last Series,* Paid (but no credit),,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,common
+SS,FACET Seat Swap,Add,Seat Swap via FACET Position Swap App,Paid,,,common
+SS,FACET Seat Swap,Removal,Seat Swap via FACET Position Swap App,Unpaid,,,common
+TM,Scheduling / Attendance / Leaves,Removal,Trip Missed,Unpaid,,,common
+LR,Scheduling / Attendance / Leaves,,Late Report,,,,common
+CM,Scheduling / Attendance / Leaves,Removal,Commuter Missed Trip,Unpaid,,,common
+PO,Scheduling / Attendance / Leaves,Removal,Flight Attendant requested Personal Day,Unpaid,,,common
+RM,Scheduling / Attendance / Leaves,Removal,Removed No Pay Protection - Contractual Illegality,Unpaid,,,common
+JD,Scheduling / Attendance / Leaves,Removal,Jury Duty,JD 1&2 Pay,,"JD 1 : If a jury summons is submitted before PBS awards for the next month are final, you'll receive Pay & Credit for your jury days at 4.15/day for the day scheduled to appear, the day you call in for jury duty and the following day. JD 2 : If your jury duty summons is submitted after PBS awards are final and such jury duty assignment conflicts with a scheduled sequence, training day or reserve days, you will be paid at the daily rate of 4.15/day for the day scheduled to appear, the day you call in for jury duty and the following day. If there is no conflict, you will not receive any pay.",common
+BR,Scheduling / Attendance / Leaves,Removal,Bereavement,BR Pay,,,common
+SK,Sick,Removal,Sick Call (if you have sick time),Paid,,,common
+US,Sick,Removal,Sick Call (no sick time),Unpaid,,,common
+LP,Sick,Removal,Long term pay sick leave (if you have sick time),Paid,,,common
+LU,Sick,Removal,Long term pay sick leave (no sick time),Unpaid,,,common
+CS,Sick,Removal,California State Sick Leave,Paid (24 hours of pay time),,,common
+MP,Sick,Removal,Massachusetts State Sick Leave,Paid,,,common
+IS,Sick,Removal,Sick call - intermittent FMLA,Paid (if you have sick time),,,common
+FS,Sick,Removal,FMLA Sick Call,Paid (if you have sick time),,,common
+LC,Sick,Removal,Late notification of sick,,,,common
+TI,Training and Administrative,Removal,CQ Training,Training Pay,,,common
+QI,Training and Administrative,Removal,Qualifications Incomplete,Unpaid,,,common
+QD,Training and Administrative,Removal,Documents needed - passport / visa / fingerprinting,Unpaid,,,common
+15,Training and Administrative,Removal,Miscellaneous Removal by Scheduler,Unpaid,,,common
+25,Training and Administrative,Add,Miscellaneous Addition by Scheduler,Paid,,,common
+VC,Training and Administrative,Removal,Vacation - Primary round awarded days,VC Pay,,,common
+VX,Training and Administrative,Removal,Vacation - Secondary round awarded/assigned days,VC Pay,,,common
+VR,Training and Administrative,Removal,Vacation - Monthly Rebid days,VC Pay,,,common
+XH,,Removal,Cancelled legs that qualify for pay protection under the Pay Protection Settlement,Pay protection for cancelled legs based on the leg value at time of award.,,,decs
+ON,,Removal,On Duty Legality,Paid,,,decs
+AW,,Add,A trip AWARDED by ROTA on reserve days,Paid,,,decs
+RO,,Add,A trip ASSIGNED by ROTA on reserve days,Paid,,,decs
+VF,,Add,A trip AWARDED by ROTA on FD or GD,Paid above guarantee (but no Reserve credit),,,decs
+AR,,Add,A trip AWARDED by ROTD on reserve days as an aggressive award,Paid (but no more than 40hrs will count towards RSVCOT),,,decs
+RF,,Add,A trip ASSIGNED by ROTD on reserve days,Paid,,,decs
+EV,,Both,An assignment traded between Reserves,Paid,,,decs
+OD,,Removal,An OR awarded trip dropped by a Reserve to another FA,Unpaid,,,decs
+OR,,Both,A trip picked up by a Reserve from another FA on Off Days/ An RF trip dropped by a Reserve to a FA,Add: Paid above guarantee (but no Reserve credit),,,decs
+OE,,Both,A trip awarded or dropped in ETB - Lineholder,Add: Paid,,,decs
+OT,,Both,A trip awarded or dropped in TTS - Lineholder,Add: Paid,,,decs
+TT,,Both,A trip trade - Lineholder,Add: Paid,,,decs
+LL,,Both,A last Live Leg trade,"Removal: Paid, Add: No pay",,,decs
+15,,Removal,Miscellaneous Removal by Scheduler,Unpaid,,,decs
+25,,Add,Miscellaneous Addition by Scheduler,Paid,,,decs
+XI,,Removal,Full sequence cancellation,Unpaid,,,decs
+XF,,Removal,Partial sequence cancellation - flown by another crew (extra section or reinstatement),Pay and pay protection is determined by actual flying and value of the sequence at time of award.,,,decs
+XP,,Removal,Partial sequence cancellation - impractical to split on,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,,,decs
+XR,,Removal,Partial sequence cancellation - flown by another crew,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,,,decs
+RR,,,Partial sequence cancellation - DH to catch up to remainder of sequence,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,,,decs
+RS,,,Rescheduled portion of a sequence,Pay and pay protection is determined by actual flying and value of the sequence at time of award.,,,decs
+LS,,Removal,Cancellation of month's last sequence or series of sequences,Paid,,,decs
+SS,,Both,Seat Swap,Add: Paid,,,decs
+TM,,Removal,Missed Trip - Full sequence,Unpaid,,,decs
+FI,,Removal,FAR Illegal or Drug Test - Mid-Sequence. Paid Sequence Value - includes Premiums,Paid,,,decs
+DC,,Removal,Direct Conflict,Paid,,,decs
+SK,,Removal,Sick call,Paid,yes,,decs
+LP,,Removal,Long term pay sick leave,Paid,yes,,decs
+IS,,Removal,Sick call - intermittent FMLA,If sick time - Paid,yes,,decs
+CS,,Removal,California State Sick Leave,Up to 24 hrs of pay time,yes,,decs
+MP,,Removal,Massachussets State Sick Leave,Paid,yes,,decs
+LC,,Removal,Late notification of sick,Depends on Sick Code,,,decs
+LR,,,Late report,,,,decs
+PO,,Removal,Flight Attendant Requested Personal Day,Unpaid,,,decs
+CM,,Removal,Commuter missed trip,Unpaid,,,decs
+JD,,Removal,Jury Duty,JD Pay,yes,,decs
+BR,,Removal,Bereavement,BR Pay,,,decs
+VC,,Removal,Vacation - Primary round awarded days,VC Pay,,,decs
+VX,,Removal,Vacation - Secondary round awarded/assigned days,VC Pay,,,decs
+TI,,Removal,CQ training,Training Pay,,,decs
+QI,,Removal,Qualifications Incomplete - CQ needed,Unpaid,,,decs
+QD,,Removal,Documents needed - passport / visa / fingerprinting needed,Unpaid,,,decs
+AL,,Removal,Reserve drops Aggressive Reserve Award to another FA,Unpaid (but Reserve Credit),,,decs
+EB,,Add,Lineholder picks up trip from a Reserve,Paid,,,decs
+AG,,Both,Reserves trade Like-Like aggressive Reserve awards,Paid,,,decs
+RM,,Removal,Removed no pay protection - Contractual Illegality,Unpaid,,,decs
+VR,,Removal,Vacation - Monthly Rebid days,VC Pay,,,decs
+FS,,Removal,FMLA - Sick Leave - Self - Consecutive,If sick time - Paid,yes,,decs
+DR,,Removal,Pandemic Leave - Sequence value or RSV Daily Credit,,yes,,decs
+LU,,Removal,Long term pay sick leave (no sick time),Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+US,,Removal,Sick Call (no sick time),Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+FG,,,Flex Day (FD) that a Flight Attendant has been assigned into or flown into in actual operations,Paid,,,decs
+13,,Removal,Miscellaneous Removal - Company Exposure - Sequence Value or RSV Credit,Paid,,,decs
+WG,,Removal,Wings,Paid,,,decs
+BE,,Removal,Blood Exposure,Paid,,,decs
+DP,,Removal,Displaced,Paid,,,decs
+IA,,Removal,IOD Treat & Release. Pays from sick bank. Active and accrue SK/VC,Paid,yes,,decs
+AP,,Removal,APFA Union Leave,Paid,,,decs
+UJ,,Removal,APFA Union Leave Paid for by the Company,Paid,,,decs
+PW,,Removal,Paid Withheld from Service,Paid,yes,,decs
+SA,,Removal,Special Assignment,Paid,,,decs
+AS,,Removal,Special Circumstance - Special Assignment,Paid,,,decs
+WP,,Removal,Witness Paid,Paid,yes,,decs
+PR,,Removal,Probationary,Paid,,,decs
+AA,,Removal,Appendix a Deadhead,Paid,,,decs
+RA,,Removal,Reassignment,Paid,,,decs
+AU,,Removal,IOD - Company Paid,Paid,yes,,decs
+IC,,Removal,6 Month Salary Continuous,Paid,yes,,decs
+ID,,Removal,Date of Injury on Duty,Paid,yes,,decs
+IR,,Removal,Recurring IOD - Salary Continuance (6) months. Active and accrue SK/VC,Paid,yes,,decs
+M2,,Removal,Medical Leave of Absence Pre-Birth Pregnancy Leave,Paid,,,decs
+MS,,Removal,Illinois Employee Sick Leave (Kin Care) or Maternity Intermittent Sick or COVID Sick Leave,Paid,"If consecutive of 30 days, no - otherwise yes.",,decs
+OS,,Removal,Organ Donation Paid Sick,Paid,,,decs
+S3,,Removal,36 Month Salary Continuance. Active and accrue SK/VC.,Paid,,,decs
+TU,,Removal,Injury on Duty - Cabin Odor Event. Pays from sick bank. Active and accrue SK/VC.,Paid,yes,,decs
+VN,,Removal,Violence/Victim Paid Sick,Paid,,,decs
+WI,,Removal,IOD Wait - Sick bank used,Paid,,,decs
+CA,,Removal,Care Training,Paid,yes,,decs
+D8,,Removal,EQ 787,Training Pay,,,decs
+P1,,Removal,Purser Proffer,,,,decs
+CQ,,Removal,Continuing Qualification,Training Pay,,,decs
+TO,,Removal,Training Other,Training Pay,,,decs
+TV,,Removal,Training Travel,,,,decs
+CV,,Removal,State Leave to Care for Eligible Family Member,Paid,yes,,decs
+FV,,Removal,FMLA - Consecutive Covered Family Member. Vacation paid.,Paid,yes,,decs
+GV,,Removal,Block FMLA Vacation for Military Exigency,,yes,,decs
+IV,,Removal,Intermittent Family Leave - Vacation Paid,Paid,yes,,decs
+PV,,Removal,Block Family Leave Vacation for Domestic Partner,Paid,yes,,decs
+SV,,Removal,California Family-School Partnership Act. Vacation Paid,Paid,yes,,decs
+U7,,Removal,Extra Unselected VC Due to 777 Staffing Grievance,Paid,yes,,decs
+V7,,Removal,Family Leave Arbitration Vacation Day,Paid,yes,,decs
+VG,,Removal,Intermittent Family Leave Vacation for Military Exigency,,yes,,decs
+VM,,Removal,Block FMLA Vacation for Military Illness / Injury,,yes,,decs
+VP,,Removal,Vacation During an Unpaid Absence,Paid,,,decs
+VV,,Removal,Intermittent Family Leave Vacation for Military Illness / Injury,,yes,,decs
+WV,,Removal,IOD Wait - Vacation use,Paid,yes,,decs
+15,,Removal,Unpaid ADJ,Unpaid,,,decs
+CL,,,Clean-up Display,,,,decs
+FR,,Removal,Furlough,,Depends on circumstances,,decs
+CB,,Removal,Contact Base. Code will change to another code.,,,,decs
+DF,,Removal,Intermittent Family Leave Unpaid sick for Domestic,Unpaid,yes,,decs
+FD,,Removal,Block - IOD - Family Leave,Unpaid,yes,,decs
+GM,,Removal,Uncredited Intermittent FMLA for Military Illness / Injury,Unpaid,yes,,decs
+AI,,Removal,IOD Tread and Release - upaid. Does not accrue SK/VC.,Unpaid,yes,,decs
+MO,,Removal,Military Request Weekend Leave - Day Off,Unpaid,yes,,decs
+MR,,Removal,Military Leave 4 Days or Less,Unpaid,yes,,decs
+MX,,Removal,Military Leave over 4 Days,Unpaid,yes,,decs
+MY,,Removal,Military Leave 17 Day or More,Unpaid,yes,,decs
+OL,,Removal,Overage Leave,Unpaid,yes,,decs
+PF,,Removal,Block Family Leave Unpaid Sick for Domestic Partner,Unpaid,yes,,decs
+XU,,Removal,Excused Personal LV for Death other than Qualified Dependent,Unpaid,,,decs
+X1,,Removal,Commuted Excused Missed Trip,Unpaid,,,decs
+XX,,Removal,FA Missed Trip - Excused,Unpaid,,,decs
+M5,,Removal,"New York / Massachussetts Paid Family Leave - Covered Famiy Member: Metlife / Mass State Paid. Or, Post Birth Maternity Leave - Metlife Paid.",Paid,"If consecutive of 30 days, no - otherwise yes.",,decs
+PX,,Removal,Permanent Transfer,,,,decs
+SD,,Removal,Settling Day,Unpaid,,,decs
+EO,,,Voluntary Early Out Program,,,,decs
+RT,,,Retired,,,,decs
+HI,,Removal,Reoccurring ID (IOD) - After Salary Continuance - paid via sickbank for full line value. Active and accrue SK/VC,,yes,,decs
+IH,,Removal,"IOD SK - After Salary Continuous, paid via sick bank.",,,,decs
+IO,,Removal,"Supplement SK (IOD) - For Flight Attendants on IH prior to 01/01/16 and supplementing sick, due to the IH code decrementing full sick value of trip. Active and accrue SK/VC",,yes,,decs
+OI,,Removal,"Reoccurring Supplement SK IO (IOD) - For Flight Attendants on HI prior to 01/01/16 and supplementing sick, due to the HI code decrementing full sick value of trip. Active and accrue SK/VC",,yes,,decs
+IN,,Removal,Indoctrination,Unpaid,,,decs
+UT,,Removal,Injury on Duty - Cabin Odor Event. Unpaid. Does not accure SK/VC,Unpaid,,,decs
+DE,,,Deceased,,,,decs
+AD,,Removal,Administrative Leave,,yes,,decs
+VL,,Removal,Voluntary Leave of Absence,,yes,,decs
+DU,,Removal,"Illinois Unpaid Family Leave Military Deployment Leave. Or, PSP Pay.",,yes,,decs
+EL,,Removal,Educational Leave,,yes,,decs
+FB,,Removal,Flexibility Sick Bank No Pay / Credited,,yes,,decs
+FP,,Removal,Block Family Leave for Domestic Partner,,yes,,decs
+GF,,Removal,Block Family Leave for Military Exigency,,yes,,decs
+GL,,Removal,Voluntary Leave of Absense - paid 19hrs/month,Paid,yes,,decs
+M1,,Removal,Adoption Leave of Absence,,yes,,decs
+M4,,Removal,Maternity/Paternity LOA Post-Birth or Adoption Leave,Unpaid,yes,,decs
+MG,,Removal,Block Family Leave for Military Illness / Injury,,yes,,decs
+ML,,Removal,Miliary Leave 17 Days or More,Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+MN,,Removal,Military Leave 16 Days or Less,,yes,,decs
+OU,,Removal,Organ Donataion no Pay Non-Chargeable,,yes,,decs
+PL,,Removal,Personal Leave Given by Flight Service for 17 days or more,,yes,,decs
+SN,,Removal,California Family-School Partnership Act - Unpaid,Unpaid,yes,,decs
+XD,,Removal,Excused Personal Leave for Death Other than Qualified Dependent,,yes,,decs
+ZZ,,Removal,Personal Leave Before Maternity Leave,,yes,,decs
+WU,,Removal,Witness Unpaid,,yes,,decs
+TC,,Removal,Deadhead Flexibility Commuter Missed Trip,,,,decs
+OF,,Removal,Office Duty Supervisor Flight Attendants,,,,decs
+RE,,,Reassigned,,,,decs
+RL,,,Released,,,,decs
+CU,,Removal,FMLA California Sick Unpaid,,"If consecutive of 30 days, no - otherwise yes.",,decs
+IU,,Removal,"Injury Unpaid. Not active, does not accrue SK/VC. Used if FA does not have enough sick time to cover WI.",,"If consecutive of 30 days, no - otherwise yes.",,decs
+M3,,Removal,Medical Leave of Absence Pre-Birth Maternity Leave,Unpaid,No,,decs
+MU,,Removal,Massachusetts Unpaid SK,Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+NU,,Removal,Reoccurring - After 6 Months Salary Continuance - No sick time left - Unpaid. Inactive and does not accrue SK/VC.,Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+RU,,Removal,Injury Unpaid IOD at Maximum Medical Improvement,Unpaid,,,decs
+UC,,Removal,Unpaid Sick California Disability,,,,decs
+UI,,Removal,Recurring IU (IOD),,"If consecutive of 30 days, no - otherwise yes.",,decs
+UM,,Removal,Illinois Employee Sick Leave (Kin Care) or Maternity Intermittent Sick or COVID Sick Leave - Unpaid.,Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+UN,,Removal,After 6 Months Salary Continuance - No sick time left - Unpaid. Inactive and does not accrue SK/VC.,Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+RP,,Removal,Injury Unpaid IOD at Maximum Medical Improvement,Paid,yes,,decs
+3S,,Removal,Reoccurring 36 Month Salary Continuance. Active and accrue SK/VC.,Paid,yes,,decs
+MF,,Removal,Intermittent FMLA - Self,Unpaid,yes,,decs
+FL,,Removal,FMLA - Sick Leave - Self - Consecutive - Unpaid,Unpaid,"If consecutive of 30 days, no - otherwise yes.",,decs
+FM,,Removal,FMLA - Consecutive or Intermittent Covered Family Member,Unpaid,yes,,decs
+VD,,Removal,Military Leave - Vacation Paid.,Paid,yes,,decs
+MT,,Removal,Missed Trip - Mid Sequence,Unpaid,yes,,decs
+ES,,Removal,Equipment Substitution,Paid,yes,,decs
+MC,,Removal,Misconnect,Paid,yes,,decs
+7D,,Removal,FAR Illegal 7D,Paid,yes,,decs
+VT,,Both,Reserve Picking Up in TTS/UBL,Paid,,,decs
+FO,,Add,LineholdLineholder FAs Out of Base Pick Uper FAs Out of Base Pick Up,Paid,,,decs
+OF,,Add,"Reserve on Days Off, Out of Base Pick Up",Paid,,,decs

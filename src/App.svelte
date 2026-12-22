@@ -53,6 +53,7 @@
     'pay-rate': () => import('./apps/payrate/PayRate.svelte') as Promise<{ default: ToolView }>,
     holidays: () => import('./apps/holidays/Holidays.svelte') as Promise<{ default: ToolView }>,
     hbr: () => import('./apps/hbr/HbrDoubleUp.svelte') as Promise<{ default: ToolView }>,
+    codes: () => import('./apps/codes/Codes.svelte') as Promise<{ default: ToolView }>,
   }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */
