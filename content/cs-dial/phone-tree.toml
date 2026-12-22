@@ -1,10 +1,13 @@
 # CS Quick Dial: the CS phone tree (from the CS Phone Tree sheet).
 #
-# Each line in [menu] is the keys you press, then the name: "#33" = "Calling in sick" means
-# press # (Departments), then 3 (Crew Scheduling), then 3. Keep the keys in quotes.
+# Each line in [menu] is the keys you press, then the name: "#32" = "Calling in sick" means
+# press # (Departments), then 3 (Crew Scheduling), then 2. Keep the keys in quotes.
 # A longer key list is a choice under a shorter one, so "#3" must be there for "#33".
 # The app sorts the choices by their keys (0 to 9, then *, then #); the order here does not
-# matter. A choice can have a note: "#33" = { name = "Calling in sick", note = "…" }
+# matter. A choice can have a note: "#32" = { name = "Calling in sick", note = "…" }
+# A choice can ask for a value after its keys: ask = "fleet" uses the [ask.fleet] list at the
+# end. The app asks the FA to choose before the call, and sends the keys of the choice.
+# A choice under it asks too: "#21" = "…" dials # 2, then the fleet, then 1.
 #
 # The app gets this file from GitHub (main) when the phone is online: a change shows in about
 # 5 minutes, with no app update.
@@ -18,65 +21,57 @@ dial = "~ojnEZpMIcFuunB63"
 [menu]
 "#" = "Departments"
 "#0" = "Standby Flight Attendants"
+
 "#1" = "Hotels/Limo"
-"#2" = "Crew Tracking: Sequences Currently in Progress"
+"#11" = "Training hotel and transport"
+"#12" = "Pending reservations"
+"#13" = "Changes to confirmed reservations"
+"#14" = "LGA transport"
+"#15" = "LAX transport"
+"#19" = "Other"
+
+"#2" = { name = "Crew Tracking: Sequences Currently in Progress", ask = "fleet" }
+"#21" = "Change min LO rest"
+"#22" = "Last live leg swap"
+"#23" = "Wave planned DHD"
+"#24" = "Change to earlier DHD"
+"#25" = "Waive DHD to exceed duty"
+"#29" = "Other"
 
 "#3" = "Crew Scheduling"
-"#31" = "If late for sign-in"
-"#32" = "Returning a call"
-"#33" = "Calling in sick"
-"#34" = "Assistance entering ETB/ROTA/TTS/PBS"
-"#35" = "UBL awards after 1500 HBT"
-"#36" = "PBS Award / GD_FD"
-"#37" = "Trade reserve days"
-"#38" = "Trading STBY shifts"
-"#39" = "All others"
+"#31" = "Returning a call"
+"#32" = "Calling in sick"
+"#33" = "If late for sign-in"
+"#34" = "UBL awards after 1500 HBT"
+"#36" = "ETB trade error"
+"#37" = "No show for frontend DHD"
+"#38" = "EFB or DECS issue"
+"#39" = "Mis-award"
 
 "#4" = "Compensation & Pay Related"
 "#41" = "Rate of pay, taxes, general pay"
 "#42" = "HI1/2, DirectConnect, general"
 
-"#5" = "Crew Manning/Base Planner"
-"#51" = "Bid issuance closing date"
-"#53" = "Transfers"
-"#59" = "Base Planner"
-
-"#6" = "FA Service Center/FMLA/Training"
-"#8" = "Vacation"
-
-# CHECK: the bottom of the sheet is not clear. "Base Transfers" and "Training" show under
-# Passcode Problems, and "Passcode Help" shows with key 3.
-"#9" = "FA iPhone EFB/DECS Passcode Problems"
-"#91" = "Base Transfers"
-"#92" = "Training"
-"#93" = "FA iPhone EFB/DECS Passcode Help"
-
-"1" = "Planned Absences"
-
-"2" = "Bid Info"
-"22" = "Bid Issuance"
-"23" = "Bid Closing"
-
-"3" = "Next/Current Sequence"
-"31" = "Next"
-"33" = "Current"
+"#6" = "Training support desk"
+"#8" = "EFB and IT help"
+"#9" = "Change bid status"
 
 "4" = "Telephone Information"
 "41" = "Change Phone Number"
 "42" = "Delete Phone Number"
 "43" = "Change Phone Restriction"
-"44" = "Obtain a Phone Number"
+"44" = "Obtain a FA Phone Number"
 
-"5" = "Training"
-"52" = "Training on Your Schedule"
-"53" = "Lists of Open Classes"
-"54" = "Specific Class Information"
-
-"6" = "Base Bid Status"
-"61" = "Current/Next Base Status"
-"62" = "Transfer Options"
-
-"8" = "Home Base Rest"
-"81" = "Move HBR"
-"82" = "Reduce"
-"83" = "Status"
+# Values CS asks for after a menu choice. The options show in this order.
+# prompt is the start of what CS says when it asks (optional).
+[ask.fleet]
+title = "Fleet type"
+prompt = "Please enter 3 char…"
+options = [
+  { name = "A320", keys = "320" },
+  { name = "A319", keys = "319" },
+  { name = "A321", keys = "321" },
+  { name = "737", keys = "737" },
+  { name = "777", keys = "777" },
+  { name = "787", keys = "787" },
+]

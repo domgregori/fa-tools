@@ -15,7 +15,7 @@ describe('the phone tree file', () => {
     expect(paths.slice(0, 4)).toEqual(['1', '2', '22', '23'])
     expect(paths.indexOf('#')).toBeGreaterThan(paths.indexOf('83'))
     expect(paths.slice(paths.indexOf('#'), paths.indexOf('#') + 3)).toEqual(['#', '#0', '#1'])
-    expect(r.tree.choices.find((c) => c.path === '#33')).toMatchObject({
+    expect(r.tree.choices.find((c) => c.path === '#32')).toMatchObject({
       name: 'Calling in sick',
       depth: 2,
     })
@@ -44,6 +44,42 @@ describe('the phone tree file', () => {
     expect(bad(head + '"1" = ""')).toMatch(/no name/)
     expect(bad(head.replace('+15550100000', '1-555-NOT-DIGITS') + '"1" = "A"')).toMatch(/dial/)
     expect(bad(head)).toMatch(/no choices/)
+    expect(bad(head + '"1" = { name = "A", ask = "fleet" }')).toMatch(/\[ask.fleet\] is missing/)
+    const ask = (options: string) =>
+      bad(head + '"1" = { name = "A", ask = "f" }\n[ask.f]\ntitle = "F"\noptions = ' + options)
+    expect(ask('[]')).toMatch(/no options/)
+    expect(ask('[{ name = "X", keys = "3a" }]')).toMatch(/only be 0 to 9/)
+    expect(ask('[{ keys = "3" }]')).toMatch(/no name/)
+  })
+
+  it('reads the fleet types for Crew Tracking, in the order of the file', () => {
+    const r = parseTree(file)
+    if (!r.ok) throw new Error(r.message)
+    const tracking = r.tree.choices.find((c) => c.path === '#2')
+    expect(tracking?.ask?.title).toBe('Fleet type')
+    expect(tracking?.ask?.prompt).toBe('Please enter 3 char…')
+    expect(tracking?.ask?.options).toEqual([
+      { name: 'A320', keys: '320' },
+      { name: 'A319', keys: '319' },
+      { name: 'A321', keys: '321' },
+      { name: '737', keys: '737' },
+      { name: '777', keys: '777' },
+      { name: '787', keys: '787' },
+    ])
+    expect(r.tree.choices.find((c) => c.path === '#33')?.ask).toBeNull()
+  })
+
+  it('gives a choice under one that asks the same question, after the same keys', () => {
+    const r = parseTree(
+      head +
+        '"#" = "D"\n"#2" = { name = "Tracking", ask = "f" }\n"#21" = "Delays"\n"#3" = "CS"\n' +
+        '[ask.f]\ntitle = "Fleet type"\noptions = [{ name = "737", keys = "737" }]',
+    )
+    if (!r.ok) throw new Error(r.message)
+    const at = (p: string) => r.tree.choices.find((c) => c.path === p)
+    expect(at('#21')).toMatchObject({ askAt: 2, ask: { title: 'Fleet type' } })
+    expect(at('#2')).toMatchObject({ askAt: 2 })
+    expect(at('#3')?.ask).toBeNull()
   })
 })
 
@@ -60,6 +96,15 @@ describe('dialing', () => {
     expect(dialHref('+15550100000', '22', login)).toBe('tel:+15550100000;2219123456;22')
     // Call CS: the login only, no menu keys.
     expect(dialHref('+15550100000', '', login)).toBe('tel:+15550100000;2219123456')
+    // A value CS asks for (the fleet type) follows after one more wait.
+    expect(dialHref('+15550100000', '#2', login, '320')).toBe(
+      'tel:+15550100000;2219123456;%232;320',
+    )
+    expect(dialHref('+15550100000', '#2', null, '320')).toBe('tel:+15550100000')
+    // A choice under #2: the fleet goes between # 2 and the last key.
+    expect(dialHref('+15550100000', '#21', login, '737', 2)).toBe(
+      'tel:+15550100000;2219123456;%232;737;1',
+    )
   })
 
   it('dials only the number when the login is not complete', () => {

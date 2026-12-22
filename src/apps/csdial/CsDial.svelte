@@ -91,8 +91,18 @@
     statusTimer = window.setTimeout(() => (status = ''), 2500)
   }
 
+  /** "# → 2, then the fleet type, then 1": the keys, with the value CS asks for in its place. */
+  function thenText(c: Choice): string {
+    if (!c.ask) return keysText(c.path)
+    const rest = c.path.slice(c.askAt)
+    return (
+      `${keysText(c.path.slice(0, c.askAt))}, then the ${c.ask.title.toLowerCase()}` +
+      (rest ? `, then ${keysText(rest)}` : '')
+    )
+  }
+
   /** Call CS: the number and the login, then you choose from the menu yourself. */
-  const callCs: Choice = { path: '', name: 'Call CS', note: '', depth: 0 }
+  const callCs: Choice = { path: '', name: 'Call CS', note: '', depth: 0, ask: null, askAt: 0 }
 
   function label(c: Choice): string {
     return `${c.name}, keys ${[...c.path].join(' ')}`
@@ -189,7 +199,9 @@
                         {trail(c)}
                       </span>{/if}
                     {#if c.note}<span class="sub">{c.note}</span>{/if}
-                    {#if !ready}<span class="then">Then press {keysText(c.path)}</span>{/if}
+                    {#if !ready}<span class="then">
+                        Then press {thenText(c)}
+                      </span>{/if}
                   </span>
                   <span class="keys" aria-hidden="true">
                     {#each [...c.path] as k, i (i)}<span class="key">{k}</span>{/each}
