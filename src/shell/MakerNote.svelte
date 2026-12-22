@@ -1,15 +1,26 @@
 <script lang="ts">
-  import { DONATE_URL, outsideHref, platformOf } from '../lib/links'
+  import { DONATE_LINKS, outsideHref, platformOf } from '../lib/links'
   import { isStandalone } from '../lib/install'
+  import Glyph from './Glyph.svelte'
 
-  /** plain: no card of its own, for use inside a popup that is already a card. */
-  let { plain = false }: { plain?: boolean } = $props()
+  let {
+    plain = false,
+    pay = false,
+    onDonate,
+  }: {
+    /** No card of its own, for use inside a popup that is already a card. */
+    plain?: boolean
+    /** The Donate tool: a button for each way to donate. Off: one button that opens Donate. */
+    pay?: boolean
+    /** Called when the Donate button is tapped (the Welcome popup closes). */
+    onDonate?: () => void
+  } = $props()
 
-  // In the installed app, open Ko-fi in the phone's own browser, not in a view inside the app.
-  // The link keeps its normal address, so a long-press can still copy it.
-  function openOutside(e: MouseEvent) {
+  // In the installed app, open a payment page in the phone's own browser, not in a view inside
+  // the app. The link keeps its normal address, so a long-press can still copy it.
+  function openOutside(e: MouseEvent, url: string) {
     const href = outsideHref(
-      DONATE_URL,
+      url,
       platformOf(navigator.userAgent, navigator.maxTouchPoints),
       isStandalone(window),
     )
@@ -20,7 +31,7 @@
     // link after a moment.
     if (href.startsWith('x-safari-')) {
       window.setTimeout(() => {
-        if (document.visibilityState === 'visible') window.open(DONATE_URL, '_blank', 'noopener')
+        if (document.visibilityState === 'visible') window.open(url, '_blank', 'noopener')
       }, 1200)
     }
   }
@@ -32,15 +43,30 @@
     myself and did this as a side project. It's free and always will be. But if you are feeling
     generous, you can donate below. Safe travels! :)
   </p>
-  <a
-    class="donate"
-    href={DONATE_URL}
-    target="_blank"
-    rel="noopener noreferrer"
-    onclick={openOutside}
-  >
-    Donate on Ko-fi
-  </a>
+  {#if pay}
+    <ul class="pay" aria-label="Ways to donate">
+      {#each DONATE_LINKS as link (link.id)}
+        <li>
+          <a
+            class={['pay-link', { wordmark: link.wordmark }]}
+            style:--brand={link.color}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={link.name}
+            onclick={(e) => openOutside(e, link.url)}
+          >
+            <svg viewBox={link.viewBox} aria-hidden="true"><path d={link.logo} /></svg>
+            {#if !link.wordmark}<span>{link.name}</span>{/if}
+          </a>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <a class="donate" href="#/donate" onclick={() => onDonate?.()}>
+      Donate <Glyph name="heart" size={20} filled />
+    </a>
+  {/if}
 </section>
 
 <style>
@@ -85,10 +111,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-2);
     min-height: 50px;
     border-radius: var(--radius-field);
     background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%), var(--button-fill);
+      linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%),
+      linear-gradient(180deg, #f2463c, #d42a21);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.25),
       0 2px 6px rgb(0 0 0 / 0.18);
@@ -100,5 +128,55 @@
 
   .donate:active {
     transform: scale(0.97);
+  }
+
+  /* The ways to donate: two by two, each in its own brand colour with a white logo. */
+  .pay {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pay-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 54px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-field);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%), var(--brand);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 2px 6px rgb(0 0 0 / 0.18);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+
+  .pay-link:active {
+    transform: scale(0.97);
+  }
+
+  .pay-link:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .pay-link svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  .pay-link.wordmark svg {
+    width: auto;
+    height: 20px;
+    aspect-ratio: 24 / 5.2;
   }
 </style>

@@ -54,6 +54,9 @@
     holidays: () => import('./apps/holidays/Holidays.svelte') as Promise<{ default: ToolView }>,
     hbr: () => import('./apps/hbr/HbrDoubleUp.svelte') as Promise<{ default: ToolView }>,
     codes: () => import('./apps/codes/Codes.svelte') as Promise<{ default: ToolView }>,
+    boarding: () => import('./apps/boarding/Boarding.svelte') as Promise<{ default: ToolView }>,
+    share: () => import('./apps/share/ShareTool.svelte') as Promise<{ default: ToolView }>,
+    donate: () => import('./apps/donate/DonateTool.svelte') as Promise<{ default: ToolView }>,
   }
 
   /** Hash routes keep GitHub Pages and the offline cache simple: #/, #/settings, #/about, #/<app id>. */
@@ -203,7 +206,7 @@
   <AppFrame
     title={openApp.name}
     favorite={favorites.includes(openApp.id)}
-    onToggleFavorite={() => toggleFavorite(openApp.id)}
+    onToggleFavorite={openApp.last ? undefined : () => toggleFavorite(openApp.id)}
     backLabel={originApp?.name ?? 'Apps'}
     onBack={originApp ? () => history.back() : undefined}
   >

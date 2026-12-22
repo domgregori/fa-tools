@@ -31,6 +31,8 @@ export interface ToolApp {
   tags: string[]
   glyph: GlyphName
   color: IconColor
+  /** Always last on Apps, and never a favorite (Share App, Donate). */
+  last?: boolean
 }
 
 export const apps: ToolApp[] = [
@@ -171,7 +173,7 @@ export const apps: ToolApp[] = [
   },
   {
     id: 'hbr',
-    name: 'HBR-DoubleUp',
+    name: 'Rest/DoubleUp',
     description: 'Home base rest and how far you can waive it, double up limits, and VE.',
     tags: [
       'hbr',
@@ -195,6 +197,25 @@ export const apps: ToolApp[] = [
     color: 'yellow',
   },
   {
+    id: 'boarding',
+    name: 'Boarding Calc',
+    description: 'When boarding starts, your report time, and your boarding pay.',
+    tags: [
+      'boarding',
+      'board',
+      'boarding time',
+      'boarding pay',
+      'on board',
+      'onboard',
+      'report',
+      'report time',
+      'departure',
+      'pay no credit',
+    ],
+    glyph: 'boarding',
+    color: 'indigo',
+  },
+  {
     id: 'codes',
     name: 'Removal Codes',
     description: 'What an add or removal code on your HI1 means, and if it is paid.',
@@ -213,16 +234,43 @@ export const apps: ToolApp[] = [
     glyph: 'sabre',
     color: 'forest',
   },
+  // Always last, and never a favorite.
+  {
+    id: 'share',
+    name: 'Share App',
+    description: 'A QR code and a link to give FA Tools to another FA.',
+    tags: ['share', 'qr', 'qr code', 'link', 'send', 'invite'],
+    glyph: 'share',
+    color: 'blue',
+    last: true,
+  },
+  {
+    id: 'donate',
+    name: 'Donate',
+    description: 'A note from the maker, and a link to donate on Ko-fi.',
+    tags: ['donate', 'donation', 'ko-fi', 'kofi', 'tip', 'support', 'maker'],
+    glyph: 'heart',
+    color: 'red',
+    last: true,
+  },
 ]
 
 export function findApp(id: string): ToolApp | undefined {
   return apps.find((a) => a.id === id)
 }
 
-/** Favorites first, in the order they were added, then every other tool. Unknown ids are skipped. */
+/**
+ * Favorites first, in the order they were added, then every other tool, then the tools that are
+ * always last (they are never favorites). Unknown ids are skipped.
+ */
 export function orderByFavorites(list: ToolApp[], favorites: string[]): ToolApp[] {
-  const first = favorites.flatMap((id) => list.filter((a) => a.id === id))
-  return [...first, ...list.filter((a) => !favorites.includes(a.id))]
+  const tools = list.filter((a) => !a.last)
+  const first = favorites.flatMap((id) => tools.filter((a) => a.id === id))
+  return [
+    ...first,
+    ...tools.filter((a) => !favorites.includes(a.id)),
+    ...list.filter((a) => a.last),
+  ]
 }
 
 /** Match by name, description or tag; every word of the query must match. */

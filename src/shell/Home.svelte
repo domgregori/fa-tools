@@ -1,7 +1,7 @@
 <script lang="ts">
   import { apps, orderByFavorites, searchApps } from '../apps/registry'
   import type { InstallHint, InstallStep } from '../lib/install'
-  import type { LastAnswer } from '../lib/storage'
+  import { readJSON, writeJSON, type LastAnswer } from '../lib/storage'
   import AppIcon from './AppIcon.svelte'
   import Glyph from './Glyph.svelte'
   import InstallCard from './InstallCard.svelte'
@@ -31,6 +31,33 @@
   const ordered = $derived(orderByFavorites(apps, favorites))
   const results = $derived(searchApps(query, ordered))
   const searching = $derived(query.trim().length > 0)
+
+  // Apps shows one row of tools; the others open with a tap. Kept on this device only (not in a
+  // settings link). A search always shows every match.
+  const OPEN_KEY = 'home-tools-open'
+  let open = $state(readJSON<boolean>(OPEN_KEY, false))
+  let grid = $state<HTMLUListElement>()
+  let columns = $state(4)
+
+  $effect(() => {
+    writeJSON(OPEN_KEY, open)
+  })
+
+  // The number of columns comes from the grid (it changes with the width and the text size).
+  $effect(() => {
+    const el = grid
+    if (!el) return
+    const count = () => {
+      columns = Math.max(1, getComputedStyle(el).gridTemplateColumns.split(' ').length)
+    }
+    count()
+    const observer = new ResizeObserver(count)
+    observer.observe(el)
+    return () => observer.disconnect()
+  })
+
+  const folds = $derived(!searching && results.length > columns)
+  const shown = $derived(folds && !open ? results.slice(0, columns) : results)
 
   // While the search field has focus it rides on top of the on-screen keyboard.
   // iOS does not resize the page for the keyboard: it pans the page up instead, which pushes
@@ -71,11 +98,23 @@
   <main>
     <h2 class="visually-hidden">{searching ? 'Search results' : 'Tools'}</h2>
     {#if results.length > 0}
-      <ul class="grid">
-        {#each results as app (app.id)}
+      <ul class="grid" id="tool-grid" bind:this={grid}>
+        {#each shown as app (app.id)}
           <li><AppIcon {app} favorite={favorites.includes(app.id)} /></li>
         {/each}
       </ul>
+      {#if folds}
+        <button
+          type="button"
+          class="more"
+          aria-expanded={open}
+          aria-controls="tool-grid"
+          onclick={() => (open = !open)}
+        >
+          {open ? 'Show fewer tools' : `Show all ${results.length} tools`}
+          <span class={['chevron', { open }]}><Glyph name="chevronRight" size={16} /></span>
+        </button>
+      {/if}
     {:else}
       <p class="empty">
         No tools match “{query.trim()}”. Try a word like <em>duty</em>, <em>legal</em> or
@@ -196,6 +235,40 @@
     grid-template-columns: repeat(auto-fill, minmax(calc(78px * var(--text-scale)), 1fr));
     gap: var(--space-5) var(--space-3);
     justify-items: center;
+  }
+
+  /* Opens and closes the rest of the tools, under the first row. */
+  .more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--tint);
+    font: inherit;
+    font-size: var(--fs-subhead);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .more:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+    border-radius: 10px;
+  }
+
+  .chevron {
+    display: inline-flex;
+    transform: rotate(90deg);
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+
+  .chevron.open {
+    transform: rotate(-90deg);
   }
 
   .empty {

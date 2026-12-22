@@ -16,7 +16,8 @@
     /** When set, the back button returns to the previous screen instead of Apps. */
     onBack?: () => void
     favorite: boolean
-    onToggleFavorite: () => void
+    /** Leave out for a tool that cannot be a favorite: then no star. */
+    onToggleFavorite?: () => void
     children: Snippet
   } = $props()
 </script>
@@ -37,15 +38,15 @@
       <span>{backLabel}</span>
     </a>
     <h1>{title}</h1>
-    <button
-      type="button"
-      class={['star', { on: favorite }]}
-      aria-pressed={favorite}
-      aria-label={favorite ? `Remove ${title} from favorites` : `Add ${title} to favorites`}
-      onclick={onToggleFavorite}
-    >
-      <Glyph name="star" size={24} filled={favorite} />
-    </button>
+    {#if onToggleFavorite}<button
+        type="button"
+        class={['star', { on: favorite }]}
+        aria-pressed={favorite}
+        aria-label={favorite ? `Remove ${title} from favorites` : `Add ${title} to favorites`}
+        onclick={onToggleFavorite}
+      >
+        <Glyph name="star" size={24} filled={favorite} />
+      </button>{/if}
   </header>
   <main class="content">
     {@render children()}

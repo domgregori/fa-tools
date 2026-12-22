@@ -68,6 +68,8 @@ export const NOT_MOVED: Record<string, string> = {
   'content-cache': 'the new phone downloads the newest contacts and charts again',
   'cba-letters-open': 'a small display state of the contract list',
   'contacts-base': 'the base chosen in Contacts: the FA chooses it again on the new phone',
+  'boarding-input': 'the last flight in Boarding Calc: each flight is entered new',
+  'home-tools-open': 'a small display state: all tools open on Apps, or one row',
 }
 
 export type Settings = Record<string, unknown>

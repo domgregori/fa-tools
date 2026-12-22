@@ -11,13 +11,25 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Launch popups', () => {
+  test('Donate in Welcome closes it and opens the Donate tool', async ({ page }) => {
+    await page.reload()
+    const welcome = page.getByRole('dialog', { name: 'Welcome' })
+    await welcome.getByRole('link', { name: 'Donate', exact: true }).click()
+    await expect(welcome).toBeHidden()
+    await expect(page).toHaveURL(/#\/donate$/)
+    await expect(page.getByRole('list', { name: 'Ways to donate' })).toBeVisible()
+  })
+
   test('first launch shows Welcome once, with the note and Donate', async ({ page }) => {
     await page.reload()
     const welcome = page.getByRole('dialog', { name: 'Welcome' })
     await expect(welcome).toBeVisible()
     await expect(welcome.getByRole('heading', { name: 'Welcome to FA Tools' })).toBeVisible()
     await expect(welcome.getByText(/Hey, I'm Dom\./)).toBeVisible()
-    await expect(welcome.getByRole('link', { name: 'Donate on Ko-fi' })).toBeVisible()
+    await expect(welcome.getByRole('link', { name: 'Donate', exact: true })).toHaveAttribute(
+      'href',
+      '#/donate',
+    )
     await expect(welcome).toContainText('not an official American Airlines or APFA tool')
     await welcome.getByRole('button', { name: 'Get Started' }).click()
     await expect(welcome).toBeHidden()

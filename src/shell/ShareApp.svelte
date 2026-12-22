@@ -2,10 +2,12 @@
   import { appUrl, qrPath, shareLink, type ShareResult } from '../lib/share'
   import Glyph from './Glyph.svelte'
 
+  /** row: a row in About that opens the Share App tool. Off: the QR code and Send link (the tool). */
+  let { row = false }: { row?: boolean } = $props()
+
   const url = appUrl(location.origin, import.meta.env.BASE_URL)
   const qr = qrPath(url)
 
-  let open = $state(false)
   let result = $state<ShareResult | null>(null)
 
   const message: Record<ShareResult, string> = {
@@ -20,32 +22,31 @@
   }
 </script>
 
-<div class="group share">
-  <button
-    type="button"
-    class="row toggle"
-    aria-expanded={open}
-    aria-controls="share-panel"
-    onclick={() => (open = !open)}
-  >
-    <span class="lead-icon"><Glyph name="share" size={20} /></span>
-    <span class="label">Share App with another FA</span>
-    <span class={['chevron', { open }]}><Glyph name="chevronRight" size={18} /></span>
-  </button>
-
-  {#if open}
-    <div class="panel" id="share-panel">
-      <!-- Always dark on white: camera apps read that best, in light and dark mode. -->
-      <svg
-        class="qr"
-        viewBox="-4 -4 {qr.size + 8} {qr.size + 8}"
-        role="img"
-        aria-label="QR code for the FA Tools link"
-        shape-rendering="crispEdges"
-      >
-        <rect x="-4" y="-4" width={qr.size + 8} height={qr.size + 8} fill="#fff" />
-        <path d={qr.d} fill="#111214" />
-      </svg>
+{#if row}
+  <div class="group share">
+    <a class="row toggle" href="#/share">
+      <span class="lead-icon"><Glyph name="share" size={20} /></span>
+      <span class="label">Share App with another FA</span>
+      <span class="chevron"><Glyph name="chevronRight" size={18} /></span>
+    </a>
+  </div>
+{:else}
+  <div class="group share flat">
+    <div class="panel">
+      <!-- Always dark on white: camera apps read that best, in light and dark mode. A soft band
+           of light moves over the code. -->
+      <div class="qr-wrap shimmer">
+        <svg
+          class="qr"
+          viewBox="-4 -4 {qr.size + 8} {qr.size + 8}"
+          role="img"
+          aria-label="QR code for the FA Tools link"
+          shape-rendering="crispEdges"
+        >
+          <rect x="-4" y="-4" width={qr.size + 8} height={qr.size + 8} fill="#fff" />
+          <path d={qr.d} fill="#111214" />
+        </svg>
+      </div>
       <p class="how">
         Let them scan this with their camera. They need a connection once. After that, it works with
         no signal.
@@ -56,13 +57,26 @@
       </button>
       <p class="result" role="status">{result ? message[result] : ''}</p>
     </div>
-  {/if}
-</div>
+  </div>
+{/if}
 
 <style>
   /* beat SectionPage's shared .group rule (margin: 0) */
   .group.share {
     margin-top: var(--space-6);
+  }
+
+  /* The Share App tool: the panel alone, in its own card. */
+  .group.share.flat {
+    margin-top: 0;
+    padding-top: var(--space-3);
+    border-radius: var(--radius-group);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .flat .panel {
+    box-shadow: none;
   }
 
   .toggle {
@@ -71,6 +85,7 @@
     background: none;
     color: var(--ink);
     font: inherit;
+    text-decoration: none;
     text-align: left;
     justify-content: flex-start;
   }
@@ -103,16 +118,54 @@
     transition: transform var(--dur-state) var(--ease-out);
   }
 
-  .chevron.open {
-    transform: rotate(90deg);
-  }
-
   .panel {
     display: grid;
     justify-items: center;
     gap: var(--space-3);
     padding: var(--space-4) var(--space-4) var(--space-3);
     box-shadow: 0 -0.5px 0 var(--separator);
+  }
+
+  .qr-wrap {
+    position: relative;
+    display: grid;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  /* A soft diagonal band of light every few seconds. It stays light, so a camera still reads
+     the code; with Reduce Motion it does not show. */
+  .qr-wrap.shimmer::after {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgb(255 255 255 / 0.55) 47%,
+      rgb(190 220 255 / 0.45) 50%,
+      rgb(255 255 255 / 0.55) 53%,
+      transparent 62%
+    );
+    transform: translateX(-100%);
+    animation: shimmer 4s ease-in-out 0.6s infinite;
+    pointer-events: none;
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    40%,
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qr-wrap.shimmer::after {
+      display: none;
+    }
   }
 
   .qr {

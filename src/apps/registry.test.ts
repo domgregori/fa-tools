@@ -54,6 +54,13 @@ describe('searchApps', () => {
 })
 
 describe('orderByFavorites', () => {
+  it('puts the tools marked last at the end, never as favorites', () => {
+    const last = { ...fixture('z', 'Zulu Share', 'Share', []), last: true }
+    const withLast = [last, ...list]
+    expect(orderByFavorites(withLast, []).map((a) => a.id)).toEqual(['a', 'b', 'c', 'z'])
+    expect(orderByFavorites(withLast, ['z', 'c']).map((a) => a.id)).toEqual(['c', 'a', 'b', 'z'])
+  })
+
   it('keeps the list order when there are no favorites', () => {
     expect(orderByFavorites(list, [])).toEqual(list)
   })

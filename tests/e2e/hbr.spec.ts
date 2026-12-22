@@ -4,7 +4,7 @@ async function open(page: Page) {
   await page.goto('./')
   await page.getByRole('searchbox').fill('home base rest')
   await page
-    .getByRole('link', { name: /HBR-DoubleUp/ })
+    .getByRole('link', { name: /Rest\/DoubleUp/ })
     .first()
     .click()
   await expect(page).toHaveURL(/#\/hbr$/)
@@ -14,7 +14,7 @@ async function open(page: Page) {
 const answer = (page: Page, name: string) =>
   page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
 
-test.describe('HBR-DoubleUp', () => {
+test.describe('Rest/DoubleUp', () => {
   test('a domestic Lineholder can waive to 11:30 to pick up a trip', async ({ page }) => {
     await open(page)
     await answer(page, 'Home base rest between two trips')

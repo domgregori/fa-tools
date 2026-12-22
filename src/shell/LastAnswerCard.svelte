@@ -2,12 +2,23 @@
   import { findApp, iconStyle } from '../apps/registry'
   import type { LastAnswer } from '../lib/storage'
   import Glyph from './Glyph.svelte'
+  import { countdown as countdownOf } from '../lib/countdown'
 
   // The card only: the list on Apps (HomeCards) moves it, hides it and handles the gestures.
   let { answer }: { answer: LastAnswer } = $props()
 
   const app = $derived(findApp(answer.appId))
   const items = $derived(answer.items ?? [])
+  // The countdown line (Boarding Calc): it updates every 15 seconds while it shows.
+  let now = $state(new Date())
+  $effect(() => {
+    if (!answer.countdown) return
+    const timer = setInterval(() => (now = new Date()), 15_000)
+    return () => clearInterval(timer)
+  })
+  const countdown = $derived(
+    answer.countdown ? countdownOf(now, answer.countdown.to, answer.countdown.end) : null,
+  )
   const stateText = $derived(
     answer.state === 'legal' ? 'Legal' : answer.state === 'illegal' ? 'Illegal' : '',
   )
@@ -27,6 +38,12 @@
         <span class="value">{answer.value}</span>
       </span>
       {#if stateText}<span class="chip {answer.state}">{stateText}</span>{/if}
+      {#if countdown}
+        <span class={['countdown', { now: countdown.now }]}>
+          <span class="cd-label">{countdown.label}</span>
+          <span class="cd-value">{countdown.value}</span>
+        </span>
+      {/if}
     </span>
     {#if items.length > 0}
       <span class={['items', { many: items.length > 3 }]} style:--count={items.length}>
@@ -90,6 +107,7 @@
 
   .body {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-3);
@@ -180,6 +198,33 @@
   .item-detail {
     font-size: var(--fs-subhead);
     color: var(--ink-2);
+  }
+
+  /* The countdown (Boarding Calc), at the right of the value. */
+  .countdown {
+    /* At the right; below the value when the line has no space for both. */
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .cd-label {
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  /* As large as the answer, so it reads from a distance. */
+  .cd-value {
+    font-size: var(--fs-answer);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--tint);
+    white-space: nowrap;
   }
 
   .note {

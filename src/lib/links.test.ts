@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { outsideHref, platformOf } from './links'
+import { outsideHref, platformOf, DONATE_LINKS } from './links'
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
@@ -25,5 +25,15 @@ describe('links that open outside the installed app', () => {
     expect(outsideHref(url, 'other', true)).toBeNull()
     expect(outsideHref(url, 'ios', false)).toBeNull()
     expect(outsideHref('mailto:a@example.com', 'ios', true)).toBeNull()
+  })
+})
+
+describe('DONATE_LINKS', () => {
+  it('has the four ways to donate, each an https link with a logo', () => {
+    expect(DONATE_LINKS.map((l) => l.name)).toEqual(['Venmo', 'PayPal', 'Cash App', 'Ko-fi'])
+    for (const l of DONATE_LINKS) {
+      expect(new URL(l.url).protocol, l.name).toBe('https:')
+      expect(l.logo.length, l.name).toBeGreaterThan(50)
+    }
   })
 })

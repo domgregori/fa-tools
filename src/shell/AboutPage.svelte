@@ -36,12 +36,14 @@
     that I'm doing this in my spare time for free. Thanks!
   </p>
 
-  <ShareApp />
+  <ShareApp row />
 
   <h2 class="group-title">This app</h2>
   <ul class="group">
     <li class="row"><span>Version</span><span class="value">{__APP_VERSION__}</span></li>
-    <li class="row"><span>Tools</span><span class="value">{apps.length}</span></li>
+    <li class="row">
+      <span>Tools</span><span class="value">{apps.filter((a) => !a.last).length}</span>
+    </li>
     <li class="row"><span>Updated</span><span class="value">{__BUILD_DATE__}</span></li>
     <li class="action-row">
       {#if result === 'available'}

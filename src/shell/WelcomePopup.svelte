@@ -7,7 +7,7 @@
 </script>
 
 <Popup label="Welcome" title="Welcome to FA Tools" action="Get Started" {onClose}>
-  <MakerNote plain />
+  <MakerNote plain onDonate={onClose} />
   <p class="notice"><strong>Notice:</strong> {NOTICE}</p>
 </Popup>
 

@@ -272,12 +272,12 @@ test.describe('about', () => {
     await context.setOffline(false)
   })
 
-  test('links to Ko-fi and an issue email', async ({ page }) => {
+  test('links to Donate and an issue email', async ({ page }) => {
     await page.goto('./#/about')
 
-    const donate = page.getByRole('link', { name: 'Donate on Ko-fi' })
-    await expect(donate).toHaveAttribute('href', 'https://ko-fi.com/dom_g')
-    await expect(donate).toHaveAttribute('target', '_blank')
+    await page.getByRole('link', { name: 'Donate', exact: true }).click()
+    await expect(page).toHaveURL(/#\/donate$/)
+    await page.goto('./#/about')
 
     const contact = page.getByRole('link', { name: 'Contact me here' })
     const href = await contact.getAttribute('href')
@@ -297,12 +297,10 @@ test.describe('routing', () => {
 })
 
 test.describe('share', () => {
-  test('opens a QR code and a send button for the app link', async ({ page }) => {
+  test('the row in About opens the Share App tool', async ({ page }) => {
     await page.goto('./#/about')
-    const toggle = page.getByRole('button', { name: 'Share App with another FA' })
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await toggle.click()
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await page.getByRole('link', { name: 'Share App with another FA' }).click()
+    await expect(page).toHaveURL(/#\/share$/)
     await expect(page.getByRole('img', { name: 'QR code for the FA Tools link' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Send link' })).toBeVisible()
   })
@@ -349,4 +347,94 @@ test('Text size makes text and app icons larger, and is kept', async ({ page }) 
     .getByRole('radio', { name: 'Default' })
     .click()
   await expect(page.locator('html')).not.toHaveAttribute('data-text-size')
+})
+
+test.describe('tool list on Apps', () => {
+  test('one row shows; the others open and close, and stay open after a reload', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openApp(page)
+    const grid = page.locator('#tool-grid')
+    const icons = grid.getByRole('listitem')
+    const columns = await grid.evaluate(
+      (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
+    )
+    await expect(icons).toHaveCount(columns)
+    const all = page.getByRole('button', { name: /^Show all \d+ tools$/ })
+    const total = Number((await all.textContent())!.match(/\d+/)![0])
+    expect(total).toBeGreaterThan(columns)
+    await expect(all).toHaveAttribute('aria-expanded', 'false')
+
+    await all.click()
+    await expect(icons).toHaveCount(total)
+    const fewer = page.getByRole('button', { name: 'Show fewer tools' })
+    await expect(fewer).toHaveAttribute('aria-expanded', 'true')
+    await page.reload()
+    await expect(icons).toHaveCount(total)
+
+    await fewer.click()
+    await expect(icons).toHaveCount(columns)
+
+    // A search shows every match, also a tool past the first row, and no button.
+    await page.getByRole('searchbox').fill('codes')
+    await expect(page.getByRole('link', { name: /Removal Codes/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Show all/ })).toHaveCount(0)
+  })
+})
+
+test.describe('Share App and Donate', () => {
+  test('always last on Apps, with no favorite star, and open their simple pages', async ({
+    page,
+  }) => {
+    await page.goto('./')
+    // Even when an old list names them, they are not favorites.
+    await page.evaluate(() =>
+      localStorage.setItem('fa-tools:favorites', JSON.stringify(['donate', 'contacts'])),
+    )
+    await page.reload()
+    await page.getByRole('button', { name: /^Show all/ }).click()
+    const names = await page
+      .locator('#tool-grid li')
+      .evaluateAll((lis) => lis.map((li) => li.textContent?.replace(', favorite', '').trim()))
+    expect(names[0]).toBe('Contacts')
+    expect(names.slice(-2)).toEqual(['Share App', 'Donate'])
+
+    await page.getByRole('link', { name: 'Share App' }).click()
+    await expect(page).toHaveURL(/#\/share$/)
+    await expect(page.getByRole('img', { name: 'QR code for the FA Tools link' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Send link' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /favorites/ })).toHaveCount(0)
+    // A shimmer moves over the code, but not with Reduce Motion.
+    const shine = () =>
+      page
+        .locator('.qr-wrap')
+        .evaluate(
+          (el) =>
+            getComputedStyle(el, '::after').display !== 'none' && el.classList.contains('shimmer'),
+        )
+    expect(await shine()).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    expect(await shine()).toBe(false)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+    await page.goto('./#/donate')
+    const ways = page.getByRole('list', { name: 'Ways to donate' }).getByRole('link')
+    await expect(ways).toHaveText(['', 'PayPal', 'Cash App', 'Ko-fi'])
+    await expect(page.getByRole('link', { name: 'Venmo' })).toHaveAttribute('href', /venmo\.com/)
+    await expect(page.getByRole('link', { name: 'PayPal' })).toHaveAttribute(
+      'href',
+      'https://paypal.me/domgregori',
+    )
+    await expect(page.getByRole('link', { name: 'Cash App' })).toHaveAttribute(
+      'href',
+      'https://cash.app/$DomGregori',
+    )
+    await expect(page.getByRole('link', { name: 'Ko-fi' })).toHaveAttribute(
+      'href',
+      'https://ko-fi.com/dom_g',
+    )
+    await expect(page.getByRole('link', { name: 'Ko-fi' })).toHaveAttribute('target', '_blank')
+    await expect(page.getByRole('button', { name: /favorites/ })).toHaveCount(0)
+  })
 })
