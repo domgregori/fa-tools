@@ -3,6 +3,7 @@
   import { tick } from 'svelte'
   import { flash } from '../lib/flash'
   import CsLoginSettings from './CsLoginSettings.svelte'
+  import DeleteDataSettings from './DeleteDataSettings.svelte'
   import GraduationSettings from './GraduationSettings.svelte'
   import HomeBaseSettings from './HomeBaseSettings.svelte'
   import MoveSettings from './MoveSettings.svelte'
@@ -97,6 +98,8 @@
   <CsLoginSettings />
 
   <MoveSettings />
+
+  <DeleteDataSettings />
 </SectionPage>
 
 <style>

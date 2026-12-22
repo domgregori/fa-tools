@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  clearAllData,
   applyAppearance,
   hideAnswer,
   readAnswers,
@@ -23,6 +24,10 @@ function createStorage() {
     clear: () => {
       map.clear()
     },
+    get length() {
+      return map.size
+    },
+    key: (i: number) => [...map.keys()][i] ?? null,
   }
   return { map, storage }
 }
@@ -151,5 +156,15 @@ describe('answers', () => {
   it('ignores hiding a tool with no answer', () => {
     hideAnswer('nothing')
     expect(readAnswers()).toEqual({})
+  })
+})
+
+describe('clearAllData', () => {
+  it("deletes every key of the app, and no other site's key", () => {
+    writeJSON('favorites', ['rap'])
+    writeJSON('home-base', 'DFW')
+    localStorage.setItem('other-site', 'keep')
+    clearAllData()
+    expect([...map.keys()]).toEqual(['other-site'])
   })
 })

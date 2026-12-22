@@ -19,6 +19,23 @@ export function writeJSON(key: string, value: unknown): void {
   }
 }
 
+/**
+ * Deletes everything the app keeps on this phone: settings, favorites, answers, pins and logins
+ * (each key with the app's prefix). Other sites' data and the offline files stay.
+ */
+export function clearAllData(): void {
+  try {
+    const keys: string[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(PREFIX)) keys.push(key)
+    }
+    for (const key of keys) localStorage.removeItem(key)
+  } catch {
+    // Storage blocked: there is nothing to delete.
+  }
+}
+
 /** The last answer a tool produced, shown on the home screen. */
 export interface LastAnswer {
   appId: string
