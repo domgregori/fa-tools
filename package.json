@@ -18,7 +18,10 @@
     "cs-dial:encode": "node scripts/cs-dial/encode.ts",
     "cs-dial:check": "node scripts/cs-dial/check.ts",
     "contacts:check": "node scripts/contacts/check.ts",
-    "rap:import": "node scripts/rap/import.ts"
+    "rap:import": "node scripts/rap/import.ts",
+    "links:add": "node scripts/links/add.ts",
+    "links:edit": "node scripts/links/edit.ts",
+    "links:spell": "node scripts/links/spell.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -27,6 +30,7 @@
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
     "@vite-pwa/assets-generator": "^2.0.0",
+    "cspell-lib": "^10.7.0",
     "eslint": "^10.17.0",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.0",

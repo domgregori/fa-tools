@@ -266,6 +266,14 @@ export const apps: ToolApp[] = [
     glyph: 'clock',
     color: 'pink',
   },
+  {
+    id: 'links',
+    name: 'Links',
+    description: 'Useful web pages in one place. Open or copy a link.',
+    tags: ['links', 'link', 'websites', 'website', 'web', 'pages', 'resources', 'bookmarks'],
+    glyph: 'link',
+    color: 'teal',
+  },
   // Always last, and never a favorite.
   {
     id: 'share',
