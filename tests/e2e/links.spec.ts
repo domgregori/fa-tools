@@ -6,6 +6,8 @@ test.describe('Links', () => {
     context,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    // Links is a dev tool: it shows only in dev mode.
+    await page.addInitScript(() => localStorage.setItem('fa-tools:dev-mode', 'true'))
     await page.goto('./')
     await page.getByRole('searchbox').fill('bookmarks')
     await page.getByRole('link', { name: /Links/ }).first().click()

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { findApp } from './apps/registry'
+  import { devMode } from './lib/dev-mode.svelte'
   import {
     APPEARANCE_KEY,
     DEFAULT_FAVORITES,
@@ -100,7 +101,11 @@
   /** '#/cba/11.F.1' → tool 'cba' with param '11.F.1'. */
   const appId = $derived(route.split('/')[0])
   const param = $derived(route.split('/').slice(1).join('/'))
-  const openApp = $derived(findApp(appId))
+  // A dev tool opens only in dev mode; else its link is like a link to no tool.
+  const openApp = $derived.by(() => {
+    const app = findApp(appId)
+    return app && (!app.dev || devMode.on) ? app : undefined
+  })
   /** The tool a link came from (for example Dutyday → Contract), so Back returns there. */
   let origin = $state<string | null>(null)
   const originApp = $derived(origin ? findApp(origin) : undefined)

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { NOTICE } from '../lib/links'
-  import { apps } from '../apps/registry'
+  import { shownApps } from '../apps/registry'
+  import { devMode, versionTap } from '../lib/dev-mode.svelte'
   import { ISSUE_MAILTO } from '../lib/links'
   import SectionPage from './SectionPage.svelte'
   import ShareApp from './ShareApp.svelte'
@@ -18,6 +19,12 @@
       'This browser cannot check for updates here. Reload the page to get the latest version.',
     error: 'Could not reach the update server. Try again later.',
   }
+
+  function tapVersion() {
+    const now = versionTap()
+    if (now !== null) devNote = now ? 'Dev mode on' : 'Dev mode off'
+  }
+  let devNote = $state('')
 
   async function check() {
     if (checking) return
@@ -40,9 +47,15 @@
 
   <h2 class="group-title">This app</h2>
   <ul class="group">
-    <li class="row"><span>Version</span><span class="value">{__APP_VERSION__}</span></li>
+    <!-- Not a button, and no hint: 6 taps turn dev mode on or off (lib/dev-mode.svelte.ts). -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+    <li class="row" onclick={tapVersion}>
+      <span>Version</span><span class="value">{__APP_VERSION__}</span>
+    </li>
     <li class="row">
-      <span>Tools</span><span class="value">{apps.filter((a) => !a.last).length}</span>
+      <span>Tools</span><span class="value">
+        {shownApps(devMode.on).filter((a) => !a.last).length}
+      </span>
     </li>
     <li class="row"><span>Updated</span><span class="value">{__BUILD_DATE__}</span></li>
     <li class="action-row">
@@ -57,7 +70,9 @@
       {/if}
     </li>
   </ul>
-  <p class={['check-status', result]} role="status">{result ? messages[result] : ''}</p>
+  <p class={['check-status', result]} role="status">
+    {result ? messages[result] : devNote}
+  </p>
 
   <h2 class="group-title">Notice</h2>
   <ul class="group">

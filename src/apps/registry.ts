@@ -44,6 +44,8 @@ export interface ToolApp {
   color: IconColor
   /** Always last on Apps, and never a favorite (Share App, Donate). */
   last?: boolean
+  /** Only in dev mode (src/lib/dev-mode.svelte.ts): not on Apps, in search or at its link. */
+  dev?: boolean
 }
 
 export const apps: ToolApp[] = [
@@ -273,6 +275,7 @@ export const apps: ToolApp[] = [
     tags: ['links', 'link', 'websites', 'website', 'web', 'pages', 'resources', 'bookmarks'],
     glyph: 'link',
     color: 'teal',
+    dev: true,
   },
   // Always last, and never a favorite.
   {
@@ -297,6 +300,11 @@ export const apps: ToolApp[] = [
 
 export function findApp(id: string): ToolApp | undefined {
   return apps.find((a) => a.id === id)
+}
+
+/** The tools to show: the dev tools only in dev mode. */
+export function shownApps(dev: boolean): ToolApp[] {
+  return dev ? apps : apps.filter((a) => !a.dev)
 }
 
 /**

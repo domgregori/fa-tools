@@ -73,6 +73,7 @@ export const NOT_MOVED: Record<string, string> = {
   'contacts-base': 'the base chosen in Contacts: the FA chooses it again on the new phone',
   'boarding-input': 'the last flight in Boarding Calc: each flight is entered new',
   'rap-input': 'the last RAP in RAP Calc: each day is entered new',
+  'dev-mode': 'a hidden switch for tools in testing: each phone turns it on by itself',
   'home-tools-open': 'a small display state: all tools open on Apps, or one row',
 }
 

@@ -362,7 +362,8 @@ test.describe('tool list on Apps', () => {
       (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
     )
     // The first open shows every tool.
-    const total = apps.length
+    // Dev tools show only in dev mode.
+    const total = apps.filter((a) => !a.dev).length
     expect(total).toBeGreaterThan(columns)
     await expect(icons).toHaveCount(total)
     const fewer = page.getByRole('button', { name: 'Show fewer tools' })

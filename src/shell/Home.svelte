@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { apps, orderByFavorites, searchApps } from '../apps/registry'
+  import { orderByFavorites, searchApps, shownApps } from '../apps/registry'
+  import { devMode } from '../lib/dev-mode.svelte'
   import type { InstallHint, InstallStep } from '../lib/install'
   import { readJSON, writeJSON, type LastAnswer } from '../lib/storage'
   import AppIcon from './AppIcon.svelte'
@@ -28,7 +29,7 @@
 
   let query = $state('')
 
-  const ordered = $derived(orderByFavorites(apps, favorites))
+  const ordered = $derived(orderByFavorites(shownApps(devMode.on), favorites))
   const results = $derived(searchApps(query, ordered))
   const searching = $derived(query.trim().length > 0)
 

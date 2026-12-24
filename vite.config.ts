@@ -23,6 +23,16 @@ const contactsCsv = (mode: string) =>
   )
 
 // Where the tools get newer content files (src/lib/remote.ts): the main branch on GitHub.
+// The links the app shows. The e2e build uses fixed sample links, so a change to the real list
+// does not break a test.
+const linksCsv = (mode: string) =>
+  fileURLToPath(
+    new URL(
+      mode === 'e2e' ? './tests/data/links.csv' : './content/links/links.csv',
+      import.meta.url,
+    ),
+  )
+
 // The e2e build uses an address that the tests answer. In dev and unit tests: no download, so
 // the local files show.
 const contentUrl = (mode: string) =>
@@ -36,7 +46,10 @@ const contentUrl = (mode: string) =>
 export default defineConfig(({ mode }) => ({
   base: '/fa-tools/',
   resolve: {
-    alias: [{ find: /^contacts-csv(?=\?|$)/, replacement: contactsCsv(mode) }],
+    alias: [
+      { find: /^contacts-csv(?=\?|$)/, replacement: contactsCsv(mode) },
+      { find: /^links-csv(?=\?|$)/, replacement: linksCsv(mode) },
+    ],
   },
   define: {
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),

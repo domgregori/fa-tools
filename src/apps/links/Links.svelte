@@ -1,5 +1,6 @@
 <script lang="ts" module>
-  import committed from '../../../content/links/links.csv?raw'
+  // content/links/links.csv; the e2e build uses tests/data/links.csv (vite.config.ts).
+  import committed from 'links-csv?raw'
   import { cachedContent, fetchContent } from '../../lib/remote'
   import { parseCsv } from '../contacts/csv'
   import { display, listProblems, readLinks, searchText, type Link } from './links'
