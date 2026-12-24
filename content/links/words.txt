@@ -1,3 +1,8 @@
 # Words the Links spell check accepts (npm run links:spell). One word per line; case is not counted.
 # Add a word here, or run: npm run links:spell -- --add <word> [<word> …]
 APFA
+buyonboard
+foodforsale
+jumpseat
+myidtravel
+nonrev

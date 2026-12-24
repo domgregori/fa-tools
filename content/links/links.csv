@@ -1,5 +1,5 @@
 title,info,link,notes,tags,added,last_checked
-APFA Boarding Times,APFA,https://www.apfa.org/boarding-times/,Boarding times by aircraft and flight type.,boarding;board;times;apfa,2026-12-23,
-APFA Codes,APFA,https://www.apfa.org/codes/,Sabre codes for removals and pay.,codes;removal;sabre;apfa,2026-12-23,
-APFA Pay Types,APFA,https://www.apfa.org/resources/pay/pay-types/,The pay types and what each pays.,pay;pay types;compensation;apfa,2026-12-23,
+Direct Connect,For compensation such as holding pay,https://crewcomm.aa.com/directconnect/claim-list?standalone=true,"If link goes to ECS, come back here and open link again after logged into AA",compensation;direct;connect;pay;holding;delay,2026-12-23,
+Inflight Commission,See commission made from buy-on-board,https://faportal.aa.com/#/MonthlyCommissions,,buyonboard;pay;commission;foodforsale;food;sale,2026-12-23,
 myIDTravel Zed Travel,Zed fares for airlines with reciprocal agreements,https://jetnet.aa.com/sites/travel,Click myIdTravel link. This is the only way to log into myIDTravel,myidtravel;zed;jumpseat;reciprocal;nonrev;travel,2026-12-23,
+Premium Pay,Show premium pay from trips,https://faportal.aa.com/,Links -> Compensation -> FA Premium Pay,premium;pay;compensation;speaker,2026-12-23,
