@@ -97,6 +97,16 @@
   </header>
 
   <main>
+    <!-- Install first: until the app is on the Home Screen, it is the next step. -->
+    {#if !searching && installHint}
+      <InstallCard
+        hint={installHint}
+        steps={installSteps}
+        {onInstall}
+        onDismiss={onDismissInstall}
+      />
+    {/if}
+
     <h2 class="visually-hidden">{searching ? 'Search results' : 'Tools'}</h2>
     {#if results.length > 0}
       <ul class="grid" id="tool-grid" bind:this={grid}>
@@ -125,15 +135,6 @@
 
     {#if !searching}
       <HomeCards {answers} {onHideAnswer} />
-
-      {#if installHint}
-        <InstallCard
-          hint={installHint}
-          steps={installSteps}
-          {onInstall}
-          onDismiss={onDismissInstall}
-        />
-      {/if}
     {/if}
   </main>
 
