@@ -3,7 +3,7 @@
   import Glyph from '../../shell/Glyph.svelte'
   import { EDITION, sections } from './data'
   import { flash } from '../../lib/flash'
-  import { resolveRef, searchSections, textAt, TIMELINE_ID } from './format'
+  import { highlightParts, resolveRef, searchSections, textAt, TIMELINE_ID } from './format'
   import RefText from '../../shell/RefText.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
   import { isPinned, readPins, togglePin, writePins } from '../../lib/pins'
@@ -171,7 +171,8 @@
                 <li>
                   <a class="row result" href="#/cba/{r.id}">
                     <span class="where">CBA {r.id} · {r.section.title}</span>
-                    <span class="snippet">{r.snippet}</span>
+                    <!-- prettier-ignore -->
+                    <span class="snippet">{#each highlightParts(r.snippet, query) as p, i (i)}{#if p.hit}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}</span>
                   </a>
                 </li>
               {/each}
@@ -504,6 +505,14 @@
   .snippet {
     font-size: var(--fs-subhead);
     line-height: 1.35;
+  }
+
+  /* The search words in a result: a soft marker, as in the phone's own search. */
+  .snippet mark {
+    padding: 0 1px;
+    border-radius: 3px;
+    background: color-mix(in srgb, #ffd60a 45%, transparent);
+    color: inherit;
   }
 
   /* Section page: a reading view, calm and long-form. */

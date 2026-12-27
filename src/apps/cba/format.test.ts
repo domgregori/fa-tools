@@ -3,6 +3,7 @@ import {
   parseSection,
   REF_PATTERN,
   resolveRef,
+  highlightParts,
   searchSections,
   parseRegexQuery,
   sectionOrder,
@@ -798,5 +799,35 @@ JJ. “Open Time” shall include the following:
 AAA. “Last” means last.
 `)
     expect(sec.blocks.map((b) => b.id)).toEqual(['2.Z', '2.Z.1', '2.JJ', '2.JJ.1', '2.AAA'])
+  })
+})
+
+describe('highlightParts', () => {
+  const marks = (text: string, q: string) =>
+    highlightParts(text, q)
+      .filter((p) => p.hit)
+      .map((p) => p.text)
+
+  it('marks each place of each word, case not counted', () => {
+    expect(marks('Reserve rest. The reserve has REST.', 'reserve rest')).toEqual([
+      'Reserve',
+      'rest',
+      'reserve',
+      'REST',
+    ])
+    expect(
+      highlightParts('a Rest b', 'rest')
+        .map((p) => p.text)
+        .join(''),
+    ).toBe('a Rest b')
+  })
+
+  it('joins matches that overlap', () => {
+    expect(marks('layover', 'lay layo')).toEqual(['layo'])
+  })
+
+  it('marks a /r pattern, and nothing for a bad pattern', () => {
+    expect(marks('12.E.1 and 12.E.4', '/r 12\\.E\\.\\d')).toEqual(['12.E.1', '12.E.4'])
+    expect(highlightParts('text', '/r (')).toEqual([{ text: 'text', hit: false }])
   })
 })

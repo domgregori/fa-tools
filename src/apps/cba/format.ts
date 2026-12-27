@@ -472,6 +472,54 @@ export function parseRegexQuery(query: string): RegExp | null | undefined {
   }
 }
 
+/** A piece of a search snippet: `hit` when it matches the query. */
+export interface SnippetPart {
+  text: string
+  hit: boolean
+}
+
+/**
+ * The snippet split at each match of the query, so the results can mark the matches: every place
+ * of each search word (case not counted), or each match of a '/r' pattern. Matches that touch or
+ * overlap are one mark.
+ */
+export function highlightParts(text: string, query: string): SnippetPart[] {
+  const regex = parseRegexQuery(query)
+  if (regex === null) return [{ text, hit: false }]
+  const ranges: Array<[number, number]> = []
+  if (regex) {
+    const all = new RegExp(regex.source, 'giu')
+    for (const m of text.matchAll(all)) {
+      if (m[0].length > 0) ranges.push([m.index, m.index + m[0].length])
+      if (ranges.length > 200) break
+    }
+  } else {
+    const lower = text.toLowerCase()
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    for (const w of words) {
+      for (let i = lower.indexOf(w); i !== -1; i = lower.indexOf(w, i + w.length))
+        ranges.push([i, i + w.length])
+    }
+  }
+  if (ranges.length === 0) return [{ text, hit: false }]
+  ranges.sort((a, b) => a[0] - b[0])
+  const merged: Array<[number, number]> = [ranges[0]]
+  for (const [from, to] of ranges.slice(1)) {
+    const last = merged[merged.length - 1]
+    if (from <= last[1]) last[1] = Math.max(last[1], to)
+    else merged.push([from, to])
+  }
+  const parts: SnippetPart[] = []
+  let at = 0
+  for (const [from, to] of merged) {
+    if (from > at) parts.push({ text: text.slice(at, from), hit: false })
+    parts.push({ text: text.slice(from, to), hit: true })
+    at = to
+  }
+  if (at < text.length) parts.push({ text: text.slice(at), hit: false })
+  return parts
+}
+
 export function searchSections(
   sections: CbaSection[],
   query: string,
