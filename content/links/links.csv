@@ -1,6 +1,10 @@
 title,info,link,notes,tags,added,last_checked
+CCI App,CCI app,https://cci.aa.com/,Add to home screen to install,cci;signin;schedule;flights;trips,2026-12-28,
+Comply365 on Web,The comply365 web version,https://aa.comply365.net/,Reimbursement form can be used from here,comply365;web;forms;docs,2026-12-28,
 Crew Roster,Search for other Flight Attendants,https://faportal.aa.com/#/crewroster,,roster;attendant;crew;list,2026-12-28,
 Direct Connect,For compensation such as holding pay,https://crewcomm.aa.com/directconnect/claim-list?standalone=true,"If link goes to ECS, come back here and open link again after logged into AA",compensation;direct;connect;pay;holding;delay,2026-12-23,
+ECS (Electronic Communications System),Messages and notifications to/from crew scheduling,https://crewcomm.aa.com/ecs,Add to home screen to install. Notifications can be configured from the profile icon,ecs;notifications;communication;messages;cs;crewscheduling;hotel;limo;sick,2026-12-28,
 Inflight Commission,See commission made from buy-on-board,https://faportal.aa.com/#/MonthlyCommissions,,buyonboard;pay;commission;foodforsale;food;sale,2026-12-23,
 myIDTravel Zed Travel,Zed fares for airlines with reciprocal agreements,https://jetnet.aa.com/sites/travel,Click myIdTravel link. This is the only way to log into myIDTravel,myidtravel;zed;jumpseat;reciprocal;nonrev;travel,2026-12-23,
 Premium Pay,Show premium pay from trips,https://faportal.aa.com/,Links -> Compensation -> FA Premium Pay,premium;pay;compensation;speaker,2026-12-23,
+Training Videos,Videos of evacuation drills,https://site-85591273.bcvp0rtal.com/,Under Training,cq;drills;evacuation;ditching;training,2026-12-28,
