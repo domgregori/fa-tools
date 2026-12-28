@@ -165,17 +165,13 @@
     color: var(--ink-2);
   }
 
+  /* One card for each link, with a gap between them. */
   .group {
+    display: grid;
+    gap: var(--space-2);
     list-style: none;
     margin: 0;
     padding: 0;
-    border-radius: var(--radius-group);
-    background: var(--card);
-    overflow: hidden;
-  }
-
-  .group li + li {
-    box-shadow: 0 -0.5px 0 var(--separator);
   }
 
   .item {
@@ -183,6 +179,8 @@
     flex-direction: column;
     gap: 3px;
     padding: 12px var(--space-4) 14px;
+    border-radius: var(--radius-group);
+    background: var(--card);
   }
 
   .title {
