@@ -22,12 +22,12 @@ test.describe('Pay Protection', () => {
     await illegal(page)
     await expect(question(page)).toHaveText('Which rule stops you from flying the trip?')
     await expect(card(page).locator('.detail')).toContainText('it is not your fault')
-    await answer(page, 'The FAA legal minimum')
+    await answer(page, 'The FAA legal minimum (10:00 rest)')
     await expect(question(page)).toHaveText('When can you no longer legally fly?')
     await expect(trail(page).getByRole('listitem')).toHaveCount(2)
     await expect(trail(page).locator('.chip')).toHaveText([
       'I cannot legally fly it',
-      'The FAA legal minimum',
+      'The FAA legal minimum (10:00 rest)',
     ])
   })
 
@@ -35,7 +35,7 @@ test.describe('Pay Protection', () => {
     page,
   }) => {
     await illegal(page)
-    await answer(page, 'The FAA legal minimum')
+    await answer(page, 'The FAA legal minimum (10:00 rest)')
     await answer(page, 'Before my next trip starts')
     await answer(page, 'No')
     await expect(question(page)).toHaveText(
@@ -53,7 +53,7 @@ test.describe('Pay Protection', () => {
 
   test('declining to split on is only partly protected', async ({ page }) => {
     await illegal(page)
-    await answer(page, 'The FAA legal minimum')
+    await answer(page, 'The FAA legal minimum (10:00 rest)')
     await answer(page, 'Before my next trip starts')
     await answer(page, 'No')
     await answer(page, 'I do not want to join it')
@@ -63,7 +63,7 @@ test.describe('Pay Protection', () => {
 
   test('contractual rest gives no pay protection; Start over goes back', async ({ page }) => {
     await illegal(page)
-    await answer(page, 'Only the contract rest')
+    await answer(page, 'Only the contract rest (more than the FAA 10:00)')
     await answer(page, 'Yes, I want my rest')
     await expect(card(page)).toHaveClass(/nopay/)
     await expect(card(page).locator('.verdict')).toHaveText('Not paid')
@@ -76,7 +76,7 @@ test.describe('Pay Protection', () => {
 
   test('a tap on an earlier answer goes back to that question', async ({ page }) => {
     await illegal(page)
-    await answer(page, 'The FAA legal minimum')
+    await answer(page, 'The FAA legal minimum (10:00 rest)')
     await answer(page, 'My trip has already started')
     await expect(trail(page).getByRole('listitem')).toHaveCount(3)
 

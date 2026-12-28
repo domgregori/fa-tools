@@ -139,10 +139,14 @@ flowchart TD
   A{Which rule stops you from flying the trip?}
   %% detail A: This is for when you cannot legally fly a trip and it is not your fault. For example, the trip before it landed late, and now you do not have enough rest. CBA 10.K
   %% detail A: There are two kinds of rules. The FAA rules (FAR) give the legal minimum rest and maximum duty. The contract gives you more rest than the FAA minimum.
-  A -->|The FAA legal minimum| B{When can you no longer legally fly?}
+  %% detail A: FAA minimum rest: 10:00 after a duty period.
+  %% detail A: Contract rest at your home base: 11:00 for a domestic Lineholder, 12:00 for a domestic Reserve and after a non-IPD international duty period, 14:30 after an IPD duty period, and 36:00 after extended long range. CBA 11.I, CBA 12.E.1 and CBA 14.H
+  %% detail A: Contract rest on a layover: 10:00 scheduled, and 8:00 behind the door in actual operations (domestic and non-IPD). After an IPD duty period: 14:00. CBA 11.J.1 and CBA 14.I
+  A -->|The FAA legal minimum (10:00 rest)| B{When can you no longer legally fly?}
   %% detail B: Pay protection is only for FAR illegality. CBA 10.K.1 and CBA 10.K.2.b
   %% detail B: Exception: if you swapped onto a last live leg and then become illegal for your own trip, you get no pay protection. CBA 10.P.4
-  A -->|Only the contract rest| C{Do you want to skip the next trip to get your full rest?}
+  A -->|Only the contract rest (more than the FAA 10:00)| C{Do you want to skip the next trip to get your full rest?}
+  %% detail C: Example: a domestic Lineholder gets 10:30 at home base. That is less than the 11:00 contract rest, but more than the 10:00 FAA minimum.
   %% detail C: You still have the FAA minimum rest, so you are legal to fly. Crew Scheduling does not take you off your next trip. They think that you want to keep it.
 
   C -->|No, I will fly it| C1([You keep your next trip])
