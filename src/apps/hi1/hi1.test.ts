@@ -302,6 +302,7 @@ describe('the reserve sample', () => {
           { raw: 'C1427', mark: 'C', number: '1427' },
         ],
         rows: [{ sked: 180, sttl: 180, act: 104, grtr: 184, gttl: 0 }],
+        rowDays: [9],
         ron: [],
         ab: 0,
         pt: 0,

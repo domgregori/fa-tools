@@ -76,6 +76,28 @@ test.describe('HI1 Reader', () => {
     )
   })
 
+  test('the pay estimate uses the graduation date of Pay Rate', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('fa-tools:graduation-date', JSON.stringify('2020-06-01')),
+    )
+    await page.goto('./#/hi1')
+    await page.getByLabel('Your HI1').fill(lineholder)
+    const pay = page.getByRole('region', { name: 'Your pay (estimate)' })
+    await expect(pay).toContainText('54:20 × $62.67')
+    await expect(pay).toContainText('$3,405.07')
+    await expect(pay).toContainText('$4,012.64')
+    await pay.getByLabel('Boarding time for each flight').selectOption('30')
+    await expect(pay).toContainText('9 flights × 30 min')
+    await expect(pay).toContainText('Wed, Dec 30')
+  })
+
+  test('with no graduation date the pay estimate asks for it', async ({ page }) => {
+    await page.goto('./#/hi1')
+    await page.getByLabel('Your HI1').fill(lineholder)
+    await expect(page.getByText('Add your graduation date to see your pay')).toBeVisible()
+    await expect(page.getByText('Total without the hourly pay')).toBeVisible()
+  })
+
   test('an HSS: legs, duty periods and the RIG check, with no crew names', async ({ page }) => {
     await page.goto('./#/hi1')
     await page.getByLabel('Your HI1').fill(hssDomestic)

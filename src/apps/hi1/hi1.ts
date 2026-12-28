@@ -86,6 +86,8 @@ export type Entry =
       flights: Flight[]
       /** The numbers of each row that has numbers, in order. */
       rows: Numbers[]
+      /** The HI1 day of each row in rows (a continuation row has the day of the row before it). */
+      rowDays: number[]
       /** The days that show RON. */
       ron: number[]
       /** Minutes, from the "AB x PT y" line. */
@@ -347,6 +349,11 @@ function findSequence(entries: Entry[], seq: string): Sequence | null {
 }
 
 /** The credit of a sequence, in minutes: gttl, grtr, sttl, sked, in that order. */
+function addRow(seq: Sequence, numbers: Numbers, day: number): void {
+  seq.rows.push(numbers)
+  seq.rowDays.push(day)
+}
+
 function sequenceCredit(rows: Numbers[]): number {
   const gttl = rows.filter((r) => r.gttl !== undefined)
   if (gttl.length > 0) return gttl[gttl.length - 1].gttl ?? 0
@@ -492,7 +499,7 @@ function readTable(
         if (open && (rmv || add)) {
           // A blank middle with RMV/ADD codes continues the open sequence.
           open.lastDay = dayNumber
-          if (numbered) open.rows.push(numbers)
+          if (numbered) addRow(open, numbers, dayNumber)
         } else {
           open = null
           flightsClosed = false
@@ -522,6 +529,7 @@ function readTable(
           position,
           flights,
           rows: numbered ? [numbers] : [],
+          rowDays: numbered ? [dayNumber] : [],
           ron: [],
           layovers: [],
           notes: [],
@@ -540,7 +548,7 @@ function readTable(
         if (open) {
           open.lastDay = dayNumber
           open.ron.push(dayNumber)
-          if (numbered) open.rows.push(numbers)
+          if (numbered) addRow(open, numbers, dayNumber)
         } else {
           unread.push(line.trim())
         }
@@ -552,7 +560,7 @@ function readTable(
             const f = flightOf(t.text)
             if (f) open.flights.push(f)
           }
-          if (numbered) open.rows.push(numbers)
+          if (numbered) addRow(open, numbers, dayNumber)
         } else {
           unread.push(line.trim())
         }
@@ -600,7 +608,7 @@ function readTable(
       if (flights.length > 0 || numbered) {
         if (open && !flightsClosed) {
           open.flights.push(...flights)
-          if (numbered) open.rows.push(numbers)
+          if (numbered) addRow(open, numbers, open.lastDay)
         } else if (!open) {
           unread.push(line.trim())
         }

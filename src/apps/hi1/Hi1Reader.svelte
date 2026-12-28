@@ -41,6 +41,7 @@
   import { formatMinutes, parseHi1, toMinutes, type Entry, type Hi1 } from './hi1'
   import { isHss, parseHss, type Hss } from './hss'
   import HssView from './HssView.svelte'
+  import PayCard from './PayCard.svelte'
   import {
     COLUMN_INFO,
     FLIGHT_MARK,
@@ -215,6 +216,8 @@
         {/if}
       </p>
     {/if}
+
+    <PayCard {hi1} />
 
     <h2 class="group-title" id="h-month">Your month</h2>
     {#if kept.length === 0}
