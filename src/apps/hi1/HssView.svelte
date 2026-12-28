@@ -1,12 +1,37 @@
 <script lang="ts">
   import Glyph from '../../shell/Glyph.svelte'
   import { formatMinutes } from './hi1'
-  import { checkRigs, type DutyPeriod, type Hss, type HssLeg } from './hss'
+  import { checkRigs, type Hss, type HssLeg } from './hss'
   import { HEADER_INFO } from './items'
+  import { boardingLegs, pairFlights } from './boarding'
+  import { seqPay } from './seqpay'
+  import type { PayLine } from './pay'
+  import RefText from '../../shell/RefText.svelte'
+  import { readGraduationDate } from '../payrate/graduation'
+  import {
+    RATES,
+    columnOn,
+    formatMoney,
+    parseDate,
+    payCents,
+    yearOfService,
+  } from '../payrate/rates'
 
   let { hss, onClear }: { hss: Hss; onClear: () => void } = $props()
 
   const check = $derived(checkRigs(hss))
+
+  // Boarding pay (CBA 3.D): half the hourly rate for the on-board minutes of each flight.
+  // The HSS has no month, so the rate is your rate today (the graduation date in Settings).
+  const graduated = parseDate(readGraduationDate())
+  const today = new Date()
+  const year = graduated ? yearOfService(graduated, today) : null
+  const column = columnOn(today)
+  const rate = year === null ? null : RATES[year - 1][column]
+  const boarding = $derived(boardingLegs(hss))
+  const boardingMinutes = $derived(boarding.reduce((sum, l) => sum + l.minutes, 0))
+  const pay = $derived(seqPay(hss, rate, column, boarding, check))
+  const SCOPE_NAME = { DOM: 'Domestic', NIPD: 'NIPD', IPD: 'IPD' } as const
 
   /** The RIG letters after P/C (APFA "Pay Guarantees (RIGs)"). */
   const PC_CODE: Record<string, string> = {
@@ -33,23 +58,7 @@
     return m ? `${clock(m[1])}, day ${Number(m[2])}` : (s ?? '')
   }
 
-  /** Each flight once: the scheduled row, with the actual row that follows it. */
-  function flights(dp: DutyPeriod): Array<{ sked?: HssLeg; act?: HssLeg }> {
-    const out: Array<{ sked?: HssLeg; act?: HssLeg }> = []
-    for (const leg of dp.legs) {
-      const last = out[out.length - 1]
-      if (
-        leg.kind === 'act' &&
-        last?.sked &&
-        !last.act &&
-        last.sked.flight === leg.flight &&
-        last.sked.day === leg.day
-      )
-        last.act = leg
-      else out.push(leg.kind === 'act' ? { act: leg } : { sked: leg })
-    }
-    return out
-  }
+  const flights = pairFlights
 
   const scope = $derived(
     hss.scope === 'INT' ? 'International' : hss.scope === 'DOM' ? 'Domestic' : '',
@@ -92,6 +101,45 @@
     </div>
   </dl>
 {/if}
+
+{#if pay}
+  <h2 class="group-title" id="h-seq-pay">
+    Your pay <span class="estimate">Estimate</span>
+  </h2>
+  <section class="card" aria-labelledby="h-seq-pay">
+    <ul class="rig-list">
+      {#each pay.pay as line (line.id)}{@render payRow(line)}{/each}
+      {#each pay.perDiem as line (line.id)}{@render payRow(line)}{/each}
+      <li class="top">
+        <span class="rig-name">Total for this sequence</span>
+        <span class="value">{formatMoney(pay.total)}</span>
+      </li>
+    </ul>
+    {#if rate === null}
+      <p class="sub">
+        Add your graduation date in <a href="#/settings/pay-rate">Settings</a> to see the hourly pay.
+        The total has only the per diem and the fixed amounts.
+      </p>
+    {:else if year !== null}
+      <p class="sub">Your rate today: {formatMoney(rate)} an hour, year {year}.</p>
+    {/if}
+    <p class="sub">
+      <RefText
+        text="Before taxes and deductions. International pay: $3.75 an hour for every segment of an IPD sequence, $3.00 an hour flown on NIPD flights (CBA 3.G). Not in the total: Holiday pay (the HSS has no month), position premium (CBA 3.C), Speaker pay (CBA 3.J) and holding time (CBA 3.E)."
+      />
+    </p>
+  </section>
+{/if}
+
+{#snippet payRow(line: PayLine)}
+  <li>
+    <span class="rig-name">
+      {line.label}
+      <span class="rig-how">{line.detail}</span>
+    </span>
+    <span class="value">{line.cents === null ? '—' : formatMoney(line.cents)}</span>
+  </li>
+{/snippet}
 
 {#if check}
   <h2 class="group-title" id="h-rigs">Pay guarantees</h2>
@@ -141,6 +189,53 @@
     <p class="sub">
       An estimate from the APFA Pay Guarantees page. The greatest guarantee is paid; Sit RIG is paid
       in addition.
+    </p>
+  </section>
+{/if}
+
+{#if boarding.length > 0}
+  <h2 class="group-title" id="h-boarding">Boarding pay</h2>
+  <section class="card" aria-labelledby="h-boarding">
+    <ul class="rig-list">
+      {#each boarding as l, i (i)}
+        <li>
+          <span class="rig-name">
+            {l.flight}
+            {l.from} → {l.to}
+            <span class="rig-how">
+              {SCOPE_NAME[l.scope]}{l.aircraft ? `, ${l.aircraft}` : ''}{l.sure ? '' : '*'}
+            </span>
+          </span>
+          <span class="value">{l.minutes} min</span>
+        </li>
+      {/each}
+      <li class="top">
+        <span class="rig-name">
+          Boarding pay
+          <span class="rig-how">
+            {t(boardingMinutes)} × half of {rate === null ? 'your rate' : formatMoney(rate)}
+          </span>
+        </span>
+        <span class="value">
+          {rate === null ? '—' : formatMoney(payCents(boardingMinutes, rate / 2))}
+        </span>
+      </li>
+    </ul>
+    {#if rate === null}
+      <p class="sub">
+        Add your graduation date in <a href="#/settings/pay-rate">Settings</a> to see the pay.
+      </p>
+    {/if}
+    {#if boarding.some((l) => !l.sure)}
+      <p class="sub">
+        * FA Tools does not know the aircraft of this flight: 35 minutes for 161 seats or more, 30
+        minutes for less (A319, A320).
+      </p>
+    {/if}
+    <p class="sub">
+      <RefText
+        text="On-board time: domestic 30 minutes (less than 161 seats) or 35 minutes (161 seats or more, or a widebody), NIPD 45, IPD 50 (CBA 11.M and CBA 14.F). Paid as pay no credit at half your rate today (CBA 3.D). Deadheads are not paid. A cancelled flight is paid only if you boarded it; FA Tools leaves cancelled flights out."
+      />
     </p>
   </section>
 {/if}
@@ -360,6 +455,24 @@
     margin: 0;
     font-size: var(--fs-subhead);
     line-height: 1.4;
+  }
+
+  #h-seq-pay {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* The same amber badge as the HI1 pay card. */
+  .estimate {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, #c27c00 18%, var(--card));
+    color: color-mix(in srgb, #c27c00 75%, var(--ink));
+    font-size: var(--fs-caption);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
   }
 
   .rig-list {

@@ -82,12 +82,12 @@ test.describe('HI1 Reader', () => {
     )
     await page.goto('./#/hi1')
     await page.getByLabel('Your HI1').fill(lineholder)
-    const pay = page.getByRole('region', { name: 'Your pay (estimate)' })
+    const pay = page.getByRole('region', { name: 'Your pay Estimate' })
     await expect(pay).toContainText('54:20 × $62.67')
     await expect(pay).toContainText('$3,405.07')
     await expect(pay).toContainText('$4,012.64')
-    await pay.getByLabel('Boarding time for each flight').selectOption('30')
-    await expect(pay).toContainText('9 flights × 30 min')
+    await expect(pay).toContainText('9 flights × 35 min')
+    await expect(page.getByText('It can be more on international flights')).toBeVisible()
     await expect(pay).toContainText('Wed, Dec 30')
   })
 
@@ -125,6 +125,22 @@ test.describe('HI1 Reader', () => {
     await expect(dp).toContainText('Sign in 10:40, day 11')
     await expect(dp).toContainText('+ 0:35 minimum day')
     await expect(page.getByText(/SAMPLE|EMP NBR|100000/)).toHaveCount(0)
+  })
+
+  test('an HSS shows the boarding pay of each flight', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('fa-tools:graduation-date', JSON.stringify('2020-06-01')),
+    )
+    await page.goto('./#/hi1')
+    await page.getByLabel('Your HI1').fill(readFileSync('tests/data/hss-international.txt', 'utf8'))
+    const card = page.getByRole('region', { name: 'Boarding pay' })
+    await expect(card).toContainText('995 MIA → GRU')
+    await expect(card).toContainText('IPD')
+    await expect(card).toContainText('1:40 × half of')
+    const pay = page.getByRole('region', { name: 'Your pay Estimate' })
+    await expect(pay).toContainText('International pay (IPD)')
+    await expect(pay).toContainText('16:11 × $3.75')
+    await expect(pay).toContainText('Total for this sequence')
   })
 
   test('an HSS paid below the minimum day points to GUARPREM', async ({ page }) => {

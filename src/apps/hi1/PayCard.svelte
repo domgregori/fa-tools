@@ -4,14 +4,14 @@
   import { readGraduationDate } from '../payrate/graduation'
   import { formatMoney, ordinal, parseDate } from '../payrate/rates'
   import type { Hi1 } from './hi1'
-  import { BOARDING_CHOICES, estimatePay, type PayLine } from './pay'
+  import { estimatePay, type PayLine } from './pay'
 
   let { hi1 }: { hi1: Hi1 } = $props()
 
   // The graduation date of Pay Rate (set in Settings). Read only: HI1 Reader saves nothing.
   const graduated = parseDate(readGraduationDate())
-  // Not saved: the on-board time changes with the aircraft (CBA 11.M and 14.F).
-  let boarding = $state(35)
+  // The HI1 has no aircraft or cities: 35 minutes for each flight (CBA 11.M.2 and 3).
+  const boarding = 35
 
   const pay = $derived(estimatePay(hi1, graduated, boarding))
 
@@ -22,7 +22,7 @@
 </script>
 
 {#if pay}
-  <h2 class="group-title" id="h-pay">Your pay (estimate)</h2>
+  <h2 class="group-title" id="h-pay">Your pay <span class="estimate">Estimate</span></h2>
 
   {#if !graduated}
     <section class="notice" aria-labelledby="pay-notice">
@@ -72,15 +72,12 @@
         </li>
       </ul>
     {/if}
-
-    <label class="boarding">
-      <span>Boarding time for each flight</span>
-      <select bind:value={boarding}>
-        {#each BOARDING_CHOICES as c (c.minutes)}<option value={c.minutes}>{c.label}</option>{/each}
-      </select>
-    </label>
   </section>
 
+  <p class="note">
+    * Boarding pay uses 35 minutes for each flight. It can be more on international flights: 45
+    minutes NIPD, 50 minutes IPD. Paste the HSS of a sequence for the exact boarding pay.
+  </p>
   <p class="note">
     {#if pay.rate !== null && pay.year !== null}
       Your rate: {formatMoney(pay.rate)} an hour, {ordinal(pay.year)} year, on 1 {monthName(
@@ -100,7 +97,7 @@
 {#snippet row(line: PayLine)}
   <li>
     <span class="text">
-      <span class="label">{line.label}</span>
+      <span class="label">{line.label}{line.id === 'boarding' ? '*' : ''}</span>
       <span class="detail">{line.detail}</span>
     </span>
     <span class="amount">{line.cents === null ? '—' : money(line.cents)}</span>
@@ -115,6 +112,24 @@
     color: var(--ink-2);
     text-transform: uppercase;
     letter-spacing: 0.02em;
+  }
+
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* The same amber as the PROJ check when the numbers do not agree. */
+  .estimate {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, #c27c00 18%, var(--card));
+    color: color-mix(in srgb, #c27c00 75%, var(--ink));
+    font-size: var(--fs-caption);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
   }
 
   .notice {
@@ -219,35 +234,6 @@
   .total b {
     font-size: var(--fs-title);
     font-variant-numeric: tabular-nums;
-  }
-
-  .boarding {
-    display: grid;
-    gap: 6px;
-    margin-top: var(--space-3);
-    font-size: var(--fs-footnote);
-    font-weight: 600;
-    color: var(--ink-2);
-  }
-
-  .boarding select {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    min-height: 44px;
-    padding: 0 var(--space-2);
-    border: 1px solid var(--separator);
-    border-radius: 10px;
-    background: none;
-    color: var(--tint);
-    font: inherit;
-    font-size: var(--fs-body);
-    font-weight: 500;
-  }
-
-  .boarding select:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: -3px;
   }
 
   .note {

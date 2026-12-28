@@ -32,14 +32,6 @@ export const RANDOM_TEST = 1500
 /** CBA 3.O.2: the pay on the 30th is 37.5 hours. */
 export const ADVANCE_MINUTES = 37 * 60 + 30
 
-/** The on-board minutes for each live flight (CBA 11.M and 14.F), the choices on the screen. */
-export const BOARDING_CHOICES = [
-  { minutes: 30, label: '30 min: narrowbody, less than 161 seats' },
-  { minutes: 35, label: '35 min: 161 seats or more, or widebody' },
-  { minutes: 45, label: '45 min: international non-IPD' },
-  { minutes: 50, label: '50 min: IPD' },
-]
-
 export interface PayLine {
   id: string
   label: string
