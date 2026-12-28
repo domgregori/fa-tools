@@ -75,6 +75,8 @@ export const NOT_MOVED: Record<string, string> = {
   'rap-input': 'the last RAP in RAP Calc: each day is entered new',
   'dev-mode': 'a hidden switch for tools in testing: each phone turns it on by itself',
   'home-tools-open': 'a small display state: all tools open on Apps, or one row',
+  'hi1-text':
+    'the last HI1 or HSS in HI1 Reader: a schedule of this month, pasted again on the new phone',
 }
 
 export type Settings = Record<string, unknown>

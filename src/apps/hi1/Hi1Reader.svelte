@@ -46,6 +46,7 @@
   import { formatMinutes, parseHi1, toMinutes, type Entry, type Hi1 } from './hi1'
   import { isHss, parseHss, type Hss } from './hss'
   import HssView from './HssView.svelte'
+  import { readSaved, writeSaved } from './saved'
   import PayCard from './PayCard.svelte'
   import {
     COLUMN_INFO,
@@ -60,10 +61,11 @@
 
   const codes = loadCodes()
 
-  // The HI1 stays in memory only: it is never saved (it has the name and phone numbers).
-  let text = $state(lastText)
+  // The text as pasted stays in memory; the copy on this phone has no personal lines.
+  let text = $state(lastText || readSaved())
   $effect(() => {
     lastText = text
+    writeSaved(text)
   })
 
   // Back from a CBA link: go to the same place. The app scrolls to the top on each route
@@ -187,8 +189,8 @@
       </div>
       <p class="help" id="hi1-help">
         Copy your HI1 (the month) or an HSS (one sequence) from FOS or Crew Portal and paste it
-        here. It stays on this phone: FA Tools does not save it or send it anywhere, and it does not
-        show names, employee numbers or phone numbers.
+        here. FA Tools keeps the last one on this phone, without names, employee numbers or phone
+        numbers, and does not send it anywhere. Clear removes it.
       </p>
     </section>
   {:else}

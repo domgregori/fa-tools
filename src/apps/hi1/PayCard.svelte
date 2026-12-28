@@ -8,7 +8,7 @@
 
   let { hi1 }: { hi1: Hi1 } = $props()
 
-  // The graduation date of Pay Rate (set in Settings). Read only: HI1 Reader saves nothing.
+  // The graduation date of Pay Rate (set in Settings). Read only here.
   const graduated = parseDate(readGraduationDate())
   // The HI1 has no aircraft or cities: 35 minutes for each flight (CBA 11.M.2 and 3).
   const boarding = 35

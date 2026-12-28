@@ -91,6 +91,22 @@ test.describe('HI1 Reader', () => {
     await expect(pay).toContainText('Wed, Dec 30')
   })
 
+  test('the last HI1 opens again, without the personal lines; Clear removes it', async ({
+    page,
+  }) => {
+    await page.goto('./#/hi1')
+    await page.getByLabel('Your HI1').fill(lineholder)
+    await expect(page.getByRole('heading', { name: /Month ending/ })).toBeVisible()
+    const saved = await page.evaluate(() => localStorage.getItem('fa-tools:hi1-text') ?? '')
+    expect(saved).toContain('MONTH ENDING')
+    expect(saved).not.toMatch(/SAMPLE|555-555|100000/)
+    await page.reload()
+    await expect(page.getByRole('heading', { name: /Month ending/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Read another' }).click()
+    await page.reload()
+    await expect(page.getByLabel('Your HI1')).toHaveValue('')
+  })
+
   test('Back from a CBA link keeps the HI1 and the place on the page', async ({ page }) => {
     await page.goto('./#/hi1')
     await page.getByLabel('Your HI1').fill(lineholder)
