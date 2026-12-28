@@ -58,6 +58,7 @@
     boarding: () => import('./apps/boarding/Boarding.svelte') as Promise<{ default: ToolView }>,
     rap: () => import('./apps/rap/RapCalc.svelte') as Promise<{ default: ToolView }>,
     links: () => import('./apps/links/Links.svelte') as Promise<{ default: ToolView }>,
+    hi1: () => import('./apps/hi1/Hi1Reader.svelte') as Promise<{ default: ToolView }>,
     share: () => import('./apps/share/ShareTool.svelte') as Promise<{ default: ToolView }>,
     donate: () => import('./apps/donate/DonateTool.svelte') as Promise<{ default: ToolView }>,
   }

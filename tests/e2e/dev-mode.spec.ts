@@ -1,4 +1,7 @@
+import { apps } from '../../src/apps/registry'
 import { expect, test } from './fixtures'
+
+const devTools = apps.filter((a) => a.dev).length
 
 test.describe('Dev mode', () => {
   test('hidden: 6 taps on the version show the dev tools, 6 more hide them', async ({ page }) => {
@@ -19,7 +22,7 @@ test.describe('Dev mode', () => {
     for (let i = 0; i < 6; i++) await version.click()
     await expect(page.getByRole('status').filter({ hasText: 'Dev mode on' })).toBeVisible()
     await expect(page.locator('li', { hasText: 'Tools' }).locator('.value')).toHaveText(
-      String(tools + 1),
+      String(tools + devTools),
     )
 
     // On, also after a reload: Links shows and opens.

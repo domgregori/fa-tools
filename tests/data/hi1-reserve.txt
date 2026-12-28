@@ -1,0 +1,23 @@
+MONTH ENDING 31OCT24 AS OF 16OCT24/1228                    SC-Y
+                                          ASG 8            NWAV
+RSVCOT 44.27                                PNC 13.52
+PROJ 44.27 GTD 44.27 PPROJ 44.27
+PMAX 90.00  TTS MMAX 108.08 MTHLY FLEX   0.00
+ GUAR ORIG  75.00 ADJ  75.00 PENDING N
+D EXP 134.48 I EXP 6.11 MISC EXP 0.00
+PREM N             LANG SP -   0.00
+ DD ST RMV ADD SEQ    FLT    FLT   SKED  STTL   ACT  GRTR  GTTL
+ 08 62         FD     0000   2400
+ 09 62         GUARPREM                              1.56  0.00
+ 09 62         HLDGTME                               2.00  0.00
+ 09 62         GD     0000   2400
+ 09 62     OR  3709   FA2   -1427
+                     C1427  C1427  3.00  3.00  1.44  3.04  0.00
+                                     AB  0.00   PT   0.00
+AIR INTERRUPTION - SEE LEG DETAIL
+ 10 62         GD     0000   2400
+ 11 62
+ 12 62         ABVG SIT                              0.15  0.00
+ 15 62         RAP C  1000   2200
+ 16 62         SIT TIME                              0.25  0.00
+END OF DISPLAY

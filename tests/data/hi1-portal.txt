@@ -1,0 +1,81 @@
+MONTH ENDING 31DEC26 AS OF 28DEC26/1443                    SC-Y
+SAMPLE A            10000 100000 DFW  1234-
+                                          ASG 0            NWAV
+H 555-555-0100                B 555-555-0101
+RSVCOT                       DO 07W         PNC  0.00
+PROJ 44.20 GTD 44.20 PPROJ 44.20
+PMAX 115.00 TTS MMAX 88.25  MTHLY FLEX   0.00
+ GUAR ORIG   0.00 ADJ   0.00 PENDING N
+D EXP 17.54  I EXP 115.33 MISC EXP 0.00
+PREM N             LANG -   0.00
+PREM 0.00  U/S 0.00  H/G 2.00
+AVBL SK 21.20                          SK USED MTD 0.00
+TTL SK USED 527.11  SK M/U 0.00  SK M/U MTD 0.00
+SK RESTORAL 0.00
+LAST
+
+ DD ST RMV ADD SEQ    FLT    FLT   SKED  STTL   ACT  GRTR  GTTL
+ 02 61
+ 03 61
+ 04 61
+ 05 61 OE     2545   FA6   X3184
+                     X574          0.00  0.00              0.00
+                                     AB  0.00   PT   0.00
+OPT EXCH - SEE LEG DETAIL
+ 05 61     TT 683    FA7   -995   8.35        7.58  8.35
+ 06 61     TT       RON
+ 07 61     TT       RON
+ 08 61     TT        -906          8.35 17.10  8.13  8.35 17.10
+                                     AB 17.10   PT   0.00
+                683 EXP TAFB  59.28 GRU  6
+MIDSEQ 24 - SEE LEG DETAIL
+ 09 61 OE     2545   FA6   X3184
+                     X574          0.00  0.00              0.00
+                                     AB  0.00   PT   0.00
+OPT EXCH - SEE LEG DETAIL
+ 10 61
+ 11 61        2545   FA8   -3184
+                     -574          5.00  5.00  3.50  5.00  5.00
+                                     AB  5.00   PT   0.00
+ 12 61
+ 13 61 OE     2545   FA3   X3184
+                     X574          0.00  0.00              0.00
+                                     AB  0.00   PT   0.00
+OPT EXCH - SEE LEG DETAIL
+ 14 61
+ 15 61
+ 16 61
+ 17 61         HLDGTME                               2.00  0.00
+ 17 61     TT 688    FA6   -925   8.30        7.38  8.30
+ 18 61     TT       RON
+ 19 61     TT        -958          8.40 17.10  8.26  8.40 17.10
+                                     AB 17.10   PT   0.00
+                688 EXP TAFB  56.05 GRU  6
+MIDSEQ 24 - SEE LEG DETAIL
+ 19 61 OE     2543   FA6   X3308
+                     X574          0.00  0.00              0.00
+                                     AB  0.00   PT   0.00
+OPT EXCH - SEE LEG DETAIL
+ 20 61 OE     2543   FA6   X3308
+                     X574          0.00  0.00              0.00
+                                     AB  0.00   PT   0.00
+OPT EXCH - SEE LEG DETAIL
+ 21 61
+ 22 61
+ 23 61
+ 24 61
+ 25 61
+ 26 61
+ 27 61        2543   FA6   -3308
+                     -574          5.00  5.00  4.06  5.00  5.00
+                                     AB  5.00   PT   0.00
+ 28 61 OE  OT 41012  FA8   X9739
+ 29 61 OE  OT        D609          0.00  0.00              0.00
+                                     AB  0.00   PT   0.00
+OPT EXCH - SEE LEG DETAIL
+ 29 61 OE     682    FA3   X995   0.00  0.00              0.00
+                                     AB  0.00   PT   0.00
+OPT EXCH - SEE LEG DETAIL
+ 30 61
+ 31 61
+END OF DISPLAY

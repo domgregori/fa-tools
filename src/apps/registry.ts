@@ -277,6 +277,15 @@ export const apps: ToolApp[] = [
     color: 'teal',
     dev: true,
   },
+  {
+    id: 'hi1',
+    name: 'HI1 Reader',
+    description: 'Paste your HI1 or an HSS to see your trips, pay and RIGs in plain words.',
+    tags: ['hi1', 'hss', 'hi3', 'schedule', 'pay', 'credit', 'rig', 'trips', 'sequence'],
+    glyph: 'sheet',
+    color: 'forest',
+    dev: true,
+  },
   // Always last, and never a favorite.
   {
     id: 'share',
