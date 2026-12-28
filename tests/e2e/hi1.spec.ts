@@ -91,6 +91,20 @@ test.describe('HI1 Reader', () => {
     await expect(pay).toContainText('Wed, Dec 30')
   })
 
+  test('Back from a CBA link keeps the HI1 and the place on the page', async ({ page }) => {
+    await page.goto('./#/hi1')
+    await page.getByLabel('Your HI1').fill(lineholder)
+    const link = page.locator('.hi1 a[href*="#/cba"]').last()
+    await link.scrollIntoViewIfNeeded()
+    const before = await page.evaluate(() => window.scrollY)
+    expect(before).toBeGreaterThan(200)
+    await link.click()
+    await expect(page).toHaveURL(/#\/cba/)
+    await page.goBack()
+    await expect(page.getByRole('heading', { name: /Month ending/ })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 50)
+  })
+
   test('with no graduation date the pay estimate asks for it', async ({ page }) => {
     await page.goto('./#/hi1')
     await page.getByLabel('Your HI1').fill(lineholder)

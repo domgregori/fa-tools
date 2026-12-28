@@ -12,6 +12,10 @@
     }
   }
 
+  // The last text, in memory only (never in storage): a tap on a CBA link and Back keeps it.
+  let lastText = ''
+  let lastScroll = 0
+
   const MONTHS: Record<string, string> = {
     JAN: 'Jan',
     FEB: 'Feb',
@@ -37,6 +41,7 @@
 </script>
 
 <script lang="ts">
+  import { onMount } from 'svelte'
   import Glyph from '../../shell/Glyph.svelte'
   import { formatMinutes, parseHi1, toMinutes, type Entry, type Hi1 } from './hi1'
   import { isHss, parseHss, type Hss } from './hss'
@@ -56,7 +61,19 @@
   const codes = loadCodes()
 
   // The HI1 stays in memory only: it is never saved (it has the name and phone numbers).
-  let text = $state('')
+  let text = $state(lastText)
+  $effect(() => {
+    lastText = text
+  })
+
+  // Back from a CBA link: go to the same place. The app scrolls to the top on each route
+  // change, and its scroll event comes after this screen closes, so the listener keeps the old place.
+  onMount(() => {
+    if (text) requestAnimationFrame(() => window.scrollTo(0, lastScroll))
+    const keep = () => (lastScroll = window.scrollY)
+    window.addEventListener('scroll', keep, { passive: true })
+    return () => window.removeEventListener('scroll', keep)
+  })
   let area = $state<HTMLTextAreaElement>()
   const canPaste = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
 
