@@ -17,6 +17,7 @@ export type CodeSource = 'decs' | 'common'
 
 /** One line of the APFA tables: what a code means when it adds or removes a sequence. */
 export interface CodeUse {
+  /** The table the words come from: 'common' when the table of common codes has the code. */
   source: CodeSource
   /** 'Add', 'Removal', 'Both', or '' when the table does not say. */
   action: string
@@ -60,7 +61,38 @@ export function readCodes(text: string): DecsCode[] {
       note,
     })
   }
+  for (const entry of byCode.values()) entry.uses = mergeUses(entry.uses)
   return [...byCode.values()]
+}
+
+/** The fields that the DECS list can fill when the common table leaves them empty. */
+const FILL = ['description', 'pay', 'dues', 'note'] as const
+
+/**
+ * One list from the two tables. When the table of common codes has the code, its lines come
+ * first and its words win; the DECS line with the same meaning only fills the empty fields (the
+ * dues obligation is only in the DECS list). A DECS line that is the same as no common line (a
+ * second meaning of the code) stays.
+ */
+export function mergeUses(uses: CodeUse[]): CodeUse[] {
+  const common = uses.filter((u) => u.source === 'common')
+  const decs = uses.filter((u) => u.source === 'decs')
+  if (common.length === 0) return decs
+  const used = new Set<CodeUse>()
+  const merged = common.map((c) => {
+    // The DECS line for the same use: the same action with the same words, the same action, or
+    // a DECS line for both actions.
+    const match =
+      decs.find((d) => d.action === c.action && d.description === c.description) ??
+      decs.find((d) => d.action === c.action && !used.has(d)) ??
+      decs.find((d) => d.action === 'Both' && (c.action === 'Add' || c.action === 'Removal'))
+    if (!match) return c
+    used.add(match)
+    const out = { ...c }
+    for (const f of FILL) if (!out[f]) out[f] = match[f]
+    return out
+  })
+  return [...merged, ...decs.filter((d) => !used.has(d))]
 }
 
 /** The text of the search box as a code: no spaces, capitals. */

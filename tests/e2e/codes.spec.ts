@@ -18,10 +18,12 @@ test.describe('Removal Codes', () => {
     const result = page.getByRole('article')
     await expect(result.getByRole('heading', { name: 'EV' })).toBeVisible()
     await expect(result).toContainText('ETB')
-    const add = result.getByRole('region', { name: 'Table of common codes: Add' })
-    const removal = result.getByRole('region', { name: 'Table of common codes: Removal' })
-    const decs = result.getByRole('region', { name: 'DECS code list: Add and removal' })
-    await expect(decs).toContainText('An assignment traded between Reserves')
+    // One list: the common table's words win, so the DECS line for the same code does not show.
+    const add = result.getByRole('region', { name: 'Add', exact: true })
+    const removal = result.getByRole('region', { name: 'Removal', exact: true })
+    await expect(result.getByRole('region')).toHaveCount(2)
+    await expect(result).not.toContainText('An assignment traded between Reserves')
+    await expect(result).not.toContainText('DECS code list')
     await expect(add).toContainText('Reserve Flight Attendants Trade Like-Like Reserve Assignments')
     await expect(add).toContainText('Paid')
     await expect(removal).toContainText('Unpaid')
@@ -30,9 +32,9 @@ test.describe('Removal Codes', () => {
     await box.fill('XP')
     await expect(result).toContainText('actual flying and value of the sequence')
     await box.fill('OR')
-    await expect(
-      result.getByRole('region', { name: 'Table of common codes: Removal' }),
-    ).toContainText('Unpaid (but Reserve credit)')
+    await expect(result.getByRole('region', { name: 'Removal', exact: true })).toContainText(
+      'Unpaid (but Reserve credit)',
+    )
 
     // Words find codes; a tap shows one.
     await box.fill('sick')
@@ -44,17 +46,16 @@ test.describe('Removal Codes', () => {
     await box.fill('m3')
     await expect(result).toContainText('Medical Leave of Absence Pre-Birth Maternity Leave')
     await expect(result).toContainText('APFA dues obligation: No')
-    await expect(result).not.toContainText('Table of common codes')
+
+    // The second meaning of a code that only the DECS list has stays.
+    await box.fill('OF')
+    await expect(result).toContainText('Reserve on Days Off, Out of Base Pick Up')
+    await expect(result).toContainText('Office Duty Supervisor Flight Attendants')
 
     await box.fill('Q9')
     await expect(page.getByText('No code “Q9” in the list.')).toBeVisible()
     await page.getByRole('button', { name: 'Clear the code' }).click()
     await expect(box).toHaveValue('')
     await expect(box).toBeFocused()
-
-    await expect(page.getByRole('link', { name: 'apfa.org' })).toHaveAttribute(
-      'href',
-      'https://www.apfa.org/codes/',
-    )
   })
 })

@@ -7,7 +7,6 @@
 
   /** The file on GitHub (src/lib/remote.ts). */
   const PATH = 'content/codes/codes.csv'
-  const SOURCE = 'https://www.apfa.org/codes/'
 
   const valid = (text: string) => {
     try {
@@ -44,12 +43,6 @@
   })
 
   const PAY_WORD = { paid: 'Paid', unpaid: 'Unpaid', other: 'Pay', none: '' } as const
-
-  /** The two tables, in the order they show on the card. */
-  const SOURCES = [
-    { id: 'decs', name: 'DECS code list' },
-    { id: 'common', name: 'Table of common codes' },
-  ] as const
 
   const ACTION: Record<string, string> = {
     Add: 'Add',
@@ -115,34 +108,29 @@
           <h2 id="code-name" class="code">{exact.code}</h2>
           {#if exact.group}<p class="group-name">{exact.group}</p>{/if}
         </header>
-        {#each SOURCES as src (src.id)}
-          {#if exact.uses.some((u) => u.source === src.id)}
-            <h3 class="source-name">{src.name}</h3>
-            {#each exact.uses.filter((u) => u.source === src.id) as u, i (i)}
-              <section class="use" aria-label="{src.name}: {ACTION[u.action] ?? ACTION['']}">
-                <p class={['action', u.action.toLowerCase()]}>
-                  {#if u.action === 'Add'}<Glyph
-                      name="addSquare"
-                      size={16}
-                    />{:else if u.action === 'Removal'}<Glyph name="arrowDown" size={16} />{/if}
-                  {ACTION[u.action] ?? ACTION['']}
-                </p>
-                {#if u.description}<p class="desc">{u.description}</p>{/if}
-                {#if u.pay}
-                  <p class={['pay', payTone(u.pay)]}>
-                    <span class="pay-word">{PAY_WORD[payTone(u.pay)]}</span>
-                    {#if u.pay.replace(/^\*\s*/, '') !== PAY_WORD[payTone(u.pay)]}
-                      <span class="pay-text">{u.pay.replace(/^\*\s*/, '')}</span>
-                    {/if}
-                  </p>
-                {:else}
-                  <p class="pay none">The table gives no pay.</p>
+        {#each exact.uses as u, i (i)}
+          <section class="use" aria-label={ACTION[u.action] ?? ACTION['']}>
+            <p class={['action', u.action.toLowerCase()]}>
+              {#if u.action === 'Add'}<Glyph
+                  name="addSquare"
+                  size={16}
+                />{:else if u.action === 'Removal'}<Glyph name="arrowDown" size={16} />{/if}
+              {ACTION[u.action] ?? ACTION['']}
+            </p>
+            {#if u.description}<p class="desc">{u.description}</p>{/if}
+            {#if u.pay}
+              <p class={['pay', payTone(u.pay)]}>
+                <span class="pay-word">{PAY_WORD[payTone(u.pay)]}</span>
+                {#if u.pay.replace(/^\*\s*/, '') !== PAY_WORD[payTone(u.pay)]}
+                  <span class="pay-text">{u.pay.replace(/^\*\s*/, '')}</span>
                 {/if}
-                {#if u.dues}<p class="dues">APFA dues obligation: {dues(u.dues)}</p>{/if}
-                {#if u.note}<p class="note">{u.note}</p>{/if}
-              </section>
-            {/each}
-          {/if}
+              </p>
+            {:else}
+              <p class="pay none">The table gives no pay.</p>
+            {/if}
+            {#if u.dues}<p class="dues">APFA dues obligation: {dues(u.dues)}</p>{/if}
+            {#if u.note}<p class="note">{u.note}</p>{/if}
+          </section>
         {/each}
       </article>
     {:else if query.trim() !== '' && found.more.length === 0}
@@ -181,10 +169,6 @@
       </ul>
     {/each}
   {/if}
-
-  <p class="source">
-    Taken from <a href={SOURCE} target="_blank" rel="noopener noreferrer">apfa.org</a>.
-  </p>
 </div>
 
 <style>
@@ -310,15 +294,6 @@
     font-size: var(--fs-subhead);
     font-weight: 600;
     color: var(--ink-2);
-  }
-
-  .source-name {
-    margin: var(--space-2) 0 calc(var(--space-2) * -1);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    color: var(--ink-2);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .use {
