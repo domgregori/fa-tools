@@ -52,7 +52,7 @@
 <p class="group-note">
   <span class="status" role="status">{status}</span>
   <RefText
-    text="The day you graduated as a flight attendant: the years of service for pay count from it (CBA 20.B.1). Your rate goes up on each anniversary. Most unpaid leaves longer than 30 days move it later: find the months with Unpaid leave months. It stays on this phone and goes in the settings link."
+    text="Used for [Pay Rate](#/pay-rate) (CBA 20.B.1). Most unpaid leaves longer than 30 days move it later: find the months with Unpaid leave months."
   />
 </p>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { readHomeBase, writeHomeBase } from '../lib/home-base'
+  import RefText from './RefText.svelte'
 
   // Settings → Home base: RAP Calc and Dutyday Calc start with it (src/lib/home-base.ts).
   let base = $state(readHomeBase())
@@ -35,8 +36,7 @@
   {#if !ok}
     <span class="status" role="status">Type the 3-letter code, like DFW.</span>
   {/if}
-  RAP Calc chooses it in its base list, and Dutyday Calc fills it in as your sign-in station. You can
-  change it in each tool. It stays on this phone and goes in the settings link.
+  <RefText text="Used in [RAP Calc](#/rap) and [Dutyday Calc](#/dutyday)." />
 </p>
 
 <style>

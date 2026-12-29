@@ -1,6 +1,7 @@
 <script lang="ts">
   import { EMPLOYEE, loginReady, PASSWORD, readLogin, writeLogin } from '../apps/csdial/login'
   import Glyph from './Glyph.svelte'
+  import RefText from './RefText.svelte'
 
   // Settings → CS Quick Dial: what the tool enters after the call connects (src/apps/csdial).
   const saved = readLogin()
@@ -71,8 +72,8 @@
 </div>
 <p class="group-note">
   <span class="status" role="status">{status}</span>
-  After the call connects, CS Quick Dial enters the first 4 characters of your DECS/FOS password, then
-  your employee number. Letters dial as their keypad numbers. They stay on this phone only.
+  <!-- prettier-ignore -->
+  <span>Used for <RefText text="[CS Quick Dial](#/cs-dial)" /> to enter "<i>First four of decs and employee number</i>" when calling CS.</span>
 </p>
 
 <style>

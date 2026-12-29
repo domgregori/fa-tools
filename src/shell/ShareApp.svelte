@@ -47,10 +47,7 @@
           <path d={qr.d} fill="#111214" />
         </svg>
       </div>
-      <p class="how">
-        Let them scan this with their camera. They need a connection once. After that, it works with
-        no signal.
-      </p>
+      <p class="how">Let them scan this with their camera.</p>
       <button type="button" class="send" onclick={send}>
         <Glyph name="share" size={20} />
         Send link
