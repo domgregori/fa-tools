@@ -5,6 +5,11 @@ export function appUrl(origin: string, base: string): string {
   return new URL(base, origin).href
 }
 
+/** The link to one tool: Apps opens with the tool marked ('#/showapp/<id>', see App.svelte). */
+export function toolUrl(origin: string, base: string, id: string): string {
+  return `${appUrl(origin, base)}#/showapp/${encodeURIComponent(id)}`
+}
+
 /**
  * One SVG path for the dark modules of a QR code. Made on the phone, so it shows with no signal.
  * `size` is the module count per side (no quiet zone: add it with padding).

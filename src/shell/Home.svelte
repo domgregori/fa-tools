@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { orderByFavorites, searchApps, shownApps } from '../apps/registry'
+  import { orderByFavorites, searchApps, shownApps, type ToolApp } from '../apps/registry'
   import { devMode } from '../lib/dev-mode.svelte'
   import type { InstallHint, InstallStep } from '../lib/install'
   import { readJSON, writeJSON, type LastAnswer } from '../lib/storage'
@@ -7,6 +7,8 @@
   import Glyph from './Glyph.svelte'
   import InstallCard from './InstallCard.svelte'
   import HomeCards from './HomeCards.svelte'
+  import ToolMenu from './ToolMenu.svelte'
+  import ToolShare from './ToolShare.svelte'
 
   let {
     favorites,
@@ -17,6 +19,7 @@
     installSteps = [],
     onInstall = () => {},
     onDismissInstall = () => {},
+    onToggleFavorite = () => {},
   }: {
     favorites: string[]
     /** A tool that a '#/showapp/<id>' link points to: it is marked and pulses. */
@@ -28,9 +31,14 @@
     installSteps?: InstallStep[]
     onInstall?: () => void
     onDismissInstall?: () => void
+    onToggleFavorite?: (appId: string) => void
   } = $props()
 
   let query = $state('')
+
+  // A long press on a tool icon: its menu (favorite, share), then the share card.
+  let menu = $state<{ app: ToolApp; from: DOMRect } | null>(null)
+  let sharing = $state<ToolApp | null>(null)
 
   const ordered = $derived(orderByFavorites(shownApps(devMode.on), favorites))
   const results = $derived(searchApps(query, ordered))
@@ -133,7 +141,12 @@
       <ul class="grid" id="tool-grid" bind:this={grid}>
         {#each shown as app (app.id)}
           <li data-app={app.id}>
-            <AppIcon {app} favorite={favorites.includes(app.id)} spot={app.id === spotlight} />
+            <AppIcon
+              {app}
+              favorite={favorites.includes(app.id)}
+              spot={app.id === spotlight}
+              onMenu={(tile) => (menu = { app, from: tile.getBoundingClientRect() })}
+            />
           </li>
         {/each}
       </ul>
@@ -198,6 +211,21 @@
     </label>
   </div>
 </div>
+
+{#snippet toolMenu(m: { app: ToolApp; from: DOMRect })}
+  <ToolMenu
+    app={m.app}
+    from={m.from}
+    favorite={favorites.includes(m.app.id)}
+    onToggleFavorite={m.app.last ? undefined : () => onToggleFavorite(m.app.id)}
+    onShare={() => (sharing = m.app)}
+    onClose={() => (menu = null)}
+  />
+{/snippet}
+{#if menu}{@render toolMenu(menu)}{/if}
+{#if sharing}
+  <ToolShare app={sharing} onClose={() => (sharing = null)} />
+{/if}
 
 <style>
   .home {

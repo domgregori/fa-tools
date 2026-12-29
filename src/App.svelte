@@ -264,6 +264,7 @@
     <Home
       {favorites}
       {spotlight}
+      onToggleFavorite={toggleFavorite}
       answers={visibleAnswers(answers)}
       onHideAnswer={(id) => {
         hideAnswer(id)

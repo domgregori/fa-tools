@@ -7,7 +7,52 @@
     showLabel = true,
     favorite = false,
     spot = false,
-  }: { app: ToolApp; showLabel?: boolean; favorite?: boolean; spot?: boolean } = $props()
+    onMenu,
+  }: {
+    app: ToolApp
+    showLabel?: boolean
+    favorite?: boolean
+    spot?: boolean
+    /** A long press (or a right-click) opens the tool menu; it gets the icon tile, to lift it. */
+    onMenu?: (tile: HTMLElement) => void
+  } = $props()
+
+  /** ms a finger rests on the icon before the menu opens (the cards use 350 to pick up). */
+  const HOLD = 450
+  /** px a finger can move and still be a hold, not a scroll. */
+  const SLOP = 10
+
+  let tile = $state<HTMLElement>()
+  let timer = 0
+  let startX = 0
+  let startY = 0
+  /** The menu opened from this press: the click that follows must not open the tool. */
+  let opened = false
+
+  function stop() {
+    clearTimeout(timer)
+    timer = 0
+  }
+
+  function open() {
+    stop()
+    if (opened || !tile || !onMenu) return
+    opened = true
+    navigator.vibrate?.(10)
+    onMenu(tile)
+  }
+
+  function down(e: PointerEvent) {
+    opened = false
+    if (!onMenu || e.pointerType === 'mouse' || !e.isPrimary) return
+    startX = e.clientX
+    startY = e.clientY
+    timer = window.setTimeout(open, HOLD)
+  }
+
+  function move(e: PointerEvent) {
+    if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > SLOP) stop()
+  }
 </script>
 
 <a
@@ -15,8 +60,24 @@
   href={`#/${app.id}`}
   aria-label={showLabel ? undefined : app.name}
   aria-describedby={spot ? `spot-${app.id}` : undefined}
+  onpointerdown={down}
+  onpointermove={move}
+  onpointerup={stop}
+  onpointercancel={stop}
+  onpointerleave={stop}
+  onkeydown={() => (opened = false)}
+  oncontextmenu={(e) => {
+    // Right-click, the menu key, or a long press on Android.
+    if (!onMenu) return
+    e.preventDefault()
+    open()
+  }}
+  onclick={(e) => {
+    if (opened) e.preventDefault()
+    opened = false
+  }}
 >
-  <span class="tile" style={iconStyle(app.color)}>
+  <span class="tile" style={iconStyle(app.color)} bind:this={tile}>
     <Glyph name={app.glyph} size={32} />
     {#if favorite}<span class="fav">
         <Glyph name="star" size={11} filled /><span class="visually-hidden">, favorite</span>
@@ -36,6 +97,8 @@
     text-decoration: none;
     border-radius: var(--radius-icon);
     -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   /* The early-iOS hint: top light, thin highlight, real drop shadow. */

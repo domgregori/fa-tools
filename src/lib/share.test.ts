@@ -1,10 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import { appUrl, qrPath, shareLink } from './share'
+import { appUrl, qrPath, shareLink, toolUrl } from './share'
 
 describe('appUrl', () => {
   it('joins the origin and the base path', () => {
     expect(appUrl('https://example.github.io', '/fa-tools/')).toBe(
       'https://example.github.io/fa-tools/',
+    )
+  })
+})
+
+describe('toolUrl', () => {
+  it('links to Apps with the tool marked', () => {
+    expect(toolUrl('https://example.github.io', '/fa-tools/', 'pay-rate')).toBe(
+      'https://example.github.io/fa-tools/#/showapp/pay-rate',
     )
   })
 })
