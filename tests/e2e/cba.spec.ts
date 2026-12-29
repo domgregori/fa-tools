@@ -50,6 +50,46 @@ test.describe('contract reader', () => {
     await expect(search).toHaveValue('')
   })
 
+  test('the back arrow in the place bar returns to the results, at the same place', async ({
+    page,
+  }) => {
+    await page.goto('./#/cba')
+    const search = page.getByRole('searchbox', { name: 'Search the contract' })
+    await search.fill('vacation')
+    const results = page.getByRole('list', { name: /^Contract/ }).getByRole('link')
+    const result = results.nth(8)
+    await result.scrollIntoViewIfNeeded()
+    const before = await page.evaluate(() => window.scrollY)
+    expect(before).toBeGreaterThan(200)
+    await result.click()
+    await expect(page).toHaveURL(/#\/cba\/.+/)
+    // During a search the top link goes back to the results too.
+    await expect(page.getByRole('link', { name: 'Search results' })).toBeVisible()
+
+    const back = page.getByRole('button', { name: 'Back to search results' })
+    await page.evaluate(() => window.scrollBy(0, 400))
+    await expect(page.locator('.pos.shown')).toBeVisible()
+    await back.click()
+    await expect(page).toHaveURL(/#\/cba$/)
+    await expect(search).toHaveValue('vacation')
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 50)
+
+    // After a link to another section, the arrow opens the list (no step back through each one).
+    await page.goto('./#/cba')
+    await search.fill('vacation')
+    await results.first().click()
+    await page.goto('./#/cba/9')
+    await page.getByRole('link', { name: 'Search results' }).click()
+    await expect(page).toHaveURL(/#\/cba$/)
+  })
+
+  test('without a search the place bar has no back arrow', async ({ page }) => {
+    await page.goto('./#/cba/11.D.1.a')
+    await expect(page.locator('.pos.shown')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Back to search results' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'All sections' })).toBeVisible()
+  })
+
   test('a section opened without a search has no marks', async ({ page }) => {
     await page.goto('./#/cba/11')
     await expect(page.locator('[id="sec-title"]')).toBeVisible()

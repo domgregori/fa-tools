@@ -127,6 +127,47 @@
     writePins(pins)
   }
 
+  // Back to the search results from a section. Straight from a result, go back in history, as
+  // the phone's Back does. After links to other sections, open the list, so Back does not step
+  // through each section. The list then goes to the place it had.
+  /** The result that opened the section on the screen, or '' (another link, or the list). */
+  let fromResult = ''
+  let listScroll = 0
+  $effect(() => {
+    if (param !== fromResult) fromResult = ''
+  })
+
+  function backToResults() {
+    if (fromResult && fromResult === param) history.back()
+    else location.hash = '#/cba'
+  }
+
+  // The list keeps its place while it shows. The app scrolls to the top on each route change,
+  // and that scroll event comes after the list closes, so the listener keeps the old place.
+  $effect(() => {
+    if (section) return
+    const keep = () => (listScroll = window.scrollY)
+    window.addEventListener('scroll', keep, { passive: true })
+    return () => window.removeEventListener('scroll', keep)
+  })
+
+  // Back on the results: go to the same place. On a slow phone the list can be short for a few
+  // frames, so try again until it gets there.
+  let hadSection = false
+  $effect(() => {
+    const back = hadSection && !section
+    hadSection = !!section
+    if (!back || !searching || listScroll === 0) return
+    const target = listScroll
+    const until = performance.now() + 1000
+    let frame = requestAnimationFrame(function go() {
+      window.scrollTo(0, target)
+      if (Math.abs(window.scrollY - target) > 1 && performance.now() < until)
+        frame = requestAnimationFrame(go)
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+
   // Scroll the linked paragraph into view (under the sticky title bar).
   $effect(() => {
     const id = target?.id
@@ -172,7 +213,7 @@
             <ul class="group" aria-labelledby={group.id}>
               {#each group.list as r (r.section.id + r.id + r.snippet)}
                 <li>
-                  <a class="row result" href="#/cba/{r.id}">
+                  <a class="row result" href="#/cba/{r.id}" onclick={() => (fromResult = r.id)}>
                     <span class="where">CBA {r.id} · {r.section.title}</span>
                     <!-- prettier-ignore -->
                     <span class="snippet">{#each highlightParts(r.snippet, query) as p, i (i)}{#if p.hit}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}</span>
@@ -188,7 +229,7 @@
       {/if}
     {:else}
       <p class="edition">
-        {EDITION}. A copy for reading; the official text is the one APFA publishes.
+        {EDITION}.
       </p>
       <h2 class="group-title">Sections</h2>
       <ul class="group">
@@ -243,7 +284,17 @@
     <!-- Where you are while you scroll. The place is not announced: it changes on every scroll
          step. The pin button is, with the place in its name. -->
     <div class="pos-track">
-      <span class={['pos', { shown: showPosition }]} bind:this={pill}>
+      <span class={['pos', { shown: showPosition, back: !!mark }]} bind:this={pill}>
+        {#if mark}
+          <button
+            type="button"
+            class="pos-back"
+            aria-label="Back to search results"
+            onclick={backToResults}
+          >
+            <Glyph name="chevronLeft" size={18} />
+          </button>
+        {/if}
         <span class="pos-text" aria-hidden="true">
           {#if section.id === TIMELINE_ID}
             <span class="pos-addr">{position.replace(/^IT\.?/, '') || 'Timeline'}</span>
@@ -265,7 +316,20 @@
         </button>
       </span>
     </div>
-    <a class="all" href="#/cba"><Glyph name="chevronLeft" size={18} /> All sections</a>
+    {#if mark}
+      <a
+        class="all"
+        href="#/cba"
+        onclick={(e) => {
+          e.preventDefault()
+          backToResults()
+        }}
+      >
+        <Glyph name="chevronLeft" size={18} /> Search results
+      </a>
+    {:else}
+      <a class="all" href="#/cba"><Glyph name="chevronLeft" size={18} /> All sections</a>
+    {/if}
     <h2 id="sec-title" class="sec-title" bind:this={titleEl}>
       {heading(section.id, section.title)}
     </h2>
@@ -587,7 +651,7 @@
     pointer-events: none;
   }
 
-  /* Tinted and solid, so it stands apart from the paragraphs that scroll under it. */
+  /* Soft butter yellow and solid, so it stands apart from the paragraphs that scroll under it. */
   .pos {
     display: flex;
     align-items: center;
@@ -596,11 +660,11 @@
     margin-top: var(--space-2);
     padding: 0 4px 0 14px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--tint) 16%, var(--card));
+    background: var(--pos-bg);
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--tint) 35%, transparent),
-      0 2px 10px rgb(0 0 0 / 0.14);
-    color: var(--tint);
+      0 0 0 1px var(--pos-edge),
+      0 3px 10px rgb(0 0 0 / 0.18);
+    color: var(--pos-ink);
     font-size: var(--fs-footnote);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -647,12 +711,41 @@
     transition: color var(--dur-state) var(--ease-out);
   }
 
-  .pos-pin.on {
-    color: var(--tint);
+  .pos-pin {
+    color: color-mix(in srgb, var(--pos-ink) 75%, transparent);
   }
 
-  .pos-pin:active {
-    background: color-mix(in srgb, var(--tint) 14%, transparent);
+  .pos-pin.on {
+    color: var(--pos-ink);
+  }
+
+  .pos-pin:active,
+  .pos-back:active {
+    background: color-mix(in srgb, var(--pos-ink) 14%, transparent);
+  }
+
+  /* With a search: a back arrow at the left returns to the results. */
+  .pos.back {
+    padding-left: 0;
+  }
+
+  .pos-back {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: -4px 2px -4px 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--pos-ink);
+    cursor: pointer;
+  }
+
+  .pos-back:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
   }
 
   .pos-pin:focus-visible {
@@ -669,13 +762,13 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--ink);
+    color: var(--pos-name);
     font-weight: 500;
   }
 
   .pos-name::before {
     content: '· ';
-    color: var(--ink-2);
+    color: color-mix(in srgb, var(--pos-name) 60%, transparent);
   }
 
   .sec-title {

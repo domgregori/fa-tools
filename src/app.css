@@ -40,6 +40,11 @@
   --illegal: #d12d22;
   --illegal-bg: rgb(255 59 48 / 0.14);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 18px rgb(0 0 0 / 0.08);
+  /* The Contract place bar: soft butter yellow (ink 7.1:1). */
+  --pos-bg: #fff1a8;
+  --pos-ink: #6b4a00;
+  --pos-name: #4a3300;
+  --pos-edge: #f0c419;
 
   --radius-icon: 14px;
   --radius-card: 22px;
@@ -137,6 +142,10 @@
     --illegal: #ff6b60;
     --illegal-bg: rgb(255 69 58 / 0.2);
     --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 22px rgb(0 0 0 / 0.35);
+    --pos-bg: #3a3000; /* ink 10:1 */
+    --pos-ink: #ffe066;
+    --pos-name: #fff3c4;
+    --pos-edge: #8a7000;
   }
 }
 
@@ -161,6 +170,10 @@
   --illegal: #ff6b60;
   --illegal-bg: rgb(255 69 58 / 0.2);
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 22px rgb(0 0 0 / 0.35);
+  --pos-bg: #3a3000; /* ink 10:1 */
+  --pos-ink: #ffe066;
+  --pos-name: #fff3c4;
+  --pos-edge: #8a7000;
 }
 
 :root[data-theme='light'] {
