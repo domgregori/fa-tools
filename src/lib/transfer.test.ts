@@ -52,6 +52,8 @@ describe('settings link', () => {
         favorites: [1, 2],
         'contacts-base': '<script>',
         'dutyday-input': { nested: { a: 1 } },
+        // The leaves stay on the old phone: only the total moves.
+        'unpaid-leaves': [{ type: 'Medical', start: '2024-01-01', end: '2024-11-30' }],
       }),
     ).toEqual({
       'text-size': sample['text-size'],

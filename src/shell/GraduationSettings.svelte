@@ -26,7 +26,7 @@
       : year === null
         ? 'This date is after today.'
         : `${ordinal(year)}${year === 13 ? ' or later' : ''} year of service${
-            leave > 0 && start ? `, counted from ${formatDay(start)}` : ''
+            leave > 0 && start ? `, counted from ${formatDay(start)} because of leaves` : ''
           }.`,
   )
 </script>
@@ -52,7 +52,7 @@
 <p class="group-note">
   <span class="status" role="status">{status}</span>
   <RefText
-    text="Used for [Pay Rate](#/pay-rate) (CBA 20.B.1). Most unpaid leaves longer than 30 days move it later: find the months with Unpaid leave months."
+    text="Needed to calculate pay rate and vacation. Most unpaid leaves longer than 30 days move it later: find the months with Unpaid leave months."
   />
 </p>
 

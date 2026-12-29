@@ -94,3 +94,42 @@ export function leaveMonths(leaves: Leave[]): number {
   const days = leaves.reduce((sum, l) => sum + daysNotCounted(l), 0)
   return Math.min(LEAVE_MAX, Math.round(days / MONTH_DAYS))
 }
+
+/**
+ * The leaves in the calculator, as the FA entered them: kept on this phone so the calculator opens
+ * with them, but not in the settings link (only the total moves).
+ */
+export const LEAVES_KEY = 'unpaid-leaves'
+
+/** One saved leave: the name of its kind and the two days, as the date fields give them. */
+export interface SavedLeave {
+  type: string
+  start: string
+  end: string
+}
+
+const isDay = (v: unknown) => v === '' || isGraduationDate(v)
+
+export function readLeaves(): SavedLeave[] {
+  const v = readJSON<unknown>(LEAVES_KEY, [])
+  if (!Array.isArray(v)) return []
+  return v
+    .filter(
+      (l): l is SavedLeave =>
+        typeof l === 'object' &&
+        l !== null &&
+        typeof l.type === 'string' &&
+        l.type.length <= 60 &&
+        isDay(l.start) &&
+        isDay(l.end),
+    )
+    .slice(0, 50)
+    .map((l) => ({ type: l.type, start: l.start, end: l.end }))
+}
+
+export function writeLeaves(leaves: SavedLeave[]): void {
+  writeJSON(
+    LEAVES_KEY,
+    leaves.map((l) => ({ type: l.type, start: l.start, end: l.end })),
+  )
+}

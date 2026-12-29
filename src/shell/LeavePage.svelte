@@ -5,7 +5,9 @@
     LEAVE_MAX,
     leaveMonths,
     readLeaveMonths,
+    readLeaves,
     writeLeaveMonths,
+    writeLeaves,
     type Leave,
     type LeaveKind,
   } from '../apps/payrate/graduation'
@@ -14,10 +16,14 @@
   import RefText from './RefText.svelte'
   import SectionPage from './SectionPage.svelte'
 
-  // Settings → Unpaid leave months: works out the months from the leaves. Only the total is
-  // saved (graduation.ts); the leaves stay on this page.
+  // Settings → Unpaid leave months: works out the months from the leaves. The leaves stay on this
+  // phone; only the total goes in the settings link (graduation.ts, transfer.ts).
 
   /** The leaves of the chart in CBA 25.O, and how much of each counts for longevity. */
+  const GROUPS: { kind: LeaveKind; label: string }[] = [
+    { kind: 'thirty', label: 'First 30 days count' },
+    { kind: 'all', label: 'All of it counts' },
+  ]
   const TYPES: { name: string; kind: LeaveKind }[] = [
     { name: 'Personal', kind: 'thirty' },
     { name: 'Medical', kind: 'thirty' },
@@ -40,7 +46,17 @@
 
   let nextId = 1
   const blank = (): Row => ({ id: nextId++, type: TYPES[0].name, start: '', end: '' })
-  let rows = $state<Row[]>([blank()])
+  const known = (type: string) => (TYPES.some((t) => t.name === type) ? type : TYPES[0].name)
+  const stored = readLeaves()
+  let rows = $state<Row[]>(
+    stored.length
+      ? stored.map((l) => ({ id: nextId++, type: known(l.type), start: l.start, end: l.end }))
+      : [blank()],
+  )
+  // Each change is kept at once, so the leaves are there the next time.
+  $effect(() => {
+    writeLeaves(rows.map(({ type, start, end }) => ({ type, start, end })))
+  })
   let saved = $state(readLeaveMonths())
 
   /** A row as a leave, or why it is not one yet. */
@@ -109,7 +125,7 @@
   {/if}
   <p class="group-note">
     <RefText
-      text="Only the total is saved on this phone, and it goes in the settings link. Pay Rate, Vacation and the other tools then count your years from the later date. Months that you were out for most of the month also give less vacation that year (CBA 8.A.3): Vacation does not show that."
+      text="Pay Rate, Vacation and the other tools count your years from the later date."
     />
   </p>
 </SectionPage>
@@ -120,7 +136,13 @@
     <label class="row field">
       <span class="label">Kind</span>
       <select bind:value={r.type}>
-        {#each TYPES as t (t.name)}<option value={t.name}>{t.name}</option>{/each}
+        {#each GROUPS as g (g.kind)}
+          <optgroup label={g.label}>
+            {#each TYPES.filter((t) => t.kind === g.kind) as t (t.name)}
+              <option value={t.name}>{t.name}</option>
+            {/each}
+          </optgroup>
+        {/each}
       </select>
     </label>
     <label class="row field">

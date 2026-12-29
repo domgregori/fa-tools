@@ -32,10 +32,6 @@ test.describe('Pay Rate', () => {
     await page.getByLabel('Graduation date').fill('2020-03-15')
     await expect(page.getByRole('status').filter({ hasText: '7th year of service' })).toBeVisible()
 
-    // The contract reference under the field opens the contract there.
-    await page.getByRole('link', { name: 'CBA 20.B.1' }).click()
-    await expect(page).toHaveURL(/#\/cba\/20\.B\.1$/)
-
     await page.goto('./#/pay-rate')
     const rate = page.getByRole('region', { name: 'Hourly rate' })
     await expect(rate).toContainText('Your rate')
@@ -97,6 +93,15 @@ test.describe('Pay Rate', () => {
 
     // A medical leave of 335 days: the first 30 count, the other 305 are 10 months.
     const first = page.getByRole('group', { name: 'Leave 1' })
+    // The kinds are grouped by how much of the leave counts.
+    await expect(first.locator('optgroup')).toHaveCount(2)
+    await expect(first.locator('optgroup[label="First 30 days count"] option')).toHaveText([
+      'Personal',
+      'Medical',
+      'Maternity, Paternity or Adoption',
+      'Educational',
+    ])
+    await expect(first.locator('optgroup[label="All of it counts"] option')).toContainText(['IOD'])
     await first.getByLabel('Kind').selectOption('Medical')
     await first.getByLabel('First day out').fill('2024-01-01')
     await first.getByLabel('Last day out').fill('2024-11-30')
@@ -122,6 +127,17 @@ test.describe('Pay Rate', () => {
     expect(await page.evaluate(() => localStorage.getItem('fa-tools:unpaid-leave-months'))).toBe(
       '10',
     )
+
+    // The leaves stay on this phone: the calculator opens with them again.
+    await page.reload()
+    await row.click()
+    await expect(page.getByRole('group', { name: 'Leave 1' }).getByLabel('Kind')).toHaveValue(
+      'Medical',
+    )
+    await expect(page.getByRole('group', { name: 'Leave 2' })).toContainText(
+      '30 days out · all of it counts',
+    )
+    await expect(page.getByRole('button', { name: 'Save 10 months' })).toBeVisible()
 
     await page.goto('./#/pay-rate')
     await expect(page.getByRole('region', { name: 'Hourly rate' })).toContainText('6th year')
