@@ -29,6 +29,33 @@ test.describe('contract reader', () => {
     await expect(contract.getByText(/CBA 11\.L/).first()).toBeVisible()
   })
 
+  test('a section opened from the search marks the search words until Clear', async ({ page }) => {
+    await page.goto('./#/cba')
+    const search = page.getByRole('searchbox', { name: 'Search the contract' })
+    await search.fill('furlough')
+    await page
+      .getByRole('list', { name: /^Contract/ })
+      .getByRole('link')
+      .first()
+      .click()
+    const marks = page.locator('.body mark')
+    await expect(marks.first()).toBeInViewport()
+    await expect(marks.first()).toHaveText(/furlough/i)
+    await expect(page.getByText('Search words marked:')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Clear' }).click()
+    await expect(marks).toHaveCount(0)
+    await expect(page.getByText('Search words marked:')).toHaveCount(0)
+    await page.getByRole('link', { name: 'All sections' }).click()
+    await expect(search).toHaveValue('')
+  })
+
+  test('a section opened without a search has no marks', async ({ page }) => {
+    await page.goto('./#/cba/11')
+    await expect(page.locator('[id="sec-title"]')).toBeVisible()
+    await expect(page.locator('.body mark')).toHaveCount(0)
+  })
+
   test('a reference link opens the paragraph and the pill shows where you are', async ({
     page,
   }) => {

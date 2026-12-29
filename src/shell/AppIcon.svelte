@@ -6,10 +6,16 @@
     app,
     showLabel = true,
     favorite = false,
-  }: { app: ToolApp; showLabel?: boolean; favorite?: boolean } = $props()
+    spot = false,
+  }: { app: ToolApp; showLabel?: boolean; favorite?: boolean; spot?: boolean } = $props()
 </script>
 
-<a class="app" href={`#/${app.id}`} aria-label={showLabel ? undefined : app.name}>
+<a
+  class={['app', { spot }]}
+  href={`#/${app.id}`}
+  aria-label={showLabel ? undefined : app.name}
+  aria-describedby={spot ? `spot-${app.id}` : undefined}
+>
   <span class="tile" style={iconStyle(app.color)}>
     <Glyph name={app.glyph} size={32} />
     {#if favorite}<span class="fav">
@@ -17,6 +23,7 @@
       </span>{/if}
   </span>
   {#if showLabel}<span class="label">{app.name}</span>{/if}
+  {#if spot}<span class="visually-hidden" id="spot-{app.id}">The tool in your link</span>{/if}
 </a>
 
 <style>
@@ -103,5 +110,36 @@
     line-height: 1.2;
     text-align: center;
     overflow-wrap: anywhere;
+  }
+  /* The tool a '#/showapp/<id>' link points to: a tint ring that pulses until a tool opens. */
+  .spot .tile {
+    outline: 3px solid var(--tint);
+    outline-offset: 3px;
+    animation: spot 1.6s var(--ease-out) infinite;
+  }
+
+  .spot .label {
+    color: var(--tint);
+    font-weight: 600;
+  }
+
+  @keyframes spot {
+    0%,
+    100% {
+      outline-offset: 3px;
+      outline-color: var(--tint);
+    }
+
+    50% {
+      outline-offset: 8px;
+      outline-color: color-mix(in srgb, var(--tint) 15%, transparent);
+    }
+  }
+
+  /* Less motion: the ring stays, without the pulse. */
+  @media (prefers-reduced-motion: reduce) {
+    .spot .tile {
+      animation: none;
+    }
   }
 </style>

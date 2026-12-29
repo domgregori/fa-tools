@@ -10,6 +10,7 @@
 
   let {
     favorites,
+    spotlight = null,
     answers,
     onHideAnswer,
     installHint = null,
@@ -18,6 +19,8 @@
     onDismissInstall = () => {},
   }: {
     favorites: string[]
+    /** A tool that a '#/showapp/<id>' link points to: it is marked and pulses. */
+    spotlight?: string | null
     /** Answer cards to show, newest first. */
     answers: LastAnswer[]
     onHideAnswer: (appId: string) => void
@@ -58,7 +61,25 @@
   })
 
   const folds = $derived(!searching && results.length > columns)
-  const shown = $derived(folds && !open ? results.slice(0, columns) : results)
+  // The linked tool is always on the screen, also when the grid shows one row.
+  const spotHidden = $derived(
+    !!spotlight && results.findIndex((app) => app.id === spotlight) >= columns,
+  )
+  // "Show fewer tools" folds the grid also while a linked tool is out of the first row.
+  let spotFolded = $state(false)
+  $effect(() => {
+    void spotlight
+    spotFolded = false
+  })
+  const expanded = $derived(open || (spotHidden && !spotFolded))
+  const shown = $derived(folds && !expanded ? results.slice(0, columns) : results)
+
+  // Scroll the linked tool into view (it can be under the cards on a small screen).
+  $effect(() => {
+    if (!spotlight || !grid) return
+    const el = grid.querySelector<HTMLElement>(`[data-app="${CSS.escape(spotlight)}"]`)
+    el?.scrollIntoView({ block: 'nearest' })
+  })
 
   // While the search field has focus it rides on top of the on-screen keyboard.
   // iOS does not resize the page for the keyboard: it pans the page up instead, which pushes
@@ -111,19 +132,27 @@
     {#if results.length > 0}
       <ul class="grid" id="tool-grid" bind:this={grid}>
         {#each shown as app (app.id)}
-          <li><AppIcon {app} favorite={favorites.includes(app.id)} /></li>
+          <li data-app={app.id}>
+            <AppIcon {app} favorite={favorites.includes(app.id)} spot={app.id === spotlight} />
+          </li>
         {/each}
       </ul>
       {#if folds}
         <button
           type="button"
           class="more"
-          aria-expanded={open}
+          aria-expanded={expanded}
           aria-controls="tool-grid"
-          onclick={() => (open = !open)}
+          onclick={() => {
+            const was = expanded
+            if (was) spotFolded = true
+            open = !was
+          }}
         >
-          {open ? 'Show fewer tools' : 'Show all tools'}
-          <span class={['chevron', { open }]}><Glyph name="chevronRight" size={16} /></span>
+          {expanded ? 'Show fewer tools' : 'Show all tools'}
+          <span class={['chevron', { open: expanded }]}>
+            <Glyph name="chevronRight" size={16} />
+          </span>
         </button>
       {/if}
     {:else}

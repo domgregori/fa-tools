@@ -447,3 +447,47 @@ test.describe('Share App and Donate', () => {
     await expect(page.getByRole('button', { name: /favorites/ })).toHaveCount(0)
   })
 })
+
+test.describe('link to a tool', () => {
+  test('#/showapp/<id> marks the tool on Apps until a tool opens', async ({ page }) => {
+    // The grid shows one row, but the linked tool still shows.
+    await page.evaluate(() => localStorage.setItem('fa-tools:home-tools-open', 'false'))
+    await page.goto('about:blank')
+    await page.goto('./#/showapp/links')
+    await expect(page).toHaveURL(/#\/$/)
+    const links = page.locator('li[data-app="links"] a')
+    await expect(links).toHaveClass(/spot/)
+    await expect(links).toBeInViewport()
+    await expect(page.locator('a.spot')).toHaveCount(1)
+    // All tools show, so the button folds them; then it can show them again.
+    const more = page.getByRole('button', { name: /Show (fewer|all) tools/ })
+    await expect(more).toHaveText(/Show fewer tools/)
+    await more.click()
+    await expect(links).toHaveCount(0)
+    await more.click()
+    await expect(links).toHaveClass(/spot/)
+
+    // Another tool opens: the mark stops, also after Back.
+    await dutydayLink(page).click()
+    await expect(page).toHaveURL(/#\/dutyday$/)
+    await expect(page.getByRole('heading', { name: 'Dutyday Calc' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('heading', { name: 'FA Tools' })).toBeVisible()
+    await expect(page.locator('a.spot')).toHaveCount(0)
+  })
+
+  test('the link also works in an app that is open already', async ({ page }) => {
+    await page.evaluate(() => (location.hash = '#/showapp/links'))
+    await expect(page).toHaveURL(/#\/$/)
+    await expect(page.locator('li[data-app="links"] a')).toHaveClass(/spot/)
+  })
+
+  test('a link to an unknown tool, or a broken link, opens Apps with no mark', async ({ page }) => {
+    for (const hash of ['#/showapp/nothing', '#/showapp/%E0']) {
+      await page.goto('about:blank')
+      await page.goto(`./${hash}`)
+      await expect(page.getByRole('heading', { name: 'FA Tools' })).toBeVisible()
+      await expect(page.locator('a.spot')).toHaveCount(0)
+    }
+  })
+})

@@ -22,6 +22,9 @@
   const LIMIT = 60
   const results = $derived(searching ? searchSections(main, query, LIMIT) : [])
   const letterResults = $derived(searching ? searchSections(letters, query, LIMIT) : [])
+  // A section opened from the results marks the search words in its text, until the search is
+  // cleared. The reader stays open between the list and a section, so the search stays too.
+  const mark = $derived(searching ? query : '')
 
   // The Letters list is collapsed at first; the app remembers when it is open.
   const LETTERS_KEY = 'cba-letters-open'
@@ -267,6 +270,12 @@
       {heading(section.id, section.title)}
     </h2>
     <p class="meta">Updated {section.updated} · {section.source}</p>
+    {#if mark}
+      <p class="marking">
+        <span class="marking-text">Search words marked: <mark>{query.trim()}</mark></span>
+        <button type="button" class="marking-clear" onclick={() => (query = '')}>Clear</button>
+      </p>
+    {/if}
     {#if section.changes.length > 0}
       <ul class="changes" aria-label="Changes to this section">
         {#each section.changes as c (c)}<li>{c}</li>{/each}
@@ -286,7 +295,7 @@
             ]}
           >
             {#if b.label}<span class="label">{b.label}.</span>{/if}
-            <RefText text={b.text} />
+            <RefText text={b.text} {mark} />
           </p>
         {:else if b.kind === 'table'}
           <div
@@ -306,7 +315,7 @@
                         class={{ long: cell.length > 24 }}
                         data-label={b.header?.[j] ?? ''}
                       >
-                        <span><RefText text={cell} /></span>
+                        <span><RefText text={cell} {mark} /></span>
                       </td>{/each}
                   </tr>
                 {/each}
@@ -314,9 +323,10 @@
             </table>
           </div>
         {:else}
+          <!-- prettier-ignore -->
           <pre
             class={['scroll', 'pre', { hit: inTarget(b.owner, undefined) }]}
-            data-addr={addressOf(b)}>{b.text}</pre>
+            data-addr={addressOf(b)}>{#each highlightParts(b.text, mark) as p, j (j)}{#if p.hit}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}</pre>
         {/if}
       {/each}
     </div>
@@ -508,11 +518,50 @@
   }
 
   /* The search words in a result: a soft marker, as in the phone's own search. */
-  .snippet mark {
+  .snippet mark,
+  .pre mark {
     padding: 0 1px;
     border-radius: 3px;
     background: color-mix(in srgb, #ffd60a 45%, transparent);
     color: inherit;
+  }
+
+  /* The search that marks words in this section, and the way to stop it. */
+  .marking {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-subhead);
+  }
+
+  .marking-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .marking mark {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: color-mix(in srgb, #ffd60a 45%, transparent);
+    color: var(--ink);
+  }
+
+  .marking-clear {
+    flex: none;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--tint);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .marking-clear:active {
+    color: var(--tint-press);
   }
 
   /* Section page: a reading view, calm and long-form. */

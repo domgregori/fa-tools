@@ -69,7 +69,28 @@
     return location.hash.replace(/^#\/?/, '')
   }
 
-  let route = $state(currentRoute())
+  /**
+   * '#/showapp/<app id>' (a link to a tool, for example in a message): Apps opens with that tool
+   * marked and pulsing, until a tool opens. The address becomes '#/' at once, so Back and a
+   * reload do not start the pulse again.
+   */
+  let spotlight = $state<string | null>(null)
+  function takeSpotlight(r: string): string {
+    const m = /^showapp\/([^/?#]+)/.exec(r)
+    if (!m) return r
+    let id = ''
+    try {
+      id = decodeURIComponent(m[1])
+    } catch {
+      // A broken link (a bad "%" code): Apps opens with no mark.
+    }
+    const app = findApp(id)
+    spotlight = app && (!app.dev || devMode.on) ? app.id : null
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#/`)
+    return ''
+  }
+
+  let route = $state(takeSpotlight(currentRoute()))
   let favorites = $state(readJSON<string[]>(FAVORITES_KEY, DEFAULT_FAVORITES))
   let answers = $state(readAnswers())
   let appearance = $state(readJSON<Appearance>(APPEARANCE_KEY, 'system'))
@@ -174,8 +195,9 @@
     document.addEventListener('visibilitychange', onVisible)
     const onHash = () => {
       const from = route.split('/')[0]
-      route = currentRoute()
+      route = takeSpotlight(currentRoute())
       const to = route.split('/')[0]
+      if (findApp(to)) spotlight = null
       if (to !== from) origin = findApp(from) && findApp(to) ? from : null
       answers = readAnswers()
       window.scrollTo(0, 0)
@@ -241,6 +263,7 @@
   {:else}
     <Home
       {favorites}
+      {spotlight}
       answers={visibleAnswers(answers)}
       onHideAnswer={(id) => {
         hideAnswer(id)
