@@ -91,6 +91,11 @@
     />
   </label>
 
+  <p class="login-note">
+    <strong>Note:</strong> Most of these links only work <strong>after</strong> you have logged in to
+    Jetnet or Crew Portal.
+  </p>
+
   {#if shown.length === 0}
     <div class="empty">
       <p>No link matches “{query.trim()}”.</p>
@@ -189,6 +194,21 @@
 
   .search input::placeholder {
     color: var(--ink-2);
+  }
+
+  /* The note under the search: small, as a footnote, with a tint bar like the link notes. */
+  .login-note {
+    margin: calc(var(--space-2) * -1) var(--space-2) 0;
+    padding: 2px 0 2px 10px;
+    border-left: 3px solid color-mix(in srgb, var(--tint) 55%, transparent);
+    font-size: var(--fs-footnote);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .login-note strong {
+    color: var(--ink);
+    font-weight: 600;
   }
 
   /* One card for each link, with a gap between them. */

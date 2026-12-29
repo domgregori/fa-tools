@@ -11,6 +11,9 @@ test.describe('Links', () => {
     await page.getByRole('link', { name: /Links/ }).first().click()
     await expect(page).toHaveURL(/#\/links$/)
 
+    await expect(
+      page.getByText('Most of these links only work after you have logged in'),
+    ).toBeVisible()
     const list = page.getByRole('list', { name: 'Links' })
     await expect(list.getByRole('listitem').first()).toBeVisible()
     const all = await list.getByRole('listitem').count()
