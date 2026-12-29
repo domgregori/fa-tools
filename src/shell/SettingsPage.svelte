@@ -88,7 +88,7 @@
     </div>
   </div>
   <p class="group-note">
-    {sizes.find((s) => s.value === textSize)?.label ?? 'Default'}. Text and app icons grow together.
+    {sizes.find((s) => s.value === textSize)?.label ?? 'Default'}.
   </p>
 
   <HomeBaseSettings />
@@ -100,9 +100,26 @@
   <MoveSettings />
 
   <DeleteDataSettings />
+
+  <p class="footer">
+    <strong>Note:</strong> All data is saved on this phone, no data is collected or shared to the cloud.
+  </p>
 </SectionPage>
 
 <style>
+  /* The last line of Settings: where the data is. */
+  .footer {
+    margin: var(--space-6) var(--space-4) 0;
+    font-size: var(--fs-footnote);
+    line-height: 1.4;
+    color: var(--ink-2);
+    text-align: center;
+  }
+
+  .footer strong {
+    color: var(--ink);
+  }
+
   .segmented {
     flex: 1;
     display: grid;

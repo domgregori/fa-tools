@@ -5,6 +5,11 @@ test.describe('Delete All Data', () => {
     page,
   }) => {
     await page.goto('./#/settings')
+    await expect(
+      page.getByText(
+        'All data is saved on this phone, no data is collected or shared to the cloud.',
+      ),
+    ).toBeVisible()
     await page.getByRole('textbox', { name: 'Home base' }).fill('DFW')
     await page.evaluate(() => localStorage.setItem('other-site', 'keep'))
     const count = () =>
