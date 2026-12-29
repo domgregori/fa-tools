@@ -45,6 +45,7 @@
   $effect(() => {
     if (!dialog) return
     dialog.showModal()
+    window.getSelection()?.removeAllRanges()
     dialog.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true })
   })
 
@@ -80,6 +81,8 @@
   onclose={onClose}
   onclick={outside}
   onkeydown={keys}
+  onselectstart={(e) => e.preventDefault()}
+  oncontextmenu={(e) => e.preventDefault()}
 >
   <span
     class="lifted"
@@ -132,6 +135,11 @@
     background: transparent;
     overflow: hidden;
     color: var(--ink);
+    /* The finger that opened the menu is still down: Android would go on to select the text
+       under it (the tool name), so nothing in the menu can be selected. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   dialog:focus {

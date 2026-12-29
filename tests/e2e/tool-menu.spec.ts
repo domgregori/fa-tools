@@ -35,6 +35,8 @@ test.describe('Tool menu on Apps', () => {
     await page.waitForTimeout(700)
     const menu = page.getByRole('dialog', { name: 'Links options' })
     await expect(menu).toBeVisible()
+    // The finger is still down: Android must not select the text under it (the tool name).
+    await expect(menu.locator('.name')).toHaveCSS('user-select', 'none')
     await icon.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, ...at })
     await icon.dispatchEvent('click')
     await expect(page).not.toHaveURL(/#\/links/)
