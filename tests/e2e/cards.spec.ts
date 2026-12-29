@@ -29,6 +29,8 @@ test.describe('Cards on Apps: contract pins', () => {
     await expect(card.locator('.text')).not.toBeEmpty()
 
     // A tap anywhere on the card opens it, also in the corner where the hidden keys are.
+    // Scroll to the end first: the list of tools can push the card under the search bar.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     const box = (await card.boundingBox())!
     await page.mouse.click(box.x + box.width - 12, box.y + 12)
     await expect(page).toHaveURL(/#\/cba\/11\.D\.1\.a$/)

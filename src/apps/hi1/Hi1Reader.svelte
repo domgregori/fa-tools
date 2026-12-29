@@ -70,8 +70,16 @@
 
   // Back from a CBA link: go to the same place. The app scrolls to the top on each route
   // change, and its scroll event comes after this screen closes, so the listener keeps the old place.
+  // On a slow phone the page can be short for a few frames, so try again until it gets there.
   onMount(() => {
-    if (text) requestAnimationFrame(() => window.scrollTo(0, lastScroll))
+    const target = lastScroll
+    const until = performance.now() + 1000
+    const go = () => {
+      window.scrollTo(0, target)
+      if (Math.abs(window.scrollY - target) > 1 && performance.now() < until)
+        requestAnimationFrame(go)
+    }
+    if (text && target > 0) requestAnimationFrame(go)
     const keep = () => (lastScroll = window.scrollY)
     window.addEventListener('scroll', keep, { passive: true })
     return () => window.removeEventListener('scroll', keep)
