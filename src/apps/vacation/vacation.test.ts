@@ -4,9 +4,12 @@ import {
   accrual,
   ACCRUAL_TABLE,
   activeMonths,
+  BID_TIMELINES,
   bidDates,
+  creditMinutes,
   daysPerYear,
   fillerDays,
+  latestTimelineYear,
   nextBidYear,
   probationEnds,
   rowYears,
@@ -89,5 +92,46 @@ describe('filler days and dates', () => {
     expect(nextBidYear(d(2027, 3, 31))).toBe(2027)
     expect(nextBidYear(d(2027, 4, 1))).toBe(2028)
     expect(bidDates(2027).map((b) => b.date?.getDate() ?? null)).toEqual([null, 7, 15, 23, 31])
+  })
+})
+
+describe('vacation pay and credit (CBA 8.B.1)', () => {
+  it('credits 4:00 a day in a block of 7 or more days, and 3:30 a day in a shorter block', () => {
+    expect(creditMinutes(7)).toBe(7 * 240)
+    expect(creditMinutes(14)).toBe(14 * 240)
+    expect(creditMinutes(6)).toBe(6 * 210)
+    expect(creditMinutes(1)).toBe(210)
+  })
+
+  it('says it in the CBA text: paid at four hours, credited at three and one-half', () => {
+    expect(cba).toContain(
+      'Vacation days in blocks of less than seven (7) consecutive days will be paid at four (4) hours and credited at three and one-half (3.5) hours per day.',
+    )
+  })
+})
+
+describe('the company bid timelines', () => {
+  it('has the 2026 dates, in order', () => {
+    const t = BID_TIMELINES[2026]
+    expect(t.map((s) => `${s.date.getMonth() + 1}/${s.date.getDate()} ${s.what}`)).toEqual([
+      '1/5 Annual buyback opens',
+      '1/12 Annual buyback closes',
+      '1/16 Annual buyback award posted',
+      '1/26 Primary round opens',
+      '2/25 Primary round closes',
+      '3/2 Primary results posted',
+      '3/2 Secondary round opens',
+      '3/9 Secondary round closes',
+      '3/12 Final results posted',
+    ])
+    for (let i = 1; i < t.length; i++) expect(t[i].date >= t[i - 1].date).toBe(true)
+    // The weekdays of the company's table.
+    expect(t.map((s) => s.date.getDay())).toEqual([1, 1, 5, 1, 3, 1, 1, 1, 4])
+  })
+
+  it('finds the newest timeline up to a year', () => {
+    expect(latestTimelineYear(2027)).toBe(2026)
+    expect(latestTimelineYear(2026)).toBe(2026)
+    expect(latestTimelineYear(2025)).toBeNull()
   })
 })

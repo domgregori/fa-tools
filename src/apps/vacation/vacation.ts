@@ -28,6 +28,15 @@ export const PROBATION_MONTHS = 6
 /** CBA 8.B.1: hours paid for each vacation day. */
 export const PAY_HOURS = 4
 
+/** A block of 7 or more days in a row credits 4:00 a day; a shorter block, 3:30 (8.B.1). */
+export const LONG_BLOCK = 7
+export const SHORT_CREDIT_MINUTES = 3 * 60 + 30
+
+/** The credit of a block of vacation days, in minutes. The pay is always 4:00 a day. */
+export function creditMinutes(days: number): number {
+  return days * (days >= LONG_BLOCK ? PAY_HOURS * 60 : SHORT_CREDIT_MINUTES)
+}
+
 /** CBA 8.E.1: 20% of the accrual can be held as filler days, to a maximum of 7. */
 export const FILLER_SHARE = 0.2
 export const FILLER_MAX = 7
@@ -133,6 +142,38 @@ export function bidDates(year: number): BidStep[] {
     { date: new Date(year, 2, 23), what: 'Secondary round closes', ref: 'CBA 8.C.3' },
     { date: new Date(year, 2, 31), what: 'Final awards and assignments', ref: 'CBA 8.C.5' },
   ]
+}
+
+/** One date of a company bid timeline (all at 1200 DFW). */
+export interface TimelineStep {
+  date: Date
+  what: string
+}
+
+/**
+ * The real dates of the annual bid, from the company's timeline each year. Add a year when the
+ * company posts it.
+ */
+export const BID_TIMELINES: Record<number, TimelineStep[]> = {
+  2026: [
+    { date: new Date(2026, 0, 5), what: 'Annual buyback opens' },
+    { date: new Date(2026, 0, 12), what: 'Annual buyback closes' },
+    { date: new Date(2026, 0, 16), what: 'Annual buyback award posted' },
+    { date: new Date(2026, 0, 26), what: 'Primary round opens' },
+    { date: new Date(2026, 1, 25), what: 'Primary round closes' },
+    { date: new Date(2026, 2, 2), what: 'Primary results posted' },
+    { date: new Date(2026, 2, 2), what: 'Secondary round opens' },
+    { date: new Date(2026, 2, 9), what: 'Secondary round closes' },
+    { date: new Date(2026, 2, 12), what: 'Final results posted' },
+  ],
+}
+
+/** The newest year with a company timeline, up to `year`, or null. */
+export function latestTimelineYear(year: number): number | null {
+  const years = Object.keys(BID_TIMELINES)
+    .map(Number)
+    .filter((y) => y <= year)
+  return years.length ? Math.max(...years) : null
 }
 
 /** The March of the next bid: this year until March 31 is over, else next year. */
