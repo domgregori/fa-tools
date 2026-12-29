@@ -342,3 +342,51 @@ export function choicesFrom(chart: Flowchart, id: string): { label: string; to: 
 export function isEnd(chart: Flowchart, id: string): boolean {
   return !chart.edges.some((edge) => edge.from === id)
 }
+
+/** A piece of a node's detail: a paragraph, or a table from lines that start with "|". */
+export type DetailBlock =
+  { kind: 'text'; text: string } | { kind: 'table'; header: string[]; groups: DetailGroup[] }
+
+/** Rows of a table under a group title (a row with one cell, for example "| At home base |"). */
+export interface DetailGroup {
+  /** '' for rows before the first group title. */
+  title: string
+  rows: string[][]
+}
+
+/** "| a | b |" → ['a', 'b']. */
+function cellsOf(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim())
+}
+
+/**
+ * The detail as blocks. Paragraphs that start with "|" are table rows; rows next to each other
+ * make one table, and the first row is its header.
+ */
+export function detailBlocks(detail: string): DetailBlock[] {
+  const blocks: DetailBlock[] = []
+  for (const para of detail.split('\n\n').filter(Boolean)) {
+    if (!para.trimStart().startsWith('|')) {
+      blocks.push({ kind: 'text', text: para })
+      continue
+    }
+    const cells = cellsOf(para)
+    const last = blocks.at(-1)
+    if (last?.kind !== 'table') {
+      blocks.push({ kind: 'table', header: cells, groups: [] })
+      continue
+    }
+    if (cells.length === 1 && cells[0] !== '') {
+      last.groups.push({ title: cells[0], rows: [] })
+      continue
+    }
+    if (last.groups.length === 0) last.groups.push({ title: '', rows: [] })
+    last.groups[last.groups.length - 1].rows.push(cells)
+  }
+  return blocks
+}

@@ -14,6 +14,17 @@ test.describe('Pay Protection', () => {
   /** The illegal-through-no-fault questions start after this first answer. */
   const illegal = (page: Page) => answer(page, 'I cannot legally fly it')
 
+  test('the rest numbers show as a table, with links to the contract', async ({ page }) => {
+    await illegal(page)
+    const table = card(page).getByRole('table')
+    await expect(table.getByRole('columnheader')).toHaveText(['Contract rest', 'Hours', 'CBA'])
+    const row = table.getByRole('row', { name: /Domestic Lineholder/ })
+    await expect(row).toContainText('11:00')
+    await expect(row.getByRole('link', { name: 'CBA 11.I' })).toHaveAttribute('href', '#/cba/11.I')
+    await expect(table.getByRole('row', { name: /behind the door/ })).toContainText('8:00')
+    await expect(card(page).locator('.detail strong')).toHaveText('FAA minimum rest: 10:00')
+  })
+
   test('asks one question at a time and keeps a trail of answers', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Is your pay protected?' })).toBeVisible()
     await expect(question(page)).toHaveText('What happened to your trip?')

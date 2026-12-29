@@ -139,9 +139,19 @@ flowchart TD
   A{Which rule stops you from flying the trip?}
   %% detail A: This is for when you cannot legally fly a trip and it is not your fault. For example, the trip before it landed late, and now you do not have enough rest. CBA 10.K
   %% detail A: There are two kinds of rules. The FAA rules (FAR) give the legal minimum rest and maximum duty. The contract gives you more rest than the FAA minimum.
-  %% detail A: FAA minimum rest: 10:00 after a duty period.
-  %% detail A: Contract rest at your home base: 11:00 for a domestic Lineholder, 12:00 for a domestic Reserve and after a non-IPD international duty period, 14:30 after an IPD duty period, and 36:00 after extended long range. CBA 11.I, CBA 12.E.1 and CBA 14.H
-  %% detail A: Contract rest on a layover: 10:00 scheduled, and 8:00 behind the door in actual operations (domestic and non-IPD). After an IPD duty period: 14:00. CBA 11.J.1 and CBA 14.I
+  %% detail A: **FAA minimum rest: 10:00** after a duty period. The contract rest:
+  %% detail A: | Contract rest | Hours | CBA |
+  %% detail A: | At home base |
+  %% detail A: | Domestic Lineholder | 11:00 | CBA 11.I |
+  %% detail A: | Domestic Reserve | 12:00 | CBA 12.E.1 |
+  %% detail A: | After a non-IPD duty period | 12:00 | CBA 14.H.1 |
+  %% detail A: | After an IPD duty period | 14:30 | CBA 14.H.2 |
+  %% detail A: | After a segment over 12:00 | 36:00 | CBA 14.H.2.a |
+  %% detail A: | After a segment over 14:15 | 48:00 | CBA 14.H.2.b |
+  %% detail A: | On a layover |
+  %% detail A: | Scheduled | 10:00 | CBA 11.J.1 |
+  %% detail A: | Actual, behind the door | 8:00 | CBA 11.J.1 |
+  %% detail A: | After an IPD duty period | 14:00 | CBA 14.I.2 |
   A -->|The FAA legal minimum (10:00 rest)| B{When can you no longer legally fly?}
   %% detail B: Pay protection is only for FAR illegality. CBA 10.K.1 and CBA 10.K.2.b
   %% detail B: Exception: if you swapped onto a last live leg and then become illegal for your own trip, you get no pay protection. CBA 10.P.4

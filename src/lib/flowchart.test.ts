@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { choicesFrom, isEnd, parseFlowchart, type Flowchart } from './flowchart'
+import { choicesFrom, detailBlocks, isEnd, parseFlowchart, type Flowchart } from './flowchart'
 
 function ok(text: string): Flowchart {
   const result = parseFlowchart(text)
@@ -368,5 +368,42 @@ describe('detail and class lines', () => {
 `)
     expect(chart.nodes.get('A')?.detail).toBeUndefined()
     expect(chart.nodes.size).toBe(2)
+  })
+})
+
+describe('detailBlocks', () => {
+  it('makes a table from lines that start with "|", with group rows', () => {
+    const detail = [
+      'Intro text.',
+      '| Rest | Hours | CBA |',
+      '| At home base |',
+      '| Lineholder | 11:00 | CBA 11.I |',
+      '| Reserve | 12:00 | CBA 12.E.1 |',
+      'After the table.',
+    ].join('\n\n')
+    expect(detailBlocks(detail)).toEqual([
+      { kind: 'text', text: 'Intro text.' },
+      {
+        kind: 'table',
+        header: ['Rest', 'Hours', 'CBA'],
+        groups: [
+          {
+            title: 'At home base',
+            rows: [
+              ['Lineholder', '11:00', 'CBA 11.I'],
+              ['Reserve', '12:00', 'CBA 12.E.1'],
+            ],
+          },
+        ],
+      },
+      { kind: 'text', text: 'After the table.' },
+    ])
+  })
+
+  it('keeps plain paragraphs as they are', () => {
+    expect(detailBlocks('One.\n\nTwo.')).toEqual([
+      { kind: 'text', text: 'One.' },
+      { kind: 'text', text: 'Two.' },
+    ])
   })
 })

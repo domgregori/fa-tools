@@ -2,7 +2,7 @@
   import { onMount, tick } from 'svelte'
   import { expoOut } from 'svelte/easing'
   import type { TransitionConfig } from 'svelte/transition'
-  import { isEnd, parseFlowchart, type Flowchart } from '../lib/flowchart'
+  import { detailBlocks, isEnd, parseFlowchart, type Flowchart } from '../lib/flowchart'
   import { parseInline } from '../lib/news'
   import { cachedContent, fetchContent } from '../lib/remote'
   import Glyph from './Glyph.svelte'
@@ -56,7 +56,7 @@
   const done = $derived(chart ? isEnd(chart, current) : false)
   const kind = $derived(done ? (node?.classes?.find((c) => c in kinds) ?? null) : null)
   const look = $derived(kind ? kinds[kind] : null)
-  const paragraphs = $derived((node?.detail ?? '').split('\n\n').filter(Boolean))
+  const blocks = $derived(detailBlocks(node?.detail ?? ''))
 
   const text = (id: string) => chart?.nodes.get(id)?.text ?? id
 
@@ -109,6 +109,9 @@
   })
 </script>
 
+<!-- prettier-ignore -->
+{#snippet inline(text: string)}{#each parseInline(text) as part, j (j)}{#if part.kind === 'link'}<a class="link" href={part.href}>{part.text}</a>{:else if part.kind === 'bold'}<strong>{part.text}</strong>{:else}<RefText text={part.text} />{/if}{/each}{/snippet}
+
 <div class="flow">
   {#if !chart}
     <section class="problem" role="alert">
@@ -159,12 +162,44 @@
               </p>
             {/if}
             <p id="now-text" class={['now-text', { question: !isStep && !done }]}>{node?.text}</p>
-            {#if paragraphs.length}
+            {#if blocks.length}
               <div class="detail">
-                {#each paragraphs as para, i (i)}<p>
-                    <!-- prettier-ignore -->
-                    {#each parseInline(para) as part, j (j)}{#if part.kind === 'link'}<a class="link" href={part.href}>{part.text}</a>{:else if part.kind === 'bold'}<strong>{part.text}</strong>{:else}<RefText text={part.text} />{/if}{/each}
-                  </p>{/each}
+                {#each blocks as block, i (i)}
+                  {#if block.kind === 'text'}
+                    <p>{@render inline(block.text)}</p>
+                  {:else}
+                    <!-- A table in the detail: the first column names the case, the others
+                         are short values. -->
+                    <table class="detail-table">
+                      <thead>
+                        <tr>
+                          {#each block.header as h, j (j)}<th scope="col">
+                              {@render inline(h)}
+                            </th>{/each}
+                        </tr>
+                      </thead>
+                      {#each block.groups as g, j (j)}
+                        <tbody>
+                          {#if g.title}
+                            <tr class="group-row">
+                              <th scope="rowgroup" colspan={block.header.length}>
+                                {@render inline(g.title)}
+                              </th>
+                            </tr>
+                          {/if}
+                          {#each g.rows as cells, k (k)}
+                            <tr>
+                              {#each cells as cell, m (m)}
+                                {#if m === 0}<th scope="row">{@render inline(cell)}</th>
+                                {:else}<td>{@render inline(cell)}</td>{/if}
+                              {/each}
+                            </tr>
+                          {/each}
+                        </tbody>
+                      {/each}
+                    </table>
+                  {/if}
+                {/each}
               </div>
             {/if}
 
@@ -373,6 +408,60 @@
     color: var(--ink-2);
     font-size: var(--fs-subhead);
     line-height: 1.4;
+  }
+
+  /* A table in the detail: hairline rows on the card, values in tabular figures. */
+  .detail-table {
+    width: 100%;
+    margin: var(--space-1) 0;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detail-table th,
+  .detail-table td {
+    padding: 7px 8px 7px 0;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 0.5px solid var(--separator);
+  }
+
+  .detail-table th:last-child,
+  .detail-table td:last-child {
+    padding-right: 0;
+  }
+
+  .detail-table thead th {
+    padding-top: 0;
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .detail-table tbody th {
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  /* The hours: the value to find, so it is the strongest text in the row. */
+  .detail-table td:nth-child(2) {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .detail-table td:last-child {
+    font-size: var(--fs-footnote);
+    white-space: nowrap;
+  }
+
+  .detail-table .group-row th {
+    padding-top: var(--space-3);
+    font-size: var(--fs-footnote);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-2);
   }
 
   .end .now-text {
