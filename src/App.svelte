@@ -40,6 +40,7 @@
   import { currentNews, fetchNews, launchPopup, markSeen, newsToShow } from './lib/onboarding'
   import { codeFromRoute } from './lib/transfer'
   import ImportPage from './shell/ImportPage.svelte'
+  import LeavePage from './shell/LeavePage.svelte'
 
   /** Each tool's screen, loaded when it opens (all files are still in the offline cache). */
   /** A tool's screen. param is the rest of the route ('#/cba/11.F.1' → '11.F.1'). */
@@ -250,6 +251,8 @@
 {:else}
   {#if importCode !== null}
     <ImportPage code={importCode} />
+  {:else if section === 'settings' && param === 'leave'}
+    <LeavePage />
   {:else if section === 'settings'}
     <SettingsPage
       {appearance}

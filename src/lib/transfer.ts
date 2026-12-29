@@ -11,7 +11,7 @@
  * (with the reason). When a tool saves something new, add its key here. A test reads the source
  * for every `…_KEY = '…'` and fails when a key is in neither list.
  */
-import { isGraduationDate } from '../apps/payrate/graduation'
+import { isGraduationDate, isLeaveMonths } from '../apps/payrate/graduation'
 import { decodeLogin } from '../apps/csdial/login'
 import { isHomeBase } from './home-base'
 import type { CbaPin } from './pins'
@@ -52,6 +52,8 @@ export const SETTINGS: Record<string, Check> = {
   'pay-rate-input': isToolValues,
   // The graduation date for Pay Rate (src/apps/payrate/graduation.ts).
   'graduation-date': (v) => isGraduationDate(v),
+  // The unpaid leave months that move it later (only the total, not the leaves).
+  'unpaid-leave-months': (v) => isLeaveMonths(v),
   // The home base, for RAP Calc and Dutyday Calc (src/lib/home-base.ts).
   'home-base': (v) => isHomeBase(v),
   'contacts-pins': isStringList,
@@ -217,6 +219,8 @@ export function describeSettings(data: Settings): string[] {
   if (size) lines.push(`Text size: ${size[0].toUpperCase()}${size.slice(1)}`)
   if (isGraduationDate(data['graduation-date']))
     lines.push(`Graduation date: ${data['graduation-date']}`)
+  if (isLeaveMonths(data['unpaid-leave-months']) && data['unpaid-leave-months'] > 0)
+    lines.push(`Unpaid leave months: ${data['unpaid-leave-months']}`)
   const cs = decodeLogin(data['cs-login'])
   if (cs?.employee) lines.push(`CS Quick Dial login (employee ${cs.employee})`)
   const dialPins = data['cs-dial-pins'] as unknown[] | undefined

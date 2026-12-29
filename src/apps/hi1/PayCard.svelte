@@ -1,15 +1,15 @@
 <script lang="ts">
   import Glyph from '../../shell/Glyph.svelte'
   import RefText from '../../shell/RefText.svelte'
-  import { readGraduationDate } from '../payrate/graduation'
-  import { formatMoney, ordinal, parseDate } from '../payrate/rates'
+  import { readLongevityStart } from '../payrate/graduation'
+  import { formatMoney, ordinal } from '../payrate/rates'
   import type { Hi1 } from './hi1'
   import { estimatePay, type PayLine } from './pay'
 
   let { hi1 }: { hi1: Hi1 } = $props()
 
   // The graduation date of Pay Rate (set in Settings). Read only here.
-  const graduated = parseDate(readGraduationDate())
+  const graduated = readLongevityStart()
   // The HI1 has no aircraft or cities: 35 minutes for each flight (CBA 11.M.2 and 3).
   const boarding = 35
 

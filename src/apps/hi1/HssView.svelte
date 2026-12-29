@@ -7,15 +7,8 @@
   import { seqPay } from './seqpay'
   import type { PayLine } from './pay'
   import RefText from '../../shell/RefText.svelte'
-  import { readGraduationDate } from '../payrate/graduation'
-  import {
-    RATES,
-    columnOn,
-    formatMoney,
-    parseDate,
-    payCents,
-    yearOfService,
-  } from '../payrate/rates'
+  import { readLongevityStart } from '../payrate/graduation'
+  import { RATES, columnOn, formatMoney, payCents, yearOfService } from '../payrate/rates'
 
   let { hss, onClear }: { hss: Hss; onClear: () => void } = $props()
 
@@ -23,7 +16,7 @@
 
   // Boarding pay (CBA 3.D): half the hourly rate for the on-board minutes of each flight.
   // The HSS has no month, so the rate is your rate today (the graduation date in Settings).
-  const graduated = parseDate(readGraduationDate())
+  const graduated = readLongevityStart()
   const today = new Date()
   const year = graduated ? yearOfService(graduated, today) : null
   const column = columnOn(today)

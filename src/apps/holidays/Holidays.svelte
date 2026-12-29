@@ -1,15 +1,15 @@
 <script lang="ts">
   import Glyph from '../../shell/Glyph.svelte'
   import RefText from '../../shell/RefText.svelte'
-  import { readGraduationDate } from '../payrate/graduation'
-  import { columnOn, formatMoney, parseDate, RATES, yearOfService } from '../payrate/rates'
+  import { readLongevityStart } from '../payrate/graduation'
+  import { columnOn, formatMoney, RATES, yearOfService } from '../payrate/rates'
   import { DETAILS, FAQS } from './info'
   import { LAST_YEAR, PERIOD_NAMES, upcoming, type Day, type Period } from './days'
 
   const today = new Date()
   const todayKey = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
   const periods = upcoming(today)
-  const graduated = parseDate(readGraduationDate())
+  const graduated = readLongevityStart()
 
   const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', o)

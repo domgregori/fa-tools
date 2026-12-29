@@ -81,4 +81,49 @@ test.describe('Pay Rate', () => {
     await page.getByLabel('Credit hours', { exact: true }).fill('75:75')
     await expect(page.getByText('Enter hours as 75:30 or 75.5.')).toBeVisible()
   })
+
+  test('unpaid leave months: the calculator saves the total, and the pay year counts from later', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-12-28T12:00:00'))
+    await page.goto('./#/settings/pay-rate')
+    await page.getByLabel('Graduation date').fill('2020-03-15')
+    await expect(page.getByRole('status').filter({ hasText: '7th year of service' })).toBeVisible()
+    const row = page.getByRole('link', { name: /Unpaid leave months/ })
+    await expect(row).toContainText('0')
+    await row.click()
+    await expect(page).toHaveURL(/#\/settings\/leave$/)
+    await expect(page.getByRole('heading', { name: 'Unpaid Leave', exact: true })).toBeVisible()
+
+    // A medical leave of 335 days: the first 30 count, the other 305 are 10 months.
+    const first = page.getByRole('group', { name: 'Leave 1' })
+    await first.getByLabel('Kind').selectOption('Medical')
+    await first.getByLabel('First day out').fill('2024-01-01')
+    await first.getByLabel('Last day out').fill('2024-11-30')
+    await expect(first).toContainText('335 days out · 305 days do not count')
+
+    // A VLOA counts for all of it.
+    await page.getByRole('button', { name: 'Add a leave' }).click()
+    const second = page.getByRole('group', { name: 'Leave 2' })
+    await second.getByLabel('Kind').selectOption('VLOA (bid leave)')
+    await second.getByLabel('First day out').fill('2025-06-01')
+    await expect(page.getByRole('button', { name: /^Save/ })).toBeDisabled()
+    await second.getByLabel('Last day out').fill('2025-06-30')
+    await expect(second).toContainText('30 days out · all of it counts')
+
+    await page.getByRole('button', { name: 'Save 10 months' }).click()
+    await expect(page).toHaveURL(/#\/settings\/pay-rate$/)
+    await expect(row).toContainText('10')
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: '6th year of service, counted from Jan 15, 2021' }),
+    ).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('fa-tools:unpaid-leave-months'))).toBe(
+      '10',
+    )
+
+    await page.goto('./#/pay-rate')
+    await expect(page.getByRole('region', { name: 'Hourly rate' })).toContainText('6th year')
+  })
 })
