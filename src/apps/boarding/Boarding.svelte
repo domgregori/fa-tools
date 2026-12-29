@@ -4,8 +4,8 @@
   import { formatClock, parseClock } from '../../lib/time'
   import RefText from '../../shell/RefText.svelte'
   import TimeField from '../../shell/TimeField.svelte'
-  import { readGraduationDate } from '../payrate/graduation'
-  import { columnOn, formatMoney, parseDate, RATES, yearOfService } from '../payrate/rates'
+  import { readLongevityStart } from '../payrate/graduation'
+  import { columnOn, formatMoney, RATES, yearOfService } from '../payrate/rates'
   import {
     boardingPayCents,
     boardingRule,
@@ -15,7 +15,6 @@
   } from './calc'
 
   const INPUT_KEY = 'boarding-input'
-  const SOURCE = 'https://www.apfa.org/boarding-times/'
 
   interface Saved {
     type: FlightType
@@ -57,7 +56,7 @@
   const report = $derived(depMin === null ? null : depMin - reportMinutes(type))
 
   // Your rate today, from the graduation date in Settings (as in Pay Rate).
-  const graduated = parseDate(readGraduationDate())
+  const graduated = readLongevityStart()
   const today = new Date()
   const year = graduated ? yearOfService(graduated, today) : null
   const rate = year === null ? null : RATES[year - 1][columnOn(today)]
@@ -224,16 +223,6 @@
     <RefText
       text="You get boarding pay for each flight you actually board: also when all passengers deplane, or the flight cancels after boarding. On standby, only when you work the flight (CBA 3.D.1)."
     />
-  </p>
-  <p class="foot">
-    Boarding times taken from <a
-      class="link"
-      href={SOURCE}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      apfa.org
-    </a>.
   </p>
 </div>
 

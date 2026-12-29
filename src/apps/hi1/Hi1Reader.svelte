@@ -176,7 +176,7 @@
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
-        placeholder="MONTH ENDING …"
+        placeholder="Paste here …"
         aria-describedby="hi1-help"
         aria-invalid={result.error ? 'true' : undefined}></textarea>
       {#if result.error}

@@ -45,10 +45,6 @@ test.describe('Boarding Calc', () => {
     )
     await expect(result).toContainText('Report 23:15 (the day before)')
 
-    await expect(page.getByRole('link', { name: 'apfa.org' })).toHaveAttribute(
-      'href',
-      'https://www.apfa.org/boarding-times/',
-    )
     await page.getByRole('link', { name: 'Add in Settings' }).click()
     await expect(page).toHaveURL(/#\/settings\/pay-rate$/)
   })

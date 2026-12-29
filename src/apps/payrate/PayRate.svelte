@@ -1,7 +1,7 @@
 <script lang="ts">
   import Glyph from '../../shell/Glyph.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
-  import { readGraduationDate } from './graduation'
+  import { readLongevityStart } from './graduation'
   import {
     columnOn,
     EFFECTIVE,
@@ -27,7 +27,7 @@
   ]
 
   // Read each time the tool opens, so a graduation date set in Settings applies at once.
-  const graduated = parseDate(readGraduationDate())
+  const graduated = readLongevityStart()
   const today = new Date()
   const col = columnOn(today)
   const mine = graduated ? yearOfService(graduated, today) : null
@@ -191,11 +191,7 @@
       </tbody>
     </table>
   </div>
-  <p class="group-note">
-    Dollars an hour for all credited hours. The column in force today is marked{mine !== null
-      ? ', and your rate'
-      : ''}. Tap a rate to use it for the pay above.
-  </p>
+  <p class="group-note">$/hr. Tap a rate to use it for the pay above.</p>
 </div>
 
 <style>
