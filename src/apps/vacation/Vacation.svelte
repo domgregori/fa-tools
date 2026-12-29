@@ -82,8 +82,8 @@
   {/if}
 
   {#if earned}
-    <section class="banner" aria-label="Vacation earned in {thisYear}" aria-live="polite">
-      <span class="banner-label">Vacation you earn in {thisYear}</span>
+    <section class="banner" aria-label="Vacation for {range(takeYear)}" aria-live="polite">
+      <span class="banner-label">Vacation for {range(takeYear)}</span>
       <span class="banner-value">
         {earned.days}<span class="unit">{earned.days === 1 ? 'day' : 'days'}</span>
       </span>
@@ -96,7 +96,7 @@
         </span>
       {/if}
       <span class="banner-note">
-        Bid by {formatDay(bids[0].date)}. Taken {range(takeYear)}.
+        Earned in {thisYear}. Bid in early {thisYear + 1}.
       </span>
     </section>
     {#if onProbation}
@@ -153,7 +153,7 @@
       <RefText
         text="Your rate on {formatDay(payDay)} ({ordinal(
           payYear,
-        )} year), when this vacation year starts: the pay uses your rate when you take the days. Each day pays 4:00. It credits 4:00 in a block of 7 or more days, and 3:30 in a shorter block (CBA 8.B.1). Premium pay is not in it (CBA 8.B.2)."
+        )} year), when this vacation year starts: the pay uses your rate when you take the days, so vacation after your anniversary pays more. Each day pays 4:00. It credits 4:00 in a block of 7 or more days, and 3:30 in a shorter block (CBA 8.B.1). Premium pay is not in it (CBA 8.B.2)."
       />
     </p>
 
@@ -166,7 +166,7 @@
     </section>
     <p class="group-note">
       <RefText
-        text="20% of the days you earn, to the nearest day, {FILLER_MAX} days at most. You take them in the next vacation year, from the filler day pool (CBA 8.E)."
+        text="20% of the days you earn, to the nearest day, {FILLER_MAX} days at most. You take them in the next vacation year, in the monthly filler day bid (CBA 8.E). Filler days that you do not use by the end of the vacation year are paid at 4:00 each."
       />
     </p>
   {/if}
@@ -178,10 +178,14 @@
         <li
           class={[
             'row',
-            { past: b.date < new Date(today.getFullYear(), today.getMonth(), today.getDate()) },
+            {
+              past:
+                b.date !== null &&
+                b.date < new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+            },
           ]}
         >
-          <span class="date">{shortDay(b.date)}</span>
+          <span class="date">{b.date ? `by ${shortDay(b.date)}` : 'Jan'}</span>
           <span class="what">{b.what}</span>
         </li>
       {/each}
@@ -190,9 +194,24 @@
   <p class="group-note">
     <RefText
       text="For the vacation year {range(bidFor)}, with the days earned in {bidYear -
-        1}. Days that are not bid are assigned by the company (CBA 8.C.4)."
+        1}. These are the latest dates in the contract: the company sets the real dates each year, and they are often earlier (in 2026 the primary round closed on Feb 25). Days that are not bid are assigned by the company (CBA 8.C.4). After the annual bid, you can rebid vacation each month (CBA 8.C.6)."
     />
   </p>
+
+  <h2 class="group-title" id="more-title">Good to know</h2>
+  <section class="card" aria-labelledby="more-title">
+    <ul class="facts">
+      <li>
+        <RefText
+          text="VEX days: with 7 or more vacation days in a row, you can add up to 4 days off before or after them. They have no pay or credit (CBA 10.D.13.d.51)."
+        />
+      </li>
+      <li>
+        To see the months you accrued, open HISK/L in Crew Portal (the AAC SK/VC column), or the
+        Accrual tab in VMS.
+      </li>
+    </ul>
+  </section>
 
   <h2 class="group-title" id="table-title">
     Vacation accrual <a class="ref" href="#/cba/8.A">CBA 8.A</a>
@@ -387,12 +406,22 @@
 
   .date {
     flex: none;
-    width: 4.2em;
+    width: 5.4em;
     font-weight: 600;
   }
 
   .row.past {
     color: var(--ink-2);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-1) 0 var(--space-1) 1.1em;
+    font-size: var(--fs-subhead);
+    line-height: 1.4;
+    color: var(--ink);
   }
 
   /* The CBA table as bars: the length is the days a year, your row in the tint. */

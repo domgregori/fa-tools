@@ -294,7 +294,6 @@ export const apps: ToolApp[] = [
     ],
     glyph: 'sun',
     color: 'yellow',
-    dev: true,
   },
   {
     id: 'hi1',

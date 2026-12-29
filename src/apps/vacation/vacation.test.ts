@@ -61,6 +61,8 @@ describe('the accrual of a year', () => {
       days: 12,
     })
     expect(accrual(d(2021, 6, 1), 2026)?.days).toBe(10)
+    // Checked with a real accrual: 9 full years by Dec 31, 2025 gave 14 days, not 18.
+    expect(accrual(d(2016, 8, 1), 2025)).toMatchObject({ completed: 9, days: 14 })
     // The first year: 7 months of 7 days a year is 4.08, so 4 days.
     expect(accrual(d(2026, 6, 1), 2026)).toMatchObject({ completed: 0, months: 7, days: 4 })
     expect(accrual(d(2027, 1, 5), 2026)).toBeNull()
@@ -86,6 +88,6 @@ describe('filler days and dates', () => {
     expect(nextBidYear(d(2026, 12, 28))).toBe(2027)
     expect(nextBidYear(d(2027, 3, 31))).toBe(2027)
     expect(nextBidYear(d(2027, 4, 1))).toBe(2028)
-    expect(bidDates(2027).map((b) => b.date.getDate())).toEqual([7, 15, 23, 31])
+    expect(bidDates(2027).map((b) => b.date?.getDate() ?? null)).toEqual([null, 7, 15, 23, 31])
   })
 })

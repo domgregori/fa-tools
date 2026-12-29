@@ -114,19 +114,24 @@ export function vacationYearOn(on: Date): number {
   return on.getMonth() >= 4 ? on.getFullYear() : on.getFullYear() - 1
 }
 
-export interface BidDate {
-  date: Date
+export interface BidStep {
+  /** The latest day in the contract, or null for a step with no day (the buyback, in January). */
+  date: Date | null
   what: string
   ref: string
 }
 
-/** CBA 8.C: the dates of the bid in March of `year`, for the days earned in the year before. */
-export function bidDates(year: number): BidDate[] {
+/**
+ * The steps of the annual bid in `year`, for the days earned in the year before. The dates are the
+ * latest the contract allows (8.C); the company sets the real dates each year, often earlier.
+ */
+export function bidDates(year: number): BidStep[] {
   return [
-    { date: new Date(year, 2, 7), what: 'Primary vacation bid closes', ref: 'CBA 8.C.2.a' },
-    { date: new Date(year, 2, 15), what: 'Primary bid awards posted', ref: 'CBA 8.C.2.a' },
-    { date: new Date(year, 2, 23), what: 'Secondary vacation bid closes', ref: 'CBA 8.C.3' },
-    { date: new Date(year, 2, 31), what: 'Awards and assignments posted', ref: 'CBA 8.C.5' },
+    { date: null, what: 'Annual buyback, before the primary round', ref: 'CBA 8.F.1' },
+    { date: new Date(year, 2, 7), what: 'Primary round closes', ref: 'CBA 8.C.2.a' },
+    { date: new Date(year, 2, 15), what: 'Primary results posted', ref: 'CBA 8.C.2.a' },
+    { date: new Date(year, 2, 23), what: 'Secondary round closes', ref: 'CBA 8.C.3' },
+    { date: new Date(year, 2, 31), what: 'Final awards and assignments', ref: 'CBA 8.C.5' },
   ]
 }
 
