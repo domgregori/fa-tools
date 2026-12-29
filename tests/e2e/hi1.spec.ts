@@ -9,11 +9,6 @@ const hssCancelled = readFileSync('tests/data/hss-cancelled.txt', 'utf8')
 const hssDeadhead = readFileSync('tests/data/hss-deadhead.txt', 'utf8')
 
 test.describe('HI1 Reader', () => {
-  test.beforeEach(async ({ page }) => {
-    // HI1 Reader is a dev tool: it shows only in dev mode.
-    await page.addInitScript(() => localStorage.setItem('fa-tools:dev-mode', 'true'))
-  })
-
   test('a Lineholder HI1: trips, codes, pay items and the PROJ check', async ({ page }) => {
     await page.goto('./')
     await page.getByRole('searchbox').fill('hi1')
@@ -180,9 +175,8 @@ test.describe('HI1 Reader', () => {
     await expect(page.getByRole('alert')).toContainText('This is not an HI1 or an HSS')
   })
 
-  test('without dev mode the link does not open the tool', async ({ page }) => {
-    await page.addInitScript(() => localStorage.removeItem('fa-tools:dev-mode'))
+  test('opens without dev mode', async ({ page }) => {
     await page.goto('./#/hi1')
-    await expect(page.getByLabel('Your HI1')).toHaveCount(0)
+    await expect(page.getByLabel('Your HI1')).toBeVisible()
   })
 })

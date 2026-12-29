@@ -275,7 +275,6 @@ export const apps: ToolApp[] = [
     tags: ['links', 'link', 'websites', 'website', 'web', 'pages', 'resources', 'bookmarks'],
     glyph: 'link',
     color: 'teal',
-    dev: true,
   },
   {
     id: 'vacation',
@@ -302,7 +301,6 @@ export const apps: ToolApp[] = [
     tags: ['hi1', 'hss', 'hi3', 'schedule', 'pay', 'credit', 'rig', 'trips', 'sequence'],
     glyph: 'sheet',
     color: 'forest',
-    dev: true,
   },
   // Always last, and never a favorite.
   {

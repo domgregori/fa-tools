@@ -189,6 +189,8 @@ test.describe('last answer', () => {
 
     const card = page.locator('.swipe')
     await expect(card).toBeVisible()
+    // Scroll to the end: the list of tools can push the card under the search bar at the bottom.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     const box = (await card.boundingBox())!
     const y = box.y + box.height / 2
     // A short drag snaps back and does not open the tool.

@@ -5,6 +5,19 @@ changes, every user sees it once in a popup. The app also gets this file from Gi
 a notice, for example planned maintenance, shows about 5 minutes after the push, with no app
 update.
 
+## HI1 Reader and Links
+
+**New tool: HI1 Reader.** Paste your HI1 or the HSS of a sequence to see it in plain words. See
+[HI1 Reader](#/hi1).
+
+- Your trips, codes, pay items and RIGs.
+- An estimate of your pay for the month, with boarding pay and the two paychecks.
+- For an HSS: boarding pay for each flight and the pay for the sequence.
+- It keeps the last one on this phone, without names or phone numbers.
+
+**New tool: Links.** Useful web pages in one place. Search, then open or copy a link. See
+[Links](#/links).
+
 ## Vacation
 
 **New tool.** See how many vacation days you have for the next vacation year, from your
