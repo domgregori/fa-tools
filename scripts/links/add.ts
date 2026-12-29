@@ -3,6 +3,7 @@
 //   It asks for each value. Or give them:
 //   npm run links:add -- --title "APFA Codes" --link https://www.apfa.org/codes/ \
 //     --info APFA --notes "Sabre codes." --tags "codes;removal"   [--no-check] [--dry-run]
+//   Two or more links: --link "Guide: https://a.org/guide;Form: https://a.org/form"
 // "added" is today. The script opens the link: when the page answers, "last_checked" is today too.
 // It stops on a link that is already in the list, or a value the app cannot use. It warns about
 // a word it cannot spell check (see npm run links:spell).
@@ -12,13 +13,13 @@ import { createInterface } from 'node:readline/promises'
 import {
   linkProblems,
   listProblems,
-  normalLink,
+  sharedLink,
   sortLinks,
   type Link,
 } from '../../src/apps/links/links.ts'
 import {
   ask,
-  checkPage,
+  checkPages,
   fail,
   loadLinks,
   parseArgs,
@@ -39,7 +40,7 @@ if (process.stdin.isTTY) {
     if (values[key] === undefined) values[key] = (await ask(rl, question)).trim()
   }
   await askFor('title', 'Title (shown in bold): ')
-  await askFor('link', 'Link (https://…): ')
+  await askFor('link', 'Link (https://…; for 2 or more: Label: https://…;Label: https://…): ')
   await askFor('info', 'Info (one short line, optional): ')
   await askFor('notes', 'Notes (optional): ')
   await askFor('tags', 'Tags for search, with ; between them (optional): ')
@@ -59,13 +60,13 @@ const problems = linkProblems(entry)
 if (problems.length > 0) fail(`Not added: ${problems.join('; ')}.`)
 
 const links = loadLinks()
-const same = links.find((l) => normalLink(l.link) === normalLink(entry.link))
+const same = sharedLink(entry, links)
 if (same) fail(`Not added: this link is already in the list as "${same.title}".`)
 if (links.some((l) => l.title.toLowerCase() === entry.title.toLowerCase()))
   console.log(`Note: another link has the title "${entry.title}".`)
 
 // Open the link: a page that answers is checked today.
-if (!on.has('--no-check') && (await checkPage(entry.link))) entry.lastChecked = today
+if (!on.has('--no-check') && (await checkPages(entry.link))) entry.lastChecked = today
 
 // Spelling: a warning only, because names and codes are often correct words it does not know.
 for (const m of await checkSpelling([entry]))

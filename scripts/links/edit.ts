@@ -13,10 +13,10 @@
 
 import { createInterface } from 'node:readline/promises'
 
-import { listProblems, normalLink, type Link } from '../../src/apps/links/links.ts'
+import { listProblems, sharedLink, type Link } from '../../src/apps/links/links.ts'
 import {
   ask,
-  checkPage,
+  checkPages,
   fail,
   loadLinks,
   parseArgs,
@@ -131,12 +131,12 @@ if (changed.length === 0 && !on.has('--check')) {
 }
 
 const others = links.filter((l) => l !== target)
-const same = others.find((l) => normalLink(l.link) === normalLink(edited.link))
+const same = sharedLink(edited, others)
 if (same) fail(`Not changed: this link is already in the list as "${same.title}".`)
 
 // A new address is opened; --check opens the page again.
 if (changed.includes('link') || on.has('--check')) {
-  edited.lastChecked = (await checkPage(edited.link))
+  edited.lastChecked = (await checkPages(edited.link))
     ? today
     : changed.includes('link')
       ? ''

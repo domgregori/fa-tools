@@ -6,10 +6,13 @@ import {
   linkProblems,
   linkRows,
   listProblems,
+  linkCell,
   normalLink,
   readLinks,
   searchText,
+  sharedLink,
   sortLinks,
+  webLinks,
   type Link,
 } from './links'
 
@@ -67,6 +70,45 @@ describe('reading and checking links', () => {
     expect(s).toContain('sabre')
     expect(s).toContain('removal')
     expect(s).not.toContain('https')
+  })
+})
+
+describe('two or more links in one cell', () => {
+  const cell = 'Guide: https://a.org/guide;Form: https://a.org/form?x=1'
+
+  it('reads each link and its label, and writes the same cell back', () => {
+    expect(webLinks(cell)).toEqual([
+      { label: 'Guide', url: 'https://a.org/guide' },
+      { label: 'Form', url: 'https://a.org/form?x=1' },
+    ])
+    expect(linkCell(webLinks(cell))).toBe(cell)
+    expect(webLinks('https://a.org/x')).toEqual([{ label: '', url: 'https://a.org/x' }])
+    expect(webLinks(' Guide : https://a.org ; https://b.org ')).toEqual([
+      { label: 'Guide', url: 'https://a.org' },
+      { label: '', url: 'https://b.org' },
+    ])
+  })
+
+  it('needs a label on each link, different labels, and good addresses', () => {
+    expect(linkProblems(one({ link: cell }))).toEqual([])
+    expect(linkProblems(one({ link: 'https://a.org;https://b.org' }))).toHaveLength(1)
+    expect(linkProblems(one({ link: 'A: https://a.org;a: https://b.org' }))).toHaveLength(1)
+    expect(linkProblems(one({ link: 'A: https://a.org;B: b.org' }))).toHaveLength(1)
+    expect(linkProblems(one({ link: '' }))).toEqual(['no link'])
+  })
+
+  it('finds a link that another row has too', () => {
+    const a = one({ title: 'A', link: cell })
+    const b = one({ title: 'B', link: 'https://a.org/guide/' })
+    expect(listProblems([a, b])).toHaveLength(1)
+    expect(sharedLink(b, [a])?.title).toBe('A')
+    expect(sharedLink(one({ link: 'https://c.org' }), [a])).toBeUndefined()
+  })
+
+  it('searches the labels, not the addresses', () => {
+    const s = searchText(one({ link: cell }))
+    expect(s).toContain('guide')
+    expect(s).not.toContain('a.org')
   })
 })
 

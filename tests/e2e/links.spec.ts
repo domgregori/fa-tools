@@ -32,6 +32,22 @@ test.describe('Links', () => {
       'https://www.apfa.org/codes/',
     )
 
+    // A link with two web pages: one labelled line for each.
+    await page.getByRole('searchbox', { name: 'Search links' }).fill('example forms')
+    const two = list.getByRole('listitem')
+    await expect(two).toHaveCount(1)
+    await expect(
+      two.getByRole('link', { name: 'Open Example Forms: Guide (opens in a new tab)' }),
+    ).toHaveAttribute('href', 'https://example.org/guide')
+    await expect(two.getByRole('link', { name: /^Open Example Forms: Form/ })).toHaveAttribute(
+      'href',
+      'https://example.org/form',
+    )
+    await two.getByRole('button', { name: 'Copy the link to Example Forms: Form' }).click()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'https://example.org/form',
+    )
+
     await page.getByRole('searchbox', { name: 'Search links' }).fill('nothing like this')
     await expect(page.getByText('No link matches “nothing like this”.')).toBeVisible()
     await page.getByRole('button', { name: 'Show all links' }).click()

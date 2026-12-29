@@ -4,7 +4,15 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import type { Interface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { parseCsv, writeCsv } from '../../src/apps/contacts/csv.ts'
-import { linkRows, readLinks, sortLinks, splitTags, type Link } from '../../src/apps/links/links.ts'
+import {
+  linkCell,
+  linkRows,
+  readLinks,
+  sortLinks,
+  splitTags,
+  webLinks,
+  type Link,
+} from '../../src/apps/links/links.ts'
 
 export const CSV = fileURLToPath(new URL('../../content/links/links.csv', import.meta.url))
 
@@ -49,10 +57,24 @@ export function parseArgs(
   return { values, on }
 }
 
-/** "apfa.org/x" → "https://apfa.org/x". */
-export function withScheme(link: string): string {
+/** "apfa.org/x" → "https://apfa.org/x", for each web link of the cell ("Form: apfa.org/f;…"). */
+export function withScheme(cell: string): string {
+  return linkCell(webLinks(cell).map((w) => ({ ...w, url: scheme(w.url) })))
+}
+
+function scheme(link: string): string {
   const l = link.trim()
   return l && !/^https?:\/\//i.test(l) ? 'https://' + l : l
+}
+
+/** Opens each web link of the cell. True when all of them answer. */
+export async function checkPages(cell: string): Promise<boolean> {
+  let all = true
+  for (const w of webLinks(cell)) {
+    if (webLinks(cell).length > 1) console.log(`${w.label || w.url}:`)
+    if (!(await checkPage(w.url))) all = false
+  }
+  return all
 }
 
 /** Tags as typed ("Pay; Apfa") → the stored form (lowercase, no empty tags). */
@@ -85,7 +107,12 @@ export async function checkPage(link: string): Promise<boolean> {
 
 /** The link, as the scripts print it. */
 export function show(l: Link): void {
-  console.log(`${l.title}: ${l.link}`)
+  const web = webLinks(l.link)
+  if (web.length === 1) console.log(`${l.title}: ${web[0].url}`)
+  else {
+    console.log(l.title)
+    for (const w of web) console.log(`  ${w.label}: ${w.url}`)
+  }
   if (l.info) console.log(`  info: ${l.info}`)
   if (l.notes) console.log(`  notes: ${l.notes}`)
   if (l.tags.length) console.log(`  tags: ${l.tags.join('; ')}`)

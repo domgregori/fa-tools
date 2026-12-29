@@ -3,18 +3,27 @@
   import committed from 'links-csv?raw'
   import { cachedContent, fetchContent } from '../../lib/remote'
   import { parseCsv } from '../contacts/csv'
-  import { display, listProblems, readLinks, searchText, type Link } from './links'
+  import {
+    display,
+    listProblems,
+    readLinks,
+    searchText,
+    webLinks,
+    type Link,
+    type WebLink,
+  } from './links'
 
   /** The file on GitHub (src/lib/remote.ts): a new link shows with no app update. */
   const PATH = 'content/links/links.csv'
 
-  function build(text: string): Array<Link & { hay: string }> {
+  function build(text: string): Array<Link & { web: WebLink[]; hay: string }> {
     // The file keeps "->" as typed; the screen shows an arrow.
     return readLinks(parseCsv(text)).map((l) => ({
       ...l,
       title: display(l.title),
       info: display(l.info),
       notes: display(l.notes),
+      web: webLinks(l.link).map((w) => ({ ...w, label: display(w.label) })),
       hay: searchText(l),
     }))
   }
@@ -54,9 +63,9 @@
   let status = $state('')
   let statusTimer = 0
 
-  async function copy(l: Link) {
+  async function copy(url: string) {
     try {
-      await navigator.clipboard.writeText(l.link)
+      await navigator.clipboard.writeText(url)
       status = 'Link copied'
     } catch {
       status = 'Could not copy the link'
@@ -89,34 +98,51 @@
     </div>
   {:else}
     <ul class="group" aria-label="Links">
-      {#each shown as l (l.link)}
+      {#each shown as l (l.title + l.link)}
         <li class="item">
           <span class="title">{l.title}</span>
           {#if l.info}<span class="info">{l.info}</span>{/if}
           {#if l.notes}<p class="notes">{l.notes}</p>{/if}
-          <div class="actions">
-            <a
-              class="action"
-              href={l.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Open {l.title} (opens in a new tab)"
-            >
-              <Glyph name="openExternal" size={17} /> Open
-            </a>
-            <button
-              type="button"
-              class="action"
-              aria-label="Copy the link to {l.title}"
-              onclick={() => copy(l)}
-            >
-              <Glyph name="copy" size={17} /> Copy link
-            </button>
-          </div>
+          {#if l.web.length === 1}
+            {@render actions(
+              l.web[0].url,
+              `Open ${l.title}`,
+              `Copy the link to ${l.title}`,
+              'Open',
+            )}
+          {:else}
+            <!-- Two or more links: one line for each, with its label. -->
+            {#each l.web as w (w.url)}
+              {@render actions(
+                w.url,
+                `Open ${l.title}: ${w.label}`,
+                `Copy the link to ${l.title}: ${w.label}`,
+                w.label,
+              )}
+            {/each}
+          {/if}
         </li>
       {/each}
     </ul>
   {/if}
+
+  {#snippet actions(url: string, openName: string, copyName: string, text: string)}
+    <div class="actions">
+      <a
+        class="action"
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="{openName} (opens in a new tab)"
+      >
+        <Glyph name="openExternal" size={17} />
+        {text}
+      </a>
+      <button type="button" class="action" aria-label={copyName} onclick={() => copy(url)}>
+        <Glyph name="copy" size={17} /> Copy link
+      </button>
+    </div>
+  {/snippet}
 
   <p class={['toast', { shown: status !== '' }]} role="status">{status}</p>
 </div>
@@ -209,6 +235,11 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: var(--space-2);
+  }
+
+  /* Two or more links: the lines are closer together than the gap above the first one. */
+  .actions + .actions {
+    margin-top: 6px;
   }
 
   .action {
