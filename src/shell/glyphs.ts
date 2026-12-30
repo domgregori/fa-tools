@@ -54,6 +54,9 @@ export const glyphs = {
   // Fireworks: a large and a small burst, a trail and a sparkle: Holidays.
   fireworks:
     'M 15.7,4.9 v -4 m 1.84,4.76 1.7,-1.7 M 18.3,7.5 h 4 m -4.76,1.84 1.7,1.7 M 15.7,10.1 v 4 m -1.84,-4.76 -1.7,1.7 M 13.1,7.5 h -4 m 4.76,-1.84 -1.7,-1.7 M 5.4,13.1 V 10.7 M 6.79,13.9 8,13.2 m -1.21,2.3 2.07,1.2 M 5.4,16.3 v 1.4 M 4.01,15.5 1.94,16.7 M 4.01,13.9 2.8,13.2 M 11.6,21.7 q 0.3,-4.5 1.8,-8.5 M4.5 1.9Q4.5 4.5 7.1 4.5Q4.5 4.5 4.5 7.1Q4.5 4.5 1.9 4.5Q4.5 4.5 4.5 1.9Z M 21.5,16.4 h 0.01',
+  // A calendar with two trips across its days: Schedule.
+  trips:
+    'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4M6.5 14h7M10.5 17.5h7',
   // A sun over the horizon: Vacation.
   sun: 'M12 6.5v-3M5.6 9.1 3.5 7M18.4 9.1 20.5 7M2 18h20M6 21h12M7 18a5 5 0 0 1 10 0',
   // A coin: Pay Rate.

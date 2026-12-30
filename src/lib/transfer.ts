@@ -79,6 +79,8 @@ export const NOT_MOVED: Record<string, string> = {
   'home-tools-open': 'a small display state: all tools open on Apps, or one row',
   'unpaid-leaves':
     'the leaves in the Unpaid leave months calculator: dates of leaves are personal, so only the total moves',
+  schedule:
+    'the last schedule pasted in Schedule: a schedule of this month, pasted again on the new phone',
   'hi1-text':
     'the last HI1 or HSS in HI1 Reader: a schedule of this month, pasted again on the new phone',
 }
