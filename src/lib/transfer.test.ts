@@ -25,6 +25,7 @@ const sample = {
   appearance: 'dark',
   'text-size': 'larger',
   'cba-pins': ['11.D.1.a', 'IT.3'],
+  'cba-bookmarks': ['11.D.1.a', '25.O', 'IT.3'],
   'card-order': ['pin:11.D.1.a', 'answer:dutyday'],
   'dutyday-input': { kind: 'domestic', station: 'MIA', signIn: '06:00', tried: true },
   'breaks-input': { breaks: 3, round5: true, midOn: false, midLength: '45m', midAfter: null },
@@ -58,6 +59,7 @@ describe('settings link', () => {
     ).toEqual({
       'text-size': sample['text-size'],
       'cba-pins': sample['cba-pins'],
+      'cba-bookmarks': sample['cba-bookmarks'],
       'card-order': sample['card-order'],
       'breaks-input': sample['breaks-input'],
       'contacts-pins': sample['contacts-pins'],
@@ -72,6 +74,11 @@ describe('settings link', () => {
     expect(cleanSettings('text')).toEqual({})
     expect(cleanSettings({ 'cba-pins': [{ addr: 1 }] })).toEqual({})
     expect(cleanSettings({ 'cba-pins': ['11.D', '<b>'] })).toEqual({})
+    expect(cleanSettings({ 'cba-bookmarks': ['11.D', '<b>'] })).toEqual({})
+    // A bookmark moves as its place only, like a pin.
+    expect(
+      cleanSettings({ 'cba-bookmarks': [{ addr: '11.D', title: 'T', text: 'x', at: 'y' }] }),
+    ).toEqual({ 'cba-bookmarks': ['11.D'] })
   })
 
   it('refuses a broken code, an unknown version and a code with no settings', async () => {
@@ -107,6 +114,7 @@ describe('settings link', () => {
     expect(describeSettings(sample)).toEqual([
       '2 favorite tools',
       '2 pinned contract places',
+      '3 contract bookmarks',
       'The order of the cards on Apps',
       '1 pinned contact',
       'Appearance: Dark',

@@ -4,6 +4,7 @@
   import { findApp } from '../apps/registry'
   import { moveKey, orderCards, readCardOrder, writeCardOrder } from '../lib/cards'
   import { pinLabel, readPins, unpin, writePins, type CbaPin } from '../lib/pins'
+  import { keepBookmarks } from '../lib/bookmarks'
   import type { LastAnswer } from '../lib/storage'
   import Glyph from './Glyph.svelte'
   import LastAnswerCard from './LastAnswerCard.svelte'
@@ -242,6 +243,8 @@
     window.setTimeout(
       () => {
         if (item.kind === 'pin') {
+          // The place stays a bookmark (src/lib/bookmarks.ts).
+          keepBookmarks()
           pins = unpin(readPins(), item.pin.addr)
           writePins(pins)
           status = `${item.name} unpinned`

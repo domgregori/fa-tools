@@ -38,6 +38,8 @@ const isPlace = (v: unknown): v is string =>
   isString(v) && v.length <= 40 && /^(?:IT|L?\d+)(?:\.[A-Za-z0-9]+)*$/.test(v)
 /** Links made before places only kept the whole pin. They still import. */
 const placeOf = (v: unknown): unknown => (isPlain(v) ? v.addr : v)
+/** Keys whose values are contract places: only the addresses move (see pinsFromPlaces). */
+const PLACE_KEYS = new Set(['cba-pins', 'cba-bookmarks'])
 
 /** The storage keys that go into a settings link, with the check for each value. */
 export const SETTINGS: Record<string, Check> = {
@@ -46,6 +48,8 @@ export const SETTINGS: Record<string, Check> = {
   'text-size': (v) => v === 'default' || v === 'large' || v === 'larger' || v === 'largest',
   // Only the places: Import gets each title and text from the contract (pinsFromPlaces).
   'cba-pins': (v) => Array.isArray(v) && v.length <= 200 && v.map(placeOf).every(isPlace),
+  // The contract bookmarks (src/lib/bookmarks.ts), the same way: only the places.
+  'cba-bookmarks': (v) => Array.isArray(v) && v.length <= 200 && v.map(placeOf).every(isPlace),
   'card-order': isStringList,
   'dutyday-input': isToolValues,
   'breaks-input': isToolValues,
@@ -96,7 +100,7 @@ export function cleanSettings(data: unknown): Settings {
   if (!isPlain(data)) return out
   for (const [key, check] of Object.entries(SETTINGS)) {
     if (!(key in data) || !check(data[key])) continue
-    out[key] = key === 'cba-pins' ? (data[key] as unknown[]).map(placeOf) : data[key]
+    out[key] = PLACE_KEYS.has(key) ? (data[key] as unknown[]).map(placeOf) : data[key]
   }
   return out
 }
@@ -132,12 +136,12 @@ export function readSettings(): Settings {
 }
 
 /**
- * Writes imported settings. Keys that are not in the import keep their values. Contract pins
+ * Writes imported settings. Keys that are not in the import keep their values. Contract pins and bookmarks
  * are made again from their places with lookup.
  */
 export function writeSettings(data: Settings, lookup: PlaceLookup): void {
   for (const [key, value] of Object.entries(cleanSettings(data))) {
-    writeJSON(key, key === 'cba-pins' ? pinsFromPlaces(value as string[], lookup) : value)
+    writeJSON(key, PLACE_KEYS.has(key) ? pinsFromPlaces(value as string[], lookup) : value)
   }
 }
 
@@ -211,6 +215,8 @@ export function describeSettings(data: Settings): string[] {
   if (favorites) lines.push(plural(favorites.length, 'favorite tool', 'favorite tools'))
   const pins = data['cba-pins'] as unknown[] | undefined
   if (pins) lines.push(plural(pins.length, 'pinned contract place', 'pinned contract places'))
+  const bookmarks = data['cba-bookmarks'] as unknown[] | undefined
+  if (bookmarks) lines.push(plural(bookmarks.length, 'contract bookmark', 'contract bookmarks'))
   if (data['card-order']) lines.push('The order of the cards on Apps')
   const contactPins = data['contacts-pins'] as unknown[] | undefined
   if (contactPins) lines.push(plural(contactPins.length, 'pinned contact', 'pinned contacts'))

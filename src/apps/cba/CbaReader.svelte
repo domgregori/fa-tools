@@ -6,7 +6,9 @@
   import { highlightParts, resolveRef, searchSections, textAt, TIMELINE_ID } from './format'
   import RefText from '../../shell/RefText.svelte'
   import { readJSON, writeJSON } from '../../lib/storage'
-  import { isPinned, readPins, togglePin, writePins } from '../../lib/pins'
+  import { isPinned, readPins, togglePin, unpin, writePins } from '../../lib/pins'
+  import { addBookmark, readBookmarks, removeBookmark, writeBookmarks } from '../../lib/bookmarks'
+  import Bookmarks from './Bookmarks.svelte'
 
   /** '' shows the list; a section id or paragraph address ('11', '11.F.1') opens that place. */
   let { param = '' }: { param?: string } = $props()
@@ -30,7 +32,9 @@
   const LETTERS_KEY = 'cba-letters-open'
   let lettersOpen = $state(readJSON(LETTERS_KEY, false))
 
-  const target = $derived(param ? resolveRef(sections, param) : null)
+  const target = $derived(param && param !== 'bookmarks' ? resolveRef(sections, param) : null)
+  // Read again each time the list shows: a pin in a section adds a bookmark.
+  const bookmarkCount = $derived(param === '' ? readBookmarks().length : 0)
   const section = $derived(target?.section ?? null)
   const index = $derived(section ? sections.indexOf(section) : -1)
   const prev = $derived(index > 0 ? sections[index - 1] : null)
@@ -113,17 +117,22 @@
     }
   })
 
-  // Pin the place the pill shows to Apps.
+  // Pin the place the pill shows to Apps and to the bookmarks. A pinned place: unpin it from
+  // both. (Unpinned on Apps, a place stays a bookmark; its pin here is then not filled.)
   let pins = $state(readPins())
   const pinned = $derived(isPinned(pins, position))
 
   function togglePinHere() {
     if (!section || !position) return
-    pins = togglePin(readPins(), {
-      addr: position,
-      title: section.title,
-      text: textAt(section, position),
-    })
+    const bookmarks = readBookmarks()
+    if (isPinned(readPins(), position)) {
+      pins = unpin(readPins(), position)
+      writeBookmarks(removeBookmark(bookmarks, position))
+    } else {
+      const place = { addr: position, title: section.title, text: textAt(section, position) }
+      pins = togglePin(readPins(), place)
+      writeBookmarks(addBookmark(bookmarks, place))
+    }
     writePins(pins)
   }
 
@@ -182,7 +191,9 @@
   })
 </script>
 
-{#if !section}
+{#if param === 'bookmarks'}
+  <Bookmarks />
+{:else if !section}
   <div class="list">
     <label class="search">
       <span class="visually-hidden">Search the contract</span>
@@ -231,6 +242,16 @@
       <p class="edition">
         {EDITION}.
       </p>
+      <ul class="group">
+        <li>
+          <a class="row nav" href="#/cba/bookmarks">
+            <span class="num" aria-hidden="true"><Glyph name="bookmark" size={18} /></span>
+            <span class="title">Bookmarks</span>
+            {#if bookmarkCount > 0}<span class="count-badge">{bookmarkCount}</span>{/if}
+            <Glyph name="chevronRight" size={16} />
+          </a>
+        </li>
+      </ul>
       <h2 class="group-title">Sections</h2>
       <ul class="group">
         {#each numbered as s (s.id)}
@@ -308,8 +329,8 @@
           class={['pos-pin', { on: pinned }]}
           aria-pressed={pinned}
           aria-label={section.id === TIMELINE_ID
-            ? 'Pin this part of the timeline to Apps'
-            : `Pin CBA ${position} to Apps`}
+            ? 'Pin this part of the timeline to Apps and Bookmarks'
+            : `Pin CBA ${position} to Apps and Bookmarks`}
           onclick={togglePinHere}
         >
           <Glyph name="pin" size={16} filled={pinned} />
@@ -557,6 +578,11 @@
 
   .nav .title {
     flex: 1;
+  }
+
+  .count-badge {
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
   }
 
   .nav :global(svg) {

@@ -7,7 +7,7 @@ async function pinHere(page: Page, addr: string) {
   // Playwright would scroll the page to reach the button, which moves the pill to another place.
   await expect(page.locator('.pos')).toHaveCSS('transform', 'none')
   await expect(page.locator('.pos')).toHaveCSS('opacity', '1')
-  const pin = page.getByRole('button', { name: `Pin CBA ${addr} to Apps` })
+  const pin = page.getByRole('button', { name: `Pin CBA ${addr} to Apps and Bookmarks` })
   await pin.click()
   await expect(pin).toHaveAttribute('aria-pressed', 'true')
 }
@@ -38,7 +38,7 @@ test.describe('Cards on Apps: contract pins', () => {
     await expect(page.locator('.pos')).toHaveCSS('transform', 'none')
 
     // The pill shows the place as pinned; a second tap unpins it.
-    const pin = page.getByRole('button', { name: 'Pin CBA 11.D.1.a to Apps' })
+    const pin = page.getByRole('button', { name: 'Pin CBA 11.D.1.a to Apps and Bookmarks' })
     await expect(pin).toHaveAttribute('aria-pressed', 'true')
     await pin.click()
     await expect(pin).toHaveAttribute('aria-pressed', 'false')
@@ -163,5 +163,81 @@ test.describe('Cards on Apps: contract pins', () => {
     })
     await page.reload()
     await expect.poll(names).toEqual(['Dutyday Calc', 'Breaks Calc', 'CBA 11.E'])
+  })
+})
+
+test.describe('Contract bookmarks', () => {
+  const marks = (page: Page) => page.locator('.bookmarks .addr')
+
+  test('a pin adds a bookmark; unpinned on Apps it stays; removed, it is unpinned', async ({
+    page,
+  }) => {
+    await page.goto('./#/cba')
+    const row = page.getByRole('link', { name: /^Bookmarks/ })
+    await row.click()
+    await expect(page).toHaveURL(/#\/cba\/bookmarks$/)
+    await expect(page.getByText('No bookmarks yet.')).toBeVisible()
+
+    await pinHere(page, '11.D.1.a')
+    await pinHere(page, '10.B')
+    await page.goto('./#/cba')
+    await expect(row).toContainText('2')
+
+    // Unpin 10.B on Apps: it stays a bookmark, and its pin in the reader is not filled.
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Unpin CBA 10.B' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(cardAddrs(page)).toHaveText(['CBA 11.D.1.a'])
+    await page.goto('./#/cba/bookmarks')
+    await expect(marks(page)).toHaveText(['CBA 10.B', 'CBA 11.D.1.a'])
+
+    // A bookmark opens its place.
+    await page.getByRole('link', { name: /CBA 10\.B/ }).click()
+    await expect(page).toHaveURL(/#\/cba\/10\.B$/)
+
+    // Swipe 11.D.1.a away: it leaves Bookmarks and Apps.
+    await page.goto('./#/cba/bookmarks')
+    await settle(page)
+    const card = (await page.locator('.bookmarks li').nth(1).boundingBox())!
+    await page.mouse.move(card.x + 40, card.y + card.height / 2)
+    await page.mouse.down()
+    for (let k = 1; k <= 10; k++) {
+      await page.mouse.move(card.x + 40 + (card.width * 0.6 * k) / 10, card.y + card.height / 2)
+    }
+    await page.mouse.up()
+    await expect(marks(page)).toHaveText(['CBA 10.B'])
+    await expect(page.getByRole('status')).toHaveText(
+      'CBA 11.D.1.a removed from Bookmarks and Apps',
+    )
+    await expect(page).toHaveURL(/#\/cba\/bookmarks$/)
+    await page.goto('./')
+    await expect(page.getByRole('region', { name: 'Cards' })).toHaveCount(0)
+
+    // Keyboard: the Remove button shows on focus.
+    await page.goto('./#/cba/bookmarks')
+    await page.getByRole('button', { name: 'Remove CBA 10.B' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('No bookmarks yet.')).toBeVisible()
+  })
+
+  test('a tap on a filled pin removes the place from Apps and Bookmarks', async ({ page }) => {
+    await pinHere(page, '11.E')
+    const pin = page.getByRole('button', { name: 'Pin CBA 11.E to Apps and Bookmarks' })
+    await pin.click()
+    await expect(pin).toHaveAttribute('aria-pressed', 'false')
+    await page.goto('./#/cba/bookmarks')
+    await expect(page.getByText('No bookmarks yet.')).toBeVisible()
+  })
+
+  test('places pinned before bookmarks came are bookmarks', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (localStorage.getItem('fa-tools:cba-pins')) return
+      localStorage.setItem(
+        'fa-tools:cba-pins',
+        JSON.stringify([{ addr: '25.O', title: 'Leaves of Absence', text: 'Text' }]),
+      )
+    })
+    await page.goto('./#/cba/bookmarks')
+    await expect(marks(page)).toHaveText(['CBA 25.O'])
   })
 })
