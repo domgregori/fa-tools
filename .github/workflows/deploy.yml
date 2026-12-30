@@ -27,15 +27,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check
+      # Lint, types and unit tests only: the e2e tests run on the computer before each push, and
+      # in CI on other branches (ci.yml).
       - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
 
   build:
     needs: verify
