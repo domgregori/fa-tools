@@ -152,29 +152,10 @@ export interface TimelineStep {
 
 /**
  * The real dates of the annual bid, from the company's timeline each year. Add a year when the
- * company posts it.
+ * company posts it, for example 2027: [{ date: new Date(2027, 0, 4), what: 'Annual buyback opens' }].
+ * Until then the bid card shows the latest dates in the contract.
  */
-export const BID_TIMELINES: Record<number, TimelineStep[]> = {
-  2026: [
-    { date: new Date(2026, 0, 5), what: 'Annual buyback opens' },
-    { date: new Date(2026, 0, 12), what: 'Annual buyback closes' },
-    { date: new Date(2026, 0, 16), what: 'Annual buyback award posted' },
-    { date: new Date(2026, 0, 26), what: 'Primary round opens' },
-    { date: new Date(2026, 1, 25), what: 'Primary round closes' },
-    { date: new Date(2026, 2, 2), what: 'Primary results posted' },
-    { date: new Date(2026, 2, 2), what: 'Secondary round opens' },
-    { date: new Date(2026, 2, 9), what: 'Secondary round closes' },
-    { date: new Date(2026, 2, 12), what: 'Final results posted' },
-  ],
-}
-
-/** The newest year with a company timeline, up to `year`, or null. */
-export function latestTimelineYear(year: number): number | null {
-  const years = Object.keys(BID_TIMELINES)
-    .map(Number)
-    .filter((y) => y <= year)
-  return years.length ? Math.max(...years) : null
-}
+export const BID_TIMELINES: Record<number, TimelineStep[]> = {}
 
 /** The March of the next bid: this year until March 31 is over, else next year. */
 export function nextBidYear(on: Date): number {

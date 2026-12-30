@@ -20,7 +20,6 @@
     creditMinutes,
     fillerDays,
     FILLER_MAX,
-    latestTimelineYear,
     LONG_BLOCK,
     nextBidYear,
     PAY_HOURS,
@@ -69,9 +68,8 @@
   const bidYear = nextBidYear(today)
   const bids = bidDates(bidYear)
   const bidFor = vacationYear(bidYear)
-  /** The company's dates for the next bid, when known; else the newest timeline, as an example. */
+  /** The company's dates for the next bid, when known; else the latest dates in the contract. */
   const timeline = BID_TIMELINES[bidYear] ?? null
-  const exampleYear = timeline ? null : latestTimelineYear(bidYear)
   const longDay = (d: Date) =>
     d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
@@ -89,7 +87,7 @@
 <div class="vacation">
   {#if !graduated}
     <section class="notice" aria-labelledby="notice-title">
-      <p class="notice-title" id="notice-title">Add your graduation date to see your vacation</p>
+      <p class="notice-title" id="notice-title">Add your start date to see your vacation</p>
       <p>Vacation then finds your years of service. Until then, see the table below.</p>
       <a class="notice-link" href="#/settings/pay-rate">
         Add in Settings <Glyph name="chevronRight" size={16} />
@@ -97,7 +95,7 @@
     </section>
   {:else if graduated > today}
     <section class="notice" aria-labelledby="notice-title">
-      <p class="notice-title" id="notice-title">Your graduation date is after today</p>
+      <p class="notice-title" id="notice-title">Your start date is after today</p>
       <p>Vacation accrual starts from {formatDay(graduated)}.</p>
     </section>
   {/if}
@@ -232,8 +230,8 @@
     <h2 class="group-title" id="filler-title">Filler days</h2>
     <section class="card" aria-labelledby="filler-title">
       <div class="row">
-        <span class="what">You can hold as filler days</span>
-        <span class="num">up to {days(filler)}</span>
+        <span class="what">Number of vacation days that can be filler days</span>
+        <span class="num">{filler} of {earned.days}</span>
       </div>
     </section>
     <p class="group-note">
@@ -277,23 +275,6 @@
         text="For the vacation year {range(bidFor)}, with the days earned in {bidYear -
           1}. These are the latest dates in the contract: the company sets the real dates each year, and they are often earlier. Days that are not bid are assigned by the company (CBA 8.C.4). After the annual bid, you can rebid vacation each month (CBA 8.C.6)."
       />
-    </p>
-  {/if}
-
-  {#if exampleYear !== null}
-    <h2 class="group-title" id="example-title">The {exampleYear} timeline</h2>
-    <section class="card" aria-labelledby="example-title">
-      <ul class="dates">
-        {#each BID_TIMELINES[exampleYear] as t (t.what)}
-          <li class="row">
-            <span class="date long">{longDay(t.date)}</span>
-            <span class="what">{t.what}</span>
-          </li>
-        {/each}
-      </ul>
-    </section>
-    <p class="group-note">
-      The company's dates last time, at 1200 DFW: the dates of {bidYear} are often near them.
     </p>
   {/if}
 

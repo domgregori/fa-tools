@@ -4,12 +4,10 @@ import {
   accrual,
   ACCRUAL_TABLE,
   activeMonths,
-  BID_TIMELINES,
   bidDates,
   creditMinutes,
   daysPerYear,
   fillerDays,
-  latestTimelineYear,
   nextBidYear,
   probationEnds,
   rowYears,
@@ -110,28 +108,42 @@ describe('vacation pay and credit (CBA 8.B.1)', () => {
   })
 })
 
-describe('the company bid timelines', () => {
-  it('has the 2026 dates, in order', () => {
-    const t = BID_TIMELINES[2026]
-    expect(t.map((s) => `${s.date.getMonth() + 1}/${s.date.getDate()} ${s.what}`)).toEqual([
-      '1/5 Annual buyback opens',
-      '1/12 Annual buyback closes',
-      '1/16 Annual buyback award posted',
-      '1/26 Primary round opens',
-      '2/25 Primary round closes',
-      '3/2 Primary results posted',
-      '3/2 Secondary round opens',
-      '3/9 Secondary round closes',
-      '3/12 Final results posted',
-    ])
-    for (let i = 1; i < t.length; i++) expect(t[i].date >= t[i - 1].date).toBe(true)
-    // The weekdays of the company's table.
-    expect(t.map((s) => s.date.getDay())).toEqual([1, 1, 5, 1, 3, 1, 1, 1, 4])
+describe('the company 2025 accrual chart (for the 2026-27 year)', () => {
+  // Days by the months accrued, 1 to 12, for each total of the chart.
+  const MONTHS: Record<number, number[]> = {
+    7: [1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7],
+    10: [1, 2, 3, 3, 4, 5, 6, 7, 8, 8, 9, 10],
+    12: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    14: [1, 2, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14],
+    18: [2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18],
+    21: [2, 4, 5, 7, 9, 11, 12, 14, 16, 18, 19, 21],
+    23: [2, 4, 6, 8, 10, 12, 13, 15, 17, 19, 21, 23],
+    31: [3, 5, 8, 10, 13, 16, 18, 21, 23, 26, 28, 31],
+    35: [3, 6, 9, 12, 15, 18, 20, 23, 26, 29, 32, 35],
+  }
+  // Years of service (2025 less the hire year) and the total, 0 to 30; before 1995: the 1995 rate.
+  const TOTALS = [
+    7, 7, 7, 7, 7, 10, 12, 14, 14, 14, 18, 18, 18, 21, 21, 21, 23, 23, 31, 31, 31, 31, 31, 31, 31,
+    31, 35, 35, 35, 35, 35,
+  ]
+
+  it('gives the same days a year as the table of CBA 8.A.1', () => {
+    TOTALS.forEach((days, years) => expect(daysPerYear(years), `${years} years`).toBe(days))
+    expect(daysPerYear(40)).toBe(35)
   })
 
-  it('finds the newest timeline up to a year', () => {
-    expect(latestTimelineYear(2027)).toBe(2026)
-    expect(latestTimelineYear(2026)).toBe(2026)
-    expect(latestTimelineYear(2025)).toBeNull()
+  it('prorates to the nearest day, as the chart does for each month', () => {
+    for (const [total, row] of Object.entries(MONTHS))
+      row.forEach((days, i) =>
+        expect(Math.round((Number(total) * (i + 1)) / 12), `${total} days, ${i + 1} months`).toBe(
+          days,
+        ),
+      )
+  })
+
+  it('counts the years by the hire year: a 2016 start has 9 years and 14 days in 2025', () => {
+    expect(accrual(d(2016, 8, 1), 2025)).toMatchObject({ completed: 9, rate: 14, days: 14 })
+    expect(accrual(d(2016, 1, 2), 2025)).toMatchObject({ completed: 9, rate: 14 })
+    expect(accrual(d(2025, 3, 1), 2025)).toMatchObject({ completed: 0, rate: 7 })
   })
 })

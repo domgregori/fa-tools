@@ -27,15 +27,12 @@ test.describe('Vacation', () => {
     await expect(page.getByRole('region', { name: 'This vacation year' })).toContainText('10 days')
     // 12 days × 4:00 × $62.67 (7th year, rates from Oct 1, 2026).
     await expect(page.getByRole('region', { name: /Vacation pay/ })).toContainText('$3,008.16')
-    await expect(page.getByRole('region', { name: 'Filler days' })).toContainText('up to 2 days')
+    await expect(page.getByRole('region', { name: 'Filler days' })).toContainText('2 of 12')
     await expect(page.getByRole('region', { name: 'Vacation bid 2027' })).toContainText(
       'by Mar 7 Primary round closes',
     )
-    // No company dates for 2027 yet: the 2026 timeline shows as an example.
-    const example = page.getByRole('region', { name: 'The 2026 timeline' })
-    await expect(example.getByRole('listitem')).toHaveCount(9)
-    await expect(example).toContainText('Wed, Feb 25 Primary round closes')
-    await expect(example).toContainText('Thu, Mar 12 Final results posted')
+    // No company dates for 2027 yet, and no card for a past year.
+    await expect(page.getByRole('region', { name: /timeline/ })).toHaveCount(0)
 
     const mine = page.locator('.bar-row.mine')
     await expect(mine).toHaveCount(1)
@@ -75,7 +72,7 @@ test.describe('Vacation', () => {
 
   test('with no graduation date it asks for it and shows the table', async ({ page }) => {
     await page.goto('./#/vacation')
-    await expect(page.getByText('Add your graduation date to see your vacation')).toBeVisible()
+    await expect(page.getByText('Add your start date to see your vacation')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Add in Settings' })).toHaveAttribute(
       'href',
       '#/settings/pay-rate',
