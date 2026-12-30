@@ -159,6 +159,7 @@ export const apps: ToolApp[] = [
       'hourly',
       'wage',
       'graduation date',
+      'start date',
       'hire date',
       'years of service',
       'raise',

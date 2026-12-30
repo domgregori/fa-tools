@@ -119,7 +119,7 @@ test.describe('HI1 Reader', () => {
   test('with no graduation date the pay estimate asks for it', async ({ page }) => {
     await page.goto('./#/hi1')
     await page.getByLabel('Your HI1').fill(lineholder)
-    await expect(page.getByText('Add your graduation date to see your pay')).toBeVisible()
+    await expect(page.getByText('Add your start date to see your pay')).toBeVisible()
     await expect(page.getByText('Total without the hourly pay')).toBeVisible()
   })
 

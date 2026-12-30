@@ -34,7 +34,7 @@
 <h2 class="group-title" id="set-pay-rate">Pay Rate</h2>
 <div class="group" role="group" aria-labelledby="set-pay-rate">
   <label class="row field">
-    <span class="label">Graduation date</span>
+    <span class="label">Start date</span>
     <input
       type="date"
       min="1960-01-01"
@@ -52,7 +52,7 @@
 <p class="group-note">
   <span class="status" role="status">{status}</span>
   <RefText
-    text="Needed to calculate pay rate and vacation. Most unpaid leaves longer than 30 days move it later: find the months with Unpaid leave months."
+    text="Start date is generally your graduation date. Needed to calculate pay rate and vacation. Most unpaid leaves longer than 30 days move it later: find the months with Unpaid leave months."
   />
 </p>
 

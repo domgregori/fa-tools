@@ -26,7 +26,7 @@
 
   {#if !graduated}
     <section class="notice" aria-labelledby="pay-notice">
-      <p class="notice-title" id="pay-notice">Add your graduation date to see your pay</p>
+      <p class="notice-title" id="pay-notice">Add your start date to see your pay</p>
       <p>Your hourly rate comes from your year of service. The per diem shows now.</p>
       <a class="notice-link" href="#/settings/pay-rate">
         Add in Settings <Glyph name="chevronRight" size={16} />

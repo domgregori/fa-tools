@@ -213,7 +213,7 @@
       </p>
     {:else}
       <p class="line-note">
-        Add your graduation date to see your boarding pay.
+        Add your start date to see your boarding pay.
         <a class="link" href="#/settings/pay-rate">Add in Settings</a>
       </p>
     {/if}

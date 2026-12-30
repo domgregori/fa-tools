@@ -110,8 +110,8 @@
     </ul>
     {#if rate === null}
       <p class="sub">
-        Add your graduation date in <a href="#/settings/pay-rate">Settings</a> to see the hourly pay.
-        The total has only the per diem and the fixed amounts.
+        Add your start date in <a href="#/settings/pay-rate">Settings</a> to see the hourly pay. The total
+        has only the per diem and the fixed amounts.
       </p>
     {:else if year !== null}
       <p class="sub">Your rate today: {formatMoney(rate)} an hour, year {year}.</p>
@@ -216,7 +216,7 @@
     </ul>
     {#if rate === null}
       <p class="sub">
-        Add your graduation date in <a href="#/settings/pay-rate">Settings</a> to see the pay.
+        Add your start date in <a href="#/settings/pay-rate">Settings</a> to see the pay.
       </p>
     {/if}
     {#if boarding.some((l) => !l.sure)}

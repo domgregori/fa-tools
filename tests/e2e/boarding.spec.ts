@@ -17,7 +17,7 @@ test.describe('Boarding Calc', () => {
 
     const result = page.getByRole('region', { name: 'Boarding' })
     await expect(result).toContainText('Enter the scheduled departure')
-    await expect(result).toContainText('Add your graduation date to see your boarding pay.')
+    await expect(result).toContainText('Add your start date to see your boarding pay.')
 
     // Domestic, 161 seats or more (A321, 737, 777, 787): 40 minutes.
     await page.getByLabel('Scheduled departure').fill('0815')

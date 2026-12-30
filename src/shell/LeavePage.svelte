@@ -124,9 +124,7 @@
     <p class="group-note">Finish or remove the leave with one date to save.</p>
   {/if}
   <p class="group-note">
-    <RefText
-      text="Pay Rate, Vacation and the other tools count your years from the later date."
-    />
+    <RefText text="Pay Rate, Vacation and the other tools count your years from the later date." />
   </p>
 </SectionPage>
 

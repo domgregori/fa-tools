@@ -62,7 +62,7 @@
 <div class="pay">
   {#if !graduated}
     <section class="notice" aria-labelledby="notice-title">
-      <p class="notice-title" id="notice-title">Add your graduation date to see your rate</p>
+      <p class="notice-title" id="notice-title">Add your start date to see your rate</p>
       <p>Pay Rate then finds your year of service. Until then, tap your rate in the table.</p>
       <a class="notice-link" href="#/settings/pay-rate">
         Add in Settings <Glyph name="chevronRight" size={16} />
@@ -147,7 +147,7 @@
     {#if hours.trim() !== '' && minutes === null}
       <strong class="error">Enter hours as 75:30 or 75.5.</strong>
     {:else if rate === null}
-      Choose your rate in the table below, or add your graduation date in Settings.
+      Choose your rate in the table below, or add your start date in Settings.
     {:else if minutes !== null && pay !== null}
       {formatCredit(minutes)} × {formatMoney(rate)} an hour.
     {/if}

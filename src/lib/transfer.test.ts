@@ -111,7 +111,7 @@ describe('settings link', () => {
       '1 pinned contact',
       'Appearance: Dark',
       'Text size: Larger',
-      'Graduation date: 2020-03-15',
+      'Start date: 2020-03-15',
       'Unpaid leave months: 7',
       '2 pinned quick dials',
       'Your values in Dutyday Calc and Breaks Calc',

@@ -27,8 +27,8 @@
 {#if asking}
   <Popup label="Delete all data" title="Delete all data?" onClose={() => (asking = false)}>
     <p class="text">
-      This deletes your settings, favorites, home base, graduation date, CS login, pins, saved
-      inputs and answer cards from this phone. You cannot undo this.
+      This deletes your settings, favorites, home base, start date, CS login, pins, saved inputs and
+      answer cards from this phone. You cannot undo this.
     </p>
     {#snippet actions(close)}
       <div class="buttons">

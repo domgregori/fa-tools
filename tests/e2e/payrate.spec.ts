@@ -10,7 +10,7 @@ test.describe('Pay Rate', () => {
     page,
   }) => {
     await page.goto('./#/pay-rate')
-    await expect(page.getByText('Add your graduation date to see your rate')).toBeVisible()
+    await expect(page.getByText('Add your start date to see your rate')).toBeVisible()
     await expect(page.getByText('Pay before taxes')).toBeVisible()
     await page.getByLabel('Credit hours', { exact: true }).fill('75:30')
     await expect(page.getByText('Choose your rate in the table below')).toBeVisible()
@@ -29,7 +29,7 @@ test.describe('Pay Rate', () => {
     page,
   }) => {
     await page.goto('./#/settings/pay-rate')
-    await page.getByLabel('Graduation date').fill('2020-03-15')
+    await page.getByLabel('Start date').fill('2020-03-15')
     await expect(page.getByRole('status').filter({ hasText: '7th year of service' })).toBeVisible()
 
     await page.goto('./#/pay-rate')
@@ -83,7 +83,7 @@ test.describe('Pay Rate', () => {
   }) => {
     await page.clock.setFixedTime(new Date('2026-12-28T12:00:00'))
     await page.goto('./#/settings/pay-rate')
-    await page.getByLabel('Graduation date').fill('2020-03-15')
+    await page.getByLabel('Start date').fill('2020-03-15')
     await expect(page.getByRole('status').filter({ hasText: '7th year of service' })).toBeVisible()
     const row = page.getByRole('link', { name: /Unpaid leave months/ })
     await expect(row).toContainText('0')
